@@ -683,7 +683,7 @@ export function BundleCampaignForm({
               Define which products are eligible for this bundle
             </p>
             <div className="text-xs text-[#6B7280] mt-2 bg-[#F9FAFB] p-2.5 rounded border border-[#E5E7EB]">
-              <strong>Rule Guide (Example):</strong> If you select category "T-Shirts" and brand "Your Brand", only products matching both will be selectable in the bundle. Leaving categories/brands empty allows all active products.
+              <strong>Rule Guide (Example):</strong> If you select category "T-Shirts" and brand "Florbloom", only products matching both will be selectable in the bundle. Leaving categories/brands empty allows all active products.
             </div>
           </CardHeader>
           <CardContent className="px-6 pb-6 space-y-6">

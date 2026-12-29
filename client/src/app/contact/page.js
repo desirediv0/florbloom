@@ -23,7 +23,7 @@ import {
 /* ─── FAQ Data ──────────────────────────────────────────── */
 const faqs = [
   {
-    question: "What is YOUR BRAND?",
+    question: "What is FLORBLOOM?",
     answer:
       "Introduce your brand here: what you sell, who it is for, and what makes it different.",
   },
@@ -35,7 +35,7 @@ const faqs = [
   {
     question: "Do you offer gift wrapping?",
     answer:
-      "Every YOUR BRAND order arrives in our signature luxury packaging — carefully boxed with hand-finished details. For gifting, we offer an elevated gift presentation with a handwritten note at no additional charge.",
+      "Every FLORBLOOM order arrives in our signature luxury packaging — carefully boxed with hand-finished details. For gifting, we offer an elevated gift presentation with a handwritten note at no additional charge.",
   },
   {
     question: "What is your return policy?",
@@ -120,7 +120,7 @@ export default function ContactPage() {
       <section className="relative h-[50vh] md:h-[70vh] overflow-hidden">
         <Image
           src="/contact-hero.jpg"
-          alt="Contact YOUR BRAND"
+          alt="Contact FLORBLOOM"
           fill
           className="object-cover"
           priority
@@ -138,7 +138,7 @@ export default function ContactPage() {
               <span className="luxe-eyebrow-dark block mb-4">Get in Touch</span>
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl text-white mb-5 tracking-tight">
                 Contact{" "}
-                <em className="luxe-italic text-gradient-light">YOUR BRAND</em>
+                <em className="luxe-italic text-gradient-light">FLORBLOOM</em>
               </h1>
               <span className="block h-px w-16 bg-gold mb-5" />
               <p className="text-white/50 max-w-lg text-sm md:text-base font-light leading-relaxed">
@@ -376,7 +376,7 @@ export default function ContactPage() {
                   <div className="relative aspect-[4/3] bg-ivory-deep">
                     <Image
                       src="/contact-map.jpg"
-                      alt="YOUR BRAND Location"
+                      alt="FLORBLOOM Location"
                       fill
                       className="object-cover"
                     />
@@ -397,7 +397,7 @@ export default function ContactPage() {
                     <div className="flex items-start gap-3 mb-4">
                       <IconBuildingStore className="h-4 w-4 text-gold mt-0.5 flex-shrink-0" stroke={1.5} />
                       <div>
-                        <p className="text-[13px] text-noir font-medium">YOUR BRAND</p>
+                        <p className="text-[13px] text-noir font-medium">FLORBLOOM</p>
                         <p className="text-[12px] text-stone font-light mt-0.5">
                           Our Store
                         </p>

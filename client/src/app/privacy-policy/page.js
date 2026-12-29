@@ -2,8 +2,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Shield, Eye, Lock } from "lucide-react";
 
 export const metadata = {
-    title: "Privacy Policy | Your Brand",
-    description: "Learn how Your Brand handles customer accounts, secure transactional data, and shipping compliance in accordance with standard e-commerce regulations.",
+    title: "Privacy Policy | Florbloom",
+    description: "Learn how Florbloom handles customer accounts, secure transactional data, and shipping compliance in accordance with standard e-commerce regulations.",
 };
 
 const principles = [
@@ -60,7 +60,7 @@ export default function PrivacyPolicyPage() {
                                 Introduction &amp; Regulatory Compliance
                             </h2>
                             <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                Your Brand (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is committed to protecting your privacy and personal account information. This Privacy Policy details how we collect, use, and safeguard your personal details, custom orders, and payment data in compliance with the **Information Technology Act, 2000** and other applicable consumer protection regulations in India.
+                                Florbloom (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is committed to protecting your privacy and personal account information. This Privacy Policy details how we collect, use, and safeguard your personal details, custom orders, and payment data in compliance with the **Information Technology Act, 2000** and other applicable consumer protection regulations in India.
                             </p>
                         </div>
 
@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
                                 Collection of Customer &amp; User Information
                             </h2>
                             <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                When you access Your Brand or request a customized order, we collect necessary data to process orders safely:
+                                When you access Florbloom or request a customized order, we collect necessary data to process orders safely:
                             </p>
                             <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
                                 <li><strong>Identity &amp; Demographics:</strong> Full name, telephone numbers, shipping coordinates, billing addresses, and active email contacts.</li>
@@ -90,7 +90,7 @@ export default function PrivacyPolicyPage() {
                             <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
                                 <li>All online transactions are encrypted using industry-standard **256-bit SSL certificates**.</li>
                                 <li>Payment information (such as credit/debit card numbers, UPI PINs, net banking credentials) is processed directly on secure PCI-DSS compliant servers.</li>
-                                <li>**Your Brand does not store, capture, or have access to** your sensitive financial credentials.</li>
+                                <li>**Florbloom does not store, capture, or have access to** your sensitive financial credentials.</li>
                             </ul>
                         </div>
 

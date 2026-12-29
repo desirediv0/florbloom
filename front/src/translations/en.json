@@ -103,7 +103,7 @@
   },
   "payment_settings": {
     "title": "Payment Settings",
-    "description": "Configure payment methods for Your Brand",
+    "description": "Configure payment methods for Florbloom",
     "loading": "Loading payment settings...",
     "card_title": "Payment Methods",
     "card_desc": "Enable and configure the payment options available to your customers",
@@ -128,7 +128,7 @@
   },
   "moq_settings": {
     "title": "MOQ Settings",
-    "description": "Configure Minimum Order Quantity (MOQ) globally for Your Brand",
+    "description": "Configure Minimum Order Quantity (MOQ) globally for Florbloom",
     "card_title": "Global MOQ Configuration",
     "card_desc": "When enabled, all products will require a minimum order quantity unless overridden at product or variant level.",
     "enable": "Enable MOQ System",
@@ -156,7 +156,7 @@
   },
   "price_visibility": {
     "title": "Price Visibility Settings",
-    "description": "Control price visibility for guest users on Your Brand",
+    "description": "Control price visibility for guest users on Florbloom",
     "card_title": "Price Visibility Control",
     "hide_guests": "Hide Prices for Guest Users",
     "hide_guests_desc": "When enabled, prices will be hidden for non-logged-in users. Logged-in users can see all prices normally.",
@@ -1695,11 +1695,11 @@
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Overview of Your Brand performance",
+    "subtitle": "Overview of Florbloom performance",
     "view_orders": "View Orders",
     "quick_actions": {
       "title": "Quick Actions",
-      "description": "Manage Your Brand content quickly",
+      "description": "Manage Florbloom content quickly",
       "product_sections": "Product Sections",
       "product_sections_desc": "Manage homepage sections",
       "banners": "Banners",

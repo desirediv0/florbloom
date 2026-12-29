@@ -1,5 +1,5 @@
 // Change these two for each client
-const APP_NAME = "ecom-dashboard-setup";
+const APP_NAME = "florbloom";
 const APP_DIR = `/root/${APP_NAME}`;
 
 module.exports = {

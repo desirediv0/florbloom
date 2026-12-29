@@ -10,8 +10,8 @@ import {
 import Link from "next/link";
 
 export const metadata = {
-  title: "Why Choose Us | Your Brand",
-  description: "Discover what makes Your Brand different: quality products, careful packaging, fast delivery and helpful support.",
+  title: "Why Choose Us | Florbloom",
+  description: "Discover what makes Florbloom different: quality products, careful packaging, fast delivery and helpful support.",
 };
 
 const REASONS = [
@@ -43,14 +43,14 @@ export default function WhyUsPage() {
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
           <span className="text-[11px] uppercase tracking-[0.3em] text-[#B8976A] font-semibold mb-4 block">
-            The Your Brand Difference
+            The Florbloom Difference
           </span>
           <h1 className="font-display text-4xl md:text-6xl text-white mb-6 leading-tight font-medium">
             The Art of <br />
             <span className="italic font-light text-[#B8976A]">Quiet Luxury</span>
           </h1>
           <p className="text-[#9CA3AF] text-base md:text-lg max-w-2xl mx-auto font-light leading-relaxed">
-            Your Brand stands for quality products, honest service and packaging made with care.
+            Florbloom stands for quality products, honest service and packaging made with care.
           </p>
         </div>
       </section>
@@ -111,7 +111,7 @@ export default function WhyUsPage() {
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="font-display text-2xl md:text-3xl text-white font-medium mb-3">
-              Your Brand vs. Others
+              Florbloom vs. Others
             </h2>
             <p className="text-xs text-[#6B7280]">How we deliver true value and quality</p>
           </div>
@@ -121,7 +121,7 @@ export default function WhyUsPage() {
               <thead>
                 <tr className="border-b border-[#1A1A1A] bg-[#121212]">
                   <th className="p-4 font-semibold text-white">What You Get</th>
-                  <th className="p-4 font-semibold text-[#B8976A]">Your Brand</th>
+                  <th className="p-4 font-semibold text-[#B8976A]">Florbloom</th>
                   <th className="p-4 font-semibold text-stone-500">Other Stores</th>
                 </tr>
               </thead>

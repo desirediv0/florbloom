@@ -57,7 +57,7 @@ const LockedLanding = () => (
         </h1>
         <span className="mx-auto block h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent mb-6" />
         <p className="text-white/50 max-w-lg mx-auto text-sm md:text-base font-light leading-relaxed">
-          Exclusive access reserved for members of YOUR BRAND.
+          Exclusive access reserved for members of FLORBLOOM.
           <br className="hidden sm:block" />
           Discover rare pieces you won&apos;t find in the main store.
         </p>

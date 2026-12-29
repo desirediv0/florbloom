@@ -26,7 +26,7 @@ const BASE_STYLES = `
 const HEADER_HTML = (title, accent, store, isDanger = false) => `
   <div class="header ${isDanger ? 'danger-header' : ''}">
     <div style="margin-bottom: 18px;">
-      <h2 style="color: #ffffff; font-size: 24px; letter-spacing: 0.25em; text-transform: uppercase; margin: 0; font-family: 'Times New Roman', Georgia, serif;">YOUR BRAND</h2>
+      <h2 style="color: #ffffff; font-size: 24px; letter-spacing: 0.25em; text-transform: uppercase; margin: 0; font-family: 'Times New Roman', Georgia, serif;">FLORBLOOM</h2>
       <span style="font-size: 9px; uppercase; letter-spacing: 0.3em; color: #B8976A; display: block; margin-top: 4px;">${store.storeTagline}</span>
     </div>
     ${accent ? `<div class="header-accent">${accent}</div>` : ""}
@@ -36,11 +36,11 @@ const HEADER_HTML = (title, accent, store, isDanger = false) => `
 
 const FOOTER_HTML = (store) => `
   <div class="footer">
-    <strong style="color: #111111; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;">YOUR BRAND — ${store.storeTagline}</strong><br>
+    <strong style="color: #111111; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;">FLORBLOOM — ${store.storeTagline}</strong><br>
     ${store.storeAddress} &nbsp;·&nbsp; India<br>
     <a href="mailto:${store.storeEmail || 'admin@yourdomain.com'}">${store.storeEmail || 'admin@yourdomain.com'}</a> &nbsp;·&nbsp; ${store.storePhone || '+91 76783 36268'}<br>
     <a href="https://wa.me/${store.socialWhatsapp || '917678336268'}" class="wa-cta">Chat on WhatsApp (+91 76783 36268)</a><br><br>
-    <span style="font-size: 11px; color: #999999;">© ${new Date().getFullYear()} YOUR BRAND. All rights reserved.</span>
+    <span style="font-size: 11px; color: #999999;">© ${new Date().getFullYear()} FLORBLOOM. All rights reserved.</span>
   </div>
 `;
 
@@ -53,23 +53,23 @@ export const getVerificationTemplate = (verificationLink, storeConfig = null) =>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Your Email - YOUR BRAND</title>
+    <title>Verify Your Email - FLORBLOOM</title>
     <style>${BASE_STYLES}</style>
 </head>
 <body>
     <div class="container">
-        ${HEADER_HTML(`Welcome to YOUR BRAND`, store.storeTagline, store)}
+        ${HEADER_HTML(`Welcome to FLORBLOOM`, store.storeTagline, store)}
         <div class="content">
             <h2>Verify Your Email Address</h2>
             <p>Hello,</p>
-            <p>Thank you for registering with <strong>YOUR BRAND</strong>.</p>
+            <p>Thank you for registering with <strong>FLORBLOOM</strong>.</p>
             <p>Please verify your email address to complete your registration and explore our collection:</p>
             <div class="button-container">
                 <a href="${verificationLink}" class="button">Verify My Email</a>
             </div>
             <p style="font-size: 13px; color: #888888;">If the button doesn't work, copy this link: ${verificationLink}</p>
             <div class="info-box">
-                <h3>The Your Brand Experience:</h3>
+                <h3>The Florbloom Experience:</h3>
                 <div class="feature-item">Carefully Selected Products</div>
                 <div class="feature-item">Quality Checked Before Dispatch</div>
                 <div class="feature-item">Friendly Customer Support</div>
@@ -92,7 +92,7 @@ export const getEmailOtpTemplate = (otp, expiresInMinutes = 10, storeConfig = nu
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Your OTP - YOUR BRAND</title>
+    <title>Your OTP - FLORBLOOM</title>
     <style>
         ${BASE_STYLES}
         .otp { font-size: 42px; letter-spacing: 14px; font-weight: 900; color: #111111; background: #FAF9F6; padding: 22px; border-radius: 12px; display: inline-block; margin: 20px 0; border: 1px solid #B8976A; }
@@ -102,7 +102,7 @@ export const getEmailOtpTemplate = (otp, expiresInMinutes = 10, storeConfig = nu
     <div class="container">
         ${HEADER_HTML("Verification Code", "Security Access", store)}
         <div class="content" style="text-align: center;">
-            <p>Use the confidential code below to authenticate your access at <strong>YOUR BRAND</strong>:</p>
+            <p>Use the confidential code below to authenticate your access at <strong>FLORBLOOM</strong>:</p>
             <div class="otp">${otp}</div>
             <p style="font-size: 14px; color: #dc2626; font-weight: 600;">This security code expires in ${expiresInMinutes} minutes.</p>
             <p style="font-size: 13px; color: #888888;">If you did not request this code, please ignore this notification.</p>
@@ -675,7 +675,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
 
     <div class="content">
       <p style="font-size: 16px; color: #374151;">Dear <strong>${customerName}</strong>,</p>
-      <p>Congratulations. Your recent purchase has qualified you for access to the <strong>YOUR BRAND Secret Collection</strong> — a curated selection of our most exclusive products, available exclusively by invitation.</p>
+      <p>Congratulations. Your recent purchase has qualified you for access to the <strong>FLORBLOOM Secret Collection</strong> — a curated selection of our most exclusive products, available exclusively by invitation.</p>
 
       <div class="code-display">
         <div class="code-label">Your Access Code</div>
@@ -704,7 +704,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
       <div class="notice-box">
         <h4>Important</h4>
         <p>This invitation is personal and linked to your account. It cannot be transferred to another account.</p>
-        <p>Click the button above to activate your access. You must be logged in to your YOUR BRAND account.</p>
+        <p>Click the button above to activate your access. You must be logged in to your FLORBLOOM account.</p>
       </div>
     </div>
 

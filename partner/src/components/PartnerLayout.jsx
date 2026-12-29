@@ -49,7 +49,7 @@ const PartnerLayout = () => {
                     <div className="flex items-center justify-between h-16 px-6 border-b border-orange-400">
                         <div className="flex items-center space-x-3">
                             <div className="hidden sm:block">
-                                <h1 className="text-lg   text-white">Your Brand</h1>
+                                <h1 className="text-lg   text-white">Florbloom</h1>
                                 <p className="text-xs text-orange-100">Partner Portal</p>
                             </div>
                         </div>

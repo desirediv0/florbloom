@@ -19,7 +19,7 @@ const LOCAL_FALLBACKS = [
     image: "/desk.PNG",
     tabletImage: "/desk.PNG",
     mobileImage: "/mob.PNG",
-    title: "Step Into the World of YOUR BRAND",
+    title: "Step Into the World of FLORBLOOM",
     subtitle: "A curated collection, chosen with care.",
     link: "/products",
   },
@@ -112,7 +112,7 @@ export default function HeroSectionStore() {
             image: b.image || b.imageUrl || "/desk.PNG",
             tabletImage: b.tabletImage || b.tabletImg || b.image || b.imageUrl || "/desk.PNG",
             mobileImage: b.mobileImage || b.mobileImg || b.image || b.imageUrl || "/mob.PNG",
-            title: b.title || "YOUR BRAND",
+            title: b.title || "FLORBLOOM",
             subtitle: b.subtitle || "Discover luxury, redefined.",
             link: b.link || "/products",
           }));
@@ -244,7 +244,7 @@ export default function HeroSectionStore() {
               >
                 <span className="block h-px w-6 sm:w-10 bg-gold" />
                 <span className="text-[9px] sm:text-[10px] md:text-[11px] uppercase tracking-[0.25em] sm:tracking-[0.3em] text-white/70 font-light">
-                  House of Your Brand
+                  House of Florbloom
                 </span>
               </motion.div>
 

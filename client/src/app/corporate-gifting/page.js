@@ -160,7 +160,7 @@ export default function CorporateGiftingPage() {
                   <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-inner group">
                     <Image
                       src="/corporate.jpeg"
-                      alt="Your Brand corporate gifting"
+                      alt="Florbloom corporate gifting"
                       fill
                       sizes="(max-width: 768px) 100vw, 540px"
                       className="object-cover object-center transform group-hover:scale-105 transition-transform duration-700"
@@ -195,7 +195,7 @@ export default function CorporateGiftingPage() {
           <Reveal>
             <div className="text-center mb-16 space-y-3">
               <span className="text-xs uppercase tracking-[0.35em] text-[#B8976A] font-bold block">
-                About Your Brand
+                About Florbloom
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
                 OUR STORY
@@ -212,7 +212,7 @@ export default function CorporateGiftingPage() {
                 <div className="bg-white/90 backdrop-blur-sm p-8 sm:p-12 rounded-3xl border border-[#E4D5F8] shadow-lg space-y-6 h-full flex flex-col justify-between">
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <Image src="/logo.png" alt="YOUR BRAND" width={110} height={35} className="h-7 w-auto" />
+                      <Image src="/logo.png" alt="FLORBLOOM" width={110} height={35} className="h-7 w-auto" />
                     </div>
 
                     <h3 className="font-serif text-2xl sm:text-3xl text-[#3C1D68] font-normal">
@@ -261,7 +261,7 @@ export default function CorporateGiftingPage() {
               <Reveal delay={0.2}>
                 <div className="p-6 rounded-2xl bg-white border border-[#B8976A]/40 shadow-sm text-center space-y-2">
                   <p className="font-serif text-xs sm:text-sm italic text-[#3C1D68] leading-relaxed">
-                    &quot;When you choose Your Brand, you don&apos;t just choose a gift. You choose thought, care and quality.&quot;
+                    &quot;When you choose Florbloom, you don&apos;t just choose a gift. You choose thought, care and quality.&quot;
                   </p>
                   <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#B8976A] block">
                     LET&apos;S MAKE GIFTING MEANINGFUL
@@ -385,7 +385,7 @@ export default function CorporateGiftingPage() {
       </section>
 
 
-      {/* ── 4. THE YOUR BRAND PROCESS ── */}
+      {/* ── 4. THE FLORBLOOM PROCESS ── */}
       <section className="py-20 md:py-28 bg-[#F4ECFC] border-t border-[#E4D5F8]">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 space-y-16">
 
@@ -395,7 +395,7 @@ export default function CorporateGiftingPage() {
                 From Brief to Delivery
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
-                THE YOUR BRAND PROCESS
+                THE FLORBLOOM PROCESS
               </h2>
               <p className="text-sm text-[#5C457A] font-light">
                 A seamless journey from idea to unforgettable corporate gifting.
@@ -609,7 +609,7 @@ export default function CorporateGiftingPage() {
                 </div>
                 <h3 className="font-serif text-2xl text-[#240E42]">Inquiry Received</h3>
                 <p className="text-sm text-[#5C4D73] max-w-md mx-auto">
-                  Thank you for connecting with Your Brand. Our corporate gifting manager will reach out within 24 hours.
+                  Thank you for connecting with Florbloom. Our corporate gifting manager will reach out within 24 hours.
                 </p>
               </div>
             ) : (
@@ -708,7 +708,7 @@ export default function CorporateGiftingPage() {
       {/* ── 8. UNTIL WE MEET AGAIN ── */}
       <section className="py-20 bg-[#240E42] text-white relative overflow-hidden">
         <div className="max-w-5xl mx-auto px-5 text-center space-y-6 relative z-10">
-          <Image src="/logo.png" alt="YOUR BRAND" width={140} height={45} className="h-10 w-auto brightness-0 invert mx-auto opacity-90" />
+          <Image src="/logo.png" alt="FLORBLOOM" width={140} height={45} className="h-10 w-auto brightness-0 invert mx-auto opacity-90" />
 
           <h2 className="font-serif text-3xl sm:text-4xl text-[#EAD5AB] tracking-wide">
             UNTIL WE MEET AGAIN.

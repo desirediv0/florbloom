@@ -105,7 +105,7 @@ export default function ProductContent({ slug }) {
     if (typeof window === "undefined") return;
     const currentUrl = window.location.href;
     const prodName = product?.name || "Product";
-    const message = `Check out ${prodName} on Your Brand`;
+    const message = `Check out ${prodName} on Florbloom`;
 
     if (platform === "whatsapp") {
       window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message + " - " + currentUrl)}`, "_blank");
@@ -412,7 +412,7 @@ export default function ProductContent({ slug }) {
 
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-white">
-      <span className="font-display italic text-2xl" style={{ color: "rgba(17,17,17,0.3)" }}>YOUR BRAND</span>
+      <span className="font-display italic text-2xl" style={{ color: "rgba(17,17,17,0.3)" }}>FLORBLOOM</span>
       <span className="block h-px w-32 overflow-hidden relative" style={{ backgroundColor: "#EAEAEA" }}>
         <span className="absolute inset-y-0 left-0 w-1/3 bg-gold animate-marquee-x" />
       </span>
@@ -627,7 +627,7 @@ export default function ProductContent({ slug }) {
             <div className="mb-7 flex items-center gap-4 p-4" style={{ border: "1px solid rgba(184,151,106,0.3)", backgroundColor: "#FAFAFA", borderRadius: "8px" }}>
               <IconShieldCheck className="h-5 w-5 flex-shrink-0" style={{ color: "#B8976A" }} stroke={1.5} />
               <p className="text-[12px] leading-relaxed tracking-wide" style={{ color: "rgba(17,17,17,0.7)" }}>
-                <strong className="font-semibold" style={{ color: "#111111" }}>YOUR BRAND Promise</strong> — authentic products, quality-checked by hand before dispatch.
+                <strong className="font-semibold" style={{ color: "#111111" }}>FLORBLOOM Promise</strong> — authentic products, quality-checked by hand before dispatch.
               </p>
             </div>
 

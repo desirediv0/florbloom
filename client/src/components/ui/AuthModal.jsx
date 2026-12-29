@@ -41,7 +41,7 @@ export function AuthModal() {
         {/* Header Branding */}
         <div className="pt-8 pb-4 text-center px-6">
           <span className="font-display text-xl text-noir tracking-tight block mb-1">
-            YOUR BRAND
+            FLORBLOOM
           </span>
           <p className="text-[11px] text-stone uppercase tracking-[0.15em] font-medium">
             {activeTab === "login" ? "Welcome Back" : "Create Account"}

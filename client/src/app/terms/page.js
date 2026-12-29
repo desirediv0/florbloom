@@ -3,8 +3,8 @@ import { PageHero } from "@/components/ui/PageHero";
 import { Gavel, ShieldCheck, CreditCard } from "lucide-react";
 
 export const metadata = {
-    title: "Terms & Conditions | Your Brand",
-    description: "Read Your Brand's Terms of Use, customised order policies, and secure purchasing agreements in compliance with Razorpay standards.",
+    title: "Terms & Conditions | Florbloom",
+    description: "Read Florbloom's Terms of Use, customised order policies, and secure purchasing agreements in compliance with Razorpay standards.",
 };
 
 const provisions = [
@@ -61,7 +61,7 @@ export default function TermsPage() {
                                 User Agreement & Acceptance
                             </h2>
                             <p className="text-slate-600 text-sm leading-relaxed">
-                                By visiting Your Brand, registering an account, purchasing items, submitting queries, or confirming customized orders, you explicitly accept these Terms and Conditions. These terms govern your use of the website and constitute a binding legal agreement between you and Your Brand. If you do not agree to these terms, please do not use the platform.
+                                By visiting Florbloom, registering an account, purchasing items, submitting queries, or confirming customized orders, you explicitly accept these Terms and Conditions. These terms govern your use of the website and constitute a binding legal agreement between you and Florbloom. If you do not agree to these terms, please do not use the platform.
                             </p>
                         </div>
 
@@ -86,7 +86,7 @@ export default function TermsPage() {
                                 Payments, Fees & Secure Processing
                             </h2>
                             <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                Online transactions on Your Brand are processed using secure payment gateway infrastructure:
+                                Online transactions on Florbloom are processed using secure payment gateway infrastructure:
                             </p>
                             <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
                                 <li>We accept major Credit Cards, Debit Cards, Net Banking, UPI, and authorized Wallets.</li>
@@ -114,7 +114,7 @@ export default function TermsPage() {
                                 Product Disclaimer
                             </h2>
                             <p className="text-slate-600 text-sm leading-relaxed">
-                                Product information and images on Your Brand are for reference. Actual colours and finishes may vary slightly.
+                                Product information and images on Florbloom are for reference. Actual colours and finishes may vary slightly.
                             </p>
                         </div>
 

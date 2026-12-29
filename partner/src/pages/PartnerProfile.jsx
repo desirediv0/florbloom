@@ -119,7 +119,7 @@ const PartnerProfile = () => {
                     <div>
                         <h1 className="text-3xl   mb-2">Partner Profile 👤</h1>
                         <p className="text-orange-100 text-lg">
-                            Manage your account and business information for Your Brand.
+                            Manage your account and business information for Florbloom.
                         </p>
                     </div>
 

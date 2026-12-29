@@ -11,7 +11,7 @@ const translations = {
 
         // Dashboard
         welcome: 'Welcome back',
-        dashboard_subtitle: "Here's an overview of your partnership performance with Your Brand.",
+        dashboard_subtitle: "Here's an overview of your partnership performance with Florbloom.",
         total_commission: 'Total Commission Earned',
         this_month: 'This Month',
         last_month: 'Last Month Revenue',
@@ -101,7 +101,7 @@ const translations = {
 
         // Dashboard
         welcome: 'वापसी पर स्वागत',
-        dashboard_subtitle: 'Your Brand के साथ आपकी पार्टनरशिप का सारांश',
+        dashboard_subtitle: 'Florbloom के साथ आपकी पार्टनरशिप का सारांश',
         total_commission: 'कुल कमीशन',
         this_month: 'इस महीने',
         last_month: 'पिछले महीने की कमाई',

@@ -260,7 +260,7 @@ export default function ReviewSection({ product }) {
 
                   {review.adminReply && (
                     <div className="mt-4 p-4" style={{ backgroundColor: "#FAFAFA", border: "1px solid #EAEAEA", borderRadius: "8px" }}>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: "#B8976A" }}>Response from YOUR BRAND:</p>
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.15em]" style={{ color: "#B8976A" }}>Response from FLORBLOOM:</p>
                       <p className="mt-2 text-[13px] leading-relaxed font-light" style={{ color: "#666666" }}>{review.adminReply}</p>
                       {review.adminReplyDate && <p className="mt-2 text-[11px]" style={{ color: "#999999" }}>Replied on {new Date(review.adminReplyDate).toLocaleDateString()}</p>}
                     </div>

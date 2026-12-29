@@ -973,7 +973,7 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
       if (userRecord?.email) {
         await notifyCustomer({ event: "ORDER_CANCELLED", vars: { name: userRecord.name || "Customer", order_number: order.orderNumber },
           email: userRecord.email,
-          subject: `Your Order #${order.orderNumber} has been Cancelled — YOUR BRAND`,
+          subject: `Your Order #${order.orderNumber} has been Cancelled — FLORBLOOM`,
           html: getOrderCancelledTemplate({
             userName: userRecord.name || "Customer",
             orderNumber: order.orderNumber,

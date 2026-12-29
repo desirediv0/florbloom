@@ -17,7 +17,7 @@ const TESTIMONIALS = [
     name: "Anita Sen",
     role: "Collector",
     city: "Delhi",
-    text: "Exquisite necklaces that are perfect for wedding occasions. Every detail is perfect, and it came in a beautiful signature box. Your Brand is my go-to for unique accessories.",
+    text: "Exquisite necklaces that are perfect for wedding occasions. Every detail is perfect, and it came in a beautiful signature box. Florbloom is my go-to for unique accessories.",
     rating: 5,
     verified: true
   },
@@ -41,7 +41,7 @@ const TESTIMONIALS = [
     name: "Sunita Mehta",
     role: "Collector",
     city: "Pune",
-    text: "I absolutely adore the festive sets from Your Brand. They feel premium, lightweight, and carry a distinct ethnic style that stands out from typical mass-produced jewelry.",
+    text: "I absolutely adore the festive sets from Florbloom. They feel premium, lightweight, and carry a distinct ethnic style that stands out from typical mass-produced jewelry.",
     rating: 5,
     verified: true
   },
@@ -243,7 +243,7 @@ export const TrustSection = () => {
             </h2>
           </div>
           <p className="text-gray-500 max-w-xs md:text-right text-base leading-relaxed">
-            From customized wedding adornments to elegant festive sets, Your Brand is the trusted choice for handcrafted jewelry.
+            From customized wedding adornments to elegant festive sets, Florbloom is the trusted choice for handcrafted jewelry.
           </p>
         </div>
 

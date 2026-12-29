@@ -150,7 +150,7 @@ const PartnerLogin = () => {
                 {/* Logo and Header */}
                 <div className="text-center">
                     <h2 className="text-3xl   bg-gradient-to-r from-[#DE7A3E] to-[#7596DB] bg-clip-text text-transparent">
-                        Your Brand
+                        Florbloom
                     </h2>
                     <h3 className="text-xl font-semibold text-gray-900 mt-2">
                         {t('login_title')}

@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata = {
-    title: "Healthcare Segments | Your Brand",
+    title: "Healthcare Segments | Florbloom",
     description: "Specialty medicines for IVF, oncology, transplants, sexual wellness, paediatric care, and more across India.",
 };
 

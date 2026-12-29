@@ -98,7 +98,7 @@ function AuthForm() {
           {/* Logo */}
           <Link href="/" className="inline-block">
             <span className="font-display text-2xl text-ivory tracking-tight">
-              YOUR BRAND
+              FLORBLOOM
             </span>
           </Link>
 
@@ -124,7 +124,7 @@ function AuthForm() {
 
           {/* Bottom */}
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/20">
-            &copy; {new Date().getFullYear()} YOUR BRAND
+            &copy; {new Date().getFullYear()} FLORBLOOM
           </p>
         </div>
       </div>
@@ -137,7 +137,7 @@ function AuthForm() {
           <div className="lg:hidden text-center mb-10">
             <Link href="/" className="inline-block">
               <span className="font-display text-2xl text-noir tracking-tight">
-                YOUR BRAND
+                FLORBLOOM
               </span>
             </Link>
           </div>
@@ -558,7 +558,7 @@ function RegisterForm({ onSwitch, redirect, config }) {
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
         <h2 className="font-display text-2xl text-noir tracking-tight mb-1">Create account</h2>
-        <p className="text-[13px] text-stone font-light">Join the YOUR BRAND family</p>
+        <p className="text-[13px] text-stone font-light">Join the FLORBLOOM family</p>
       </div>
 
       {errorMsg && (

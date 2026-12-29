@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Mail, Clock, MapPin, Truck, AlertTriangle, ShieldCheck, FileText } from "lucide-react";
 
 export const metadata = {
-  title: "Shipping & Delivery Policy | Your Brand",
-  description: "Learn about Your Brand's order processing timelines, delivery coverage, tracking updates, and shipping terms.",
+  title: "Shipping & Delivery Policy | Florbloom",
+  description: "Learn about Florbloom's order processing timelines, delivery coverage, tracking updates, and shipping terms.",
 };
 
 export default function ShippingPolicyPage() {
@@ -34,7 +34,7 @@ export default function ShippingPolicyPage() {
 
             <div className="border-b border-black/10 pb-6">
               <p className="text-sm md:text-base leading-relaxed text-black/75">
-                At <strong className="text-[#4A2478]">Your Brand</strong>, every order is prepared and packed with care. We appreciate your patience while we get it ready.
+                At <strong className="text-[#4A2478]">Florbloom</strong>, every order is prepared and packed with care. We appreciate your patience while we get it ready.
               </p>
             </div>
 
@@ -102,7 +102,7 @@ export default function ShippingPolicyPage() {
               </h2>
               <ul className="space-y-2 text-sm text-black/70 list-disc pl-5 leading-relaxed">
                 <li>Shipping charges, if applicable, will be displayed during checkout before payment.</li>
-                <li>From time to time, Your Brand may offer free shipping promotions on eligible orders.</li>
+                <li>From time to time, Florbloom may offer free shipping promotions on eligible orders.</li>
               </ul>
             </div>
 
@@ -144,7 +144,7 @@ export default function ShippingPolicyPage() {
                 <span>• Incorrect or incomplete delivery info</span>
               </div>
               <p className="text-xs text-black/60 italic pt-1">
-                In such situations, delivery timelines may be extended. Your Brand shall not be held liable for delays arising from these circumstances.
+                In such situations, delivery timelines may be extended. Florbloom shall not be held liable for delays arising from these circumstances.
               </p>
             </div>
 
@@ -154,7 +154,7 @@ export default function ShippingPolicyPage() {
                 Incorrect Shipping Address
               </h2>
               <p className="text-sm text-black/70 leading-relaxed">
-                Customers are responsible for providing complete and accurate shipping information. Your Brand is not responsible for delays, failed deliveries, or additional shipping charges resulting from incorrect addresses, incomplete PIN codes, or recipient unavailability.
+                Customers are responsible for providing complete and accurate shipping information. Florbloom is not responsible for delays, failed deliveries, or additional shipping charges resulting from incorrect addresses, incomplete PIN codes, or recipient unavailability.
               </p>
               <p className="text-xs text-black/60">
                 If an order is returned due to an incorrect address or repeated failed delivery attempts, re-shipping charges may apply.
@@ -188,7 +188,7 @@ export default function ShippingPolicyPage() {
                 Delayed or Lost Shipments
               </h2>
               <p className="text-sm text-black/70 leading-relaxed">
-                If your shipment appears delayed beyond the estimated delivery period or tracking has not been updated for several days, please contact us. In rare cases where a shipment is confirmed lost in transit by the courier partner, Your Brand will arrange a replacement or an appropriate resolution at its sole discretion.
+                If your shipment appears delayed beyond the estimated delivery period or tracking has not been updated for several days, please contact us. In rare cases where a shipment is confirmed lost in transit by the courier partner, Florbloom will arrange a replacement or an appropriate resolution at its sole discretion.
               </p>
             </div>
 
@@ -203,7 +203,7 @@ export default function ShippingPolicyPage() {
               <div>
                 <h3 className="font-serif font-bold text-[#240E42] text-base mb-1">Force Majeure</h3>
                 <p className="text-xs text-black/70 leading-relaxed">
-                  Your Brand shall not be held responsible for any failure or delay in fulfilling its shipping obligations due to events beyond its reasonable control, including acts of God, natural disasters, epidemics, strikes, or transportation failures.
+                  Florbloom shall not be held responsible for any failure or delay in fulfilling its shipping obligations due to events beyond its reasonable control, including acts of God, natural disasters, epidemics, strikes, or transportation failures.
                 </p>
               </div>
             </div>

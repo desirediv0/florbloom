@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
         <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
           <Link href="/" className="inline-block">
             <span className="font-display text-2xl text-ivory tracking-tight">
-              YOUR BRAND
+              FLORBLOOM
             </span>
           </Link>
 
@@ -76,7 +76,7 @@ export default function ForgotPasswordPage() {
           </div>
 
           <p className="text-[10px] uppercase tracking-[0.2em] text-white/20">
-            &copy; {new Date().getFullYear()} YOUR BRAND
+            &copy; {new Date().getFullYear()} FLORBLOOM
           </p>
         </div>
       </div>
@@ -89,7 +89,7 @@ export default function ForgotPasswordPage() {
           <div className="lg:hidden text-center mb-10">
             <Link href="/" className="inline-block">
               <span className="font-display text-2xl text-noir tracking-tight">
-                YOUR BRAND
+                FLORBLOOM
               </span>
             </Link>
           </div>

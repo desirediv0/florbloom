@@ -40,7 +40,7 @@ const FALLBACK_SLIDES = [
     img: "/hero.jpg",
     tabletImg: "/hero-tablet.jpg",
     smimg: "/hero-mobile.jpg",
-    title: "Step Into the World of YOUR BRAND",
+    title: "Step Into the World of FLORBLOOM",
     subtitle: "A curated collection, chosen with care.",
     ctaLink: "/products",
   },
@@ -136,7 +136,7 @@ export default function HeroSection() {
     return (
       <div className="relative w-full h-[88vh] md:h-screen bg-noir flex items-center justify-center luxe-grain">
         <div className="flex flex-col items-center gap-6">
-          <span className="font-display text-2xl tracking-[0.3em] text-ivory/60 uppercase">Your Brand</span>
+          <span className="font-display text-2xl tracking-[0.3em] text-ivory/60 uppercase">Florbloom</span>
           <span className="block h-px w-32 overflow-hidden bg-white/10 relative">
             <span className="absolute inset-y-0 left-0 w-1/3 bg-gold animate-marquee-x" />
           </span>
@@ -211,7 +211,7 @@ export default function HeroSection() {
                 className="flex items-center gap-4 mb-6"
               >
                 <span className="block h-px w-10 bg-gradient-to-r from-gold to-azure" />
-                <span className="luxe-eyebrow-dark">Your Brand — Online Store</span>
+                <span className="luxe-eyebrow-dark">Florbloom — Online Store</span>
               </motion.div>
 
               <h1 className="font-display font-medium text-[2.6rem] leading-[1.04] sm:text-6xl md:text-7xl lg:text-[5.2rem] tracking-tight mb-6 text-ivory">

@@ -18,7 +18,7 @@ const SOCIALS = [
     icon: Facebook,
     accent: "#1877F2",
     accentBg: "rgba(24, 119, 242, 0.08)",
-    desc: "Join our community for exclusive deals, new arrivals, and behind-the-scenes content from Your Brand.",
+    desc: "Join our community for exclusive deals, new arrivals, and behind-the-scenes content from Florbloom.",
     stats: "Join Our Family"
   },
 ];

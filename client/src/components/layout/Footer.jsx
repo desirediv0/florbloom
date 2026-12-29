@@ -53,7 +53,7 @@ export const Footer = () => {
             <Link href="/" className="inline-block mb-6">
               <Image
                 src="/logo.png"
-                alt="YOUR BRAND"
+                alt="FLORBLOOM"
                 width={110}
                 height={40}
                 className="h-8 w-auto brightness-0 invert opacity-80"
@@ -245,7 +245,7 @@ export const Footer = () => {
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 py-5">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
             <div className="text-[10px] tracking-[0.2em] uppercase font-medium" style={{ color: "rgba(255,255,255,0.25)" }}>
-              &copy; {new Date().getFullYear()} YOUR BRAND — All rights reserved
+              &copy; {new Date().getFullYear()} FLORBLOOM — All rights reserved
             </div>
 
             {/* Credit — same type as the copyright line, name picked out in gold */}

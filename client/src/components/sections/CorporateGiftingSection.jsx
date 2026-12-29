@@ -90,7 +90,7 @@ export default function CorporateGiftingSection() {
                 <div className="relative w-full h-full rounded-2xl overflow-hidden shadow-inner group">
                   <Image
                     src="/corporate.jpeg"
-                    alt="Your Brand corporate gift box"
+                    alt="Florbloom corporate gift box"
                     fill
                     className="object-cover transform group-hover:scale-105 transition-transform duration-700"
                   />

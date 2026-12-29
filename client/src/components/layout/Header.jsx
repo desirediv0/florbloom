@@ -224,7 +224,7 @@ export function Navbar() {
                 <Link href="/" className="flex items-center">
                   <Image
                     src="/logo.png"
-                    alt="YOUR BRAND"
+                    alt="FLORBLOOM"
                     width={140}
                     height={45}
                     className={cn(
@@ -364,7 +364,7 @@ function SearchDialog({ open, onOpenChange, searchQuery, setSearchQuery, handleS
         <DialogHeader className="px-10 pt-10 pb-2">
           <DialogTitle className="text-center">
             <span className="text-[10px] uppercase tracking-[0.3em] text-stone block mb-3 font-medium">
-              YOUR BRAND
+              FLORBLOOM
             </span>
             <span className="font-display text-2xl text-noir">Search the Store</span>
           </DialogTitle>
@@ -452,7 +452,7 @@ function MobileMenu({ isOpen, onClose, user, isAuthenticated, categories, cartCo
             <div className="flex items-center justify-between px-6 py-5 border-b border-line/60 flex-shrink-0">
               <Image
                 src="/logo.png"
-                alt="YOUR BRAND"
+                alt="FLORBLOOM"
                 width={120}
                 height={48}
                 className="h-9 w-auto object-contain"

@@ -76,7 +76,7 @@ export default function SecretProductCard({ product }) {
           {/* Brand label - bottom left (on hover) */}
           <div className="absolute bottom-5 left-5 opacity-0 group-hover:opacity-100 transition-all duration-700 translate-y-2 group-hover:translate-y-0">
             <span className="text-[9px] uppercase tracking-[0.3em] text-white/70 font-light">
-              YOUR BRAND
+              FLORBLOOM
             </span>
           </div>
         </div>

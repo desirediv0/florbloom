@@ -2,7 +2,7 @@ import { Shield, CheckCircle2, FileText, Phone } from "lucide-react";
 import { PageHero } from "@/components/ui/PageHero";
 
 export const metadata = {
-    title: "Return Policy | Your Brand",
+    title: "Return Policy | Florbloom",
     description: "Learn about our comprehensive 1-year warranty on all products.",
 };
 

@@ -120,7 +120,7 @@ export default function InvoiceSettingsPage() {
                                 id="companyName"
                                 value={companyName}
                                 onChange={(e) => setCompanyName(e.target.value)}
-                                placeholder="Your Brand"
+                                placeholder="Florbloom"
                             />
                         </div>
                         <div className="space-y-2">

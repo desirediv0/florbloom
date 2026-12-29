@@ -151,7 +151,7 @@ export const grantAccess = asyncHandler(async (req, res) => {
 
     await sendEmail({
       email,
-      subject: "Your YOUR BRAND Secret Collection Access",
+      subject: "Your FLORBLOOM Secret Collection Access",
       html,
     });
 
@@ -394,7 +394,7 @@ export const resendEmail = asyncHandler(async (req, res) => {
 
   await sendEmail({
     email: record.email,
-    subject: "Your YOUR BRAND Secret Collection Access",
+    subject: "Your FLORBLOOM Secret Collection Access",
     html,
   });
 

@@ -12,7 +12,7 @@ const FAQ_ITEMS = [
   },
   {
     question: "Are your products genuine?",
-    answer: "Yes. Every product sold by YOUR BRAND is genuine and checked before dispatch."
+    answer: "Yes. Every product sold by FLORBLOOM is genuine and checked before dispatch."
   },
   {
     question: "What is your shipping and delivery timeline?",

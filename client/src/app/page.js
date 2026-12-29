@@ -9,8 +9,8 @@ import HomeFAQSection from "@/components/sections/HomeFAQSection";
 import JoinTheCultSection from "@/components/sections/JoinTheCultSection";
 
 export const metadata = {
-  title: "YOUR BRAND — Online Store",
-  description: "Shop YOUR BRAND online. Explore our collections, with secure payments and fast delivery.",
+  title: "FLORBLOOM — Online Store",
+  description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
 };
 
 export default function Home() {
@@ -34,7 +34,7 @@ export default function Home() {
       {/* 6. Featured Products */}
       <FeaturedProducts />
 
-      {/* 7. The Your Brand Promise */}
+      {/* 7. The Florbloom Promise */}
       <TrustBadgesSection />
 
       {/* 8. FAQ */}

@@ -177,7 +177,7 @@ export default function HeroSection3D() {
             onAnimationComplete={() => setReady(true)}
             aria-hidden="true"
           >
-            <span className="font-display italic text-2xl text-white/40">Your Brand</span>
+            <span className="font-display italic text-2xl text-white/40">Florbloom</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -213,7 +213,7 @@ export default function HeroSection3D() {
                 className="flex items-center gap-4 mb-6"
               >
                 <span className="block h-px w-10 bg-gradient-to-r from-gold to-azure" />
-                <span className="luxe-eyebrow-dark">Your Brand — Online Store</span>
+                <span className="luxe-eyebrow-dark">Florbloom — Online Store</span>
               </motion.div>
 
               <h1 className="font-display font-medium text-[2.6rem] leading-[1.04] sm:text-6xl md:text-7xl lg:text-[5.4rem] tracking-tight mb-6 text-ivory drop-shadow-[0_2px_30px_rgba(0,0,0,0.5)]">

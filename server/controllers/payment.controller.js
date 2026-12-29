@@ -2248,7 +2248,7 @@ export const cancelOrder = asyncHandler(async (req, res) => {
     if (user && user.email) {
       await notifyCustomer({ event: "ORDER_CANCELLED", vars: { name: user.name || "Customer", order_number: order.orderNumber },
         email: user.email,
-        subject: `Order #${order.orderNumber} Cancelled - ${process.env.STORE_NAME || "Your Brand"}`,
+        subject: `Order #${order.orderNumber} Cancelled - ${process.env.STORE_NAME || "Florbloom"}`,
         html: getOrderCancelledTemplate({
           userName: user.name || "Customer",
           orderNumber: order.orderNumber,

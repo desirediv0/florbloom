@@ -58,7 +58,7 @@ export default function LoginPage() {
               </span>
             </div>
             <h1 className="text-4xl lg:text-5xl font-['Playfair_Display'] text-white leading-tight tracking-tight">
-              YOUR BRAND
+              FLORBLOOM
             </h1>
             <p className="text-[13px] text-white/40 font-light leading-relaxed">
               Enter your credentials to manage your premium collections, orders, and clientele.
@@ -178,7 +178,7 @@ export default function LoginPage() {
           {/* Footer */}
           <div className="pt-6 border-t border-white/5">
             <p className="text-[10px] uppercase tracking-[0.2em] text-white/20 text-center font-light">
-              YOUR BRAND — Admin Dashboard
+              FLORBLOOM — Admin Dashboard
             </p>
           </div>
         </div>

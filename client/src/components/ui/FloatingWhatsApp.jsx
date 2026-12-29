@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export const FloatingWhatsApp = () => {
   const phoneNumber = "917678336268";
-  const message = encodeURIComponent("Hello YOUR BRAND, I would like to learn more about your products.");
+  const message = encodeURIComponent("Hello FLORBLOOM, I would like to learn more about your products.");
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${message}`;
 
   return (

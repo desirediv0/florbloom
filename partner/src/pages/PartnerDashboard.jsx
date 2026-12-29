@@ -156,7 +156,7 @@ const PartnerDashboard = () => {
                     Welcome back{partner ? `, ${partner.name}` : ''}! 🎉
                 </h1>
                 <p className="text-orange-100 text-lg">
-                    Here's an overview of your partnership performance with Your Brand.
+                    Here's an overview of your partnership performance with Florbloom.
                 </p>
                 {/* Last month payment status - partner can see if last month is paid */}
                 {monthlyStats.lastMonthPaymentStatus && (

@@ -170,13 +170,13 @@ export const toggleSubscriberStatus = asyncHandler(async (req, res, next) => {
 // Helper: Send welcome email
 async function sendWelcomeEmail(email) {
   const store = getStoreConfig();
-  const fromName = store.fromName || "YOUR BRAND";
+  const fromName = store.fromName || "FLORBLOOM";
   const fromEmail = store.fromEmail || "concierge@yourdomain.com";
 
   const html = `
     <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e4d5f8; padding: 32px; border-radius: 12px; background: #faf7fd;">
       <div style="text-align: center; margin-bottom: 24px;">
-        <h1 style="color: #4A2478; margin: 0; font-size: 28px; letter-spacing: 0.05em;">YOUR BRAND</h1>
+        <h1 style="color: #4A2478; margin: 0; font-size: 28px; letter-spacing: 0.05em;">FLORBLOOM</h1>
         <p style="color: #B8976A; margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em;">Online Store</p>
       </div>
       <h2 style="color: #4A2478; font-size: 22px; margin-top: 0;">Welcome to the Cult</h2>
@@ -200,7 +200,7 @@ async function sendWelcomeEmail(email) {
 
   await sendEmail({
     email,
-    subject: "Welcome to the YOUR BRAND Cult",
+    subject: "Welcome to the FLORBLOOM Cult",
     html,
     from: `"${fromName}" <${fromEmail}>`,
   });
@@ -210,7 +210,7 @@ async function sendWelcomeEmail(email) {
 async function sendAdminNotification(email) {
   const adminEmail = process.env.ADMIN_EMAIL || "concierge@yourdomain.com";
   const store = getStoreConfig();
-  const fromName = store.fromName || "YOUR BRAND";
+  const fromName = store.fromName || "FLORBLOOM";
 
   const html = `
     <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e4d5f8; padding: 24px; border-radius: 12px;">

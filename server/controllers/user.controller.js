@@ -37,7 +37,7 @@ const sendVerificationOtp = async ({ email, phone, name, otpCode }) => {
     event: "AUTH_OTP",
     email,
     phone: phone || undefined,
-    subject: "Your OTP for Email Verification - Your Brand",
+    subject: "Your OTP for Email Verification - Florbloom",
     html: getEmailOtpTemplate(otpCode, 10),
     vars: { otp: otpCode, name: name || "" },
   });
@@ -781,7 +781,7 @@ export const forgotPassword = asyncHandler(async (req, res, next) => {
   try {
     await sendEmail({
       email,
-      subject: "Reset Your Password - Your Brand",
+      subject: "Reset Your Password - Florbloom",
       html: getResetTemplate(resetLink),
     });
 
@@ -1809,7 +1809,7 @@ export const cancelOrder = asyncHandler(async (req, res, next) => {
     if (user && user.email) {
       await notifyCustomer({ event: "ORDER_CANCELLED", vars: { name: user.name || "Customer", order_number: order.orderNumber },
         email: user.email,
-        subject: `Order #${order.orderNumber} Cancelled - ${process.env.STORE_NAME || "Your Brand"}`,
+        subject: `Order #${order.orderNumber} Cancelled - ${process.env.STORE_NAME || "Florbloom"}`,
         html: getOrderCancelledTemplate({
           userName: user.name || "Customer",
           orderNumber: order.orderNumber,
@@ -1874,7 +1874,7 @@ export const requestAccountDeletion = asyncHandler(async (req, res, next) => {
   try {
     await sendEmail({
       email: user.email,
-      subject: "Confirm Account Deletion - Your Brand",
+      subject: "Confirm Account Deletion - Florbloom",
       html: getDeleteTemplate(deletionLink),
     });
 

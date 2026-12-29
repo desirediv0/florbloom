@@ -123,7 +123,7 @@ const PartnerCoupons = () => {
             <div className="bg-gradient-to-r from-[#DE7A3E] to-[#7596DB] rounded-xl p-6 text-white">
                 <h1 className="text-3xl   mb-2">My Coupons 🎫</h1>
                 <p className="text-orange-100 text-lg">
-                    Manage and track your assigned coupon codes for Your Brand.
+                    Manage and track your assigned coupon codes for Florbloom.
                 </p>
             </div>
 

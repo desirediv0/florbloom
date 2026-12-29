@@ -7,7 +7,7 @@
 export const getStoreConfig = () => {
   return {
     // Store Information
-    storeName: process.env.STORE_NAME || "YOUR BRAND",
+    storeName: process.env.STORE_NAME || "FLORBLOOM",
     storeEmail: process.env.STORE_EMAIL || "admin@yourdomain.com",
     storePhone: process.env.STORE_PHONE || "+91 76783 36268",
     storeAddress: process.env.STORE_ADDRESS || "Your Store Address, City, State",
@@ -19,7 +19,7 @@ export const getStoreConfig = () => {
       "Shop our collections online, with secure payments and fast delivery.",
 
     // Email Configuration
-    fromName: process.env.FROM_NAME || process.env.STORE_NAME || "YOUR BRAND",
+    fromName: process.env.FROM_NAME || process.env.STORE_NAME || "FLORBLOOM",
     fromEmail:
       process.env.FROM_EMAIL ||
       process.env.STORE_EMAIL ||

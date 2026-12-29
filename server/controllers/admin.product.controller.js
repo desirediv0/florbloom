@@ -37,7 +37,7 @@ const buildProductSeo = (name, description, metaTitle, metaDescription) => {
     metaDescription:
       metaDescription && metaDescription.trim()
         ? metaDescription.trim()
-        : plainDescription || `Buy ${cleanName} online at Your Brand.`,
+        : plainDescription || `Buy ${cleanName} online at Florbloom.`,
   };
 };
 

@@ -2,8 +2,8 @@ import Link from "next/link";
 import { RefreshCw, Video, ShieldAlert, Mail } from "lucide-react";
 
 export const metadata = {
-    title: "Returns & Refund Policy | Your Brand",
-    description: "Review Your Brand's Returns & Refund Policy, mandatory unboxing video guidelines, replacement terms, and refund eligibility.",
+    title: "Returns & Refund Policy | Florbloom",
+    description: "Review Florbloom's Returns & Refund Policy, mandatory unboxing video guidelines, replacement terms, and refund eligibility.",
 };
 
 const returnSteps = [
@@ -77,7 +77,7 @@ export default function ReturnPolicyPage() {
 
                         <div className="border-b border-black/10 pb-6">
                             <p className="text-sm md:text-base leading-relaxed text-black/75">
-                                At <strong className="text-[#4A2478]">Your Brand</strong>, every order is prepared with care. To keep things fair and clear for everyone, we follow a strict Returns &amp; Replacement Policy.
+                                At <strong className="text-[#4A2478]">Florbloom</strong>, every order is prepared with care. To keep things fair and clear for everyone, we follow a strict Returns &amp; Replacement Policy.
                             </p>
                         </div>
 
@@ -229,7 +229,7 @@ export default function ReturnPolicyPage() {
                                 Fraudulent Claims
                             </h3>
                             <p className="text-xs text-red-800 leading-relaxed">
-                                Your Brand reserves the right to reject any claim that appears fraudulent, misleading, incomplete, or unsupported by the required evidence. Repeated misuse of the Returns &amp; Replacement Policy may result in refusal of future service.
+                                Florbloom reserves the right to reject any claim that appears fraudulent, misleading, incomplete, or unsupported by the required evidence. Repeated misuse of the Returns &amp; Replacement Policy may result in refusal of future service.
                             </p>
                         </div>
 

@@ -599,8 +599,8 @@ export default function CheckoutPage() {
                     key: currentKey,
                     amount: razorpayOrder.amount,
                     currency: razorpayOrder.currency,
-                    name: "Your Brand",
-                    description: "Your Brand - Premium Fashion",
+                    name: "Florbloom",
+                    description: "Florbloom - Premium Fashion",
                     order_id: razorpayOrder.id,
                     prefill: {
                         name: user?.name || "",

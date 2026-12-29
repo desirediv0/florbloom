@@ -826,7 +826,7 @@ export const settings = {
         success: true,
         data: {
           settings: {
-            storeName: "Your Brand",
+            storeName: "Florbloom",
             storeEmail: "store@example.com",
             storePhone: "+1 234 567 8900",
             storeAddress: "123 Store St, City, Country",
@@ -836,8 +836,8 @@ export const settings = {
             shippingFee: 5,
             freeShippingThreshold: 50,
             enableFreeShipping: true,
-            metaTitle: "Your Brand - Best Products",
-            metaDescription: "Find the best products at Your Brand",
+            metaTitle: "Florbloom - Best Products",
+            metaDescription: "Find the best products at Florbloom",
             socialLinks: {
               facebook: "https://facebook.com/yourstore",
               twitter: "https://twitter.com/yourstore",

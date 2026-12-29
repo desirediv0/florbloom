@@ -456,7 +456,7 @@ export async function submitBulkProduct(
 
   const plainDescription = stripHtmlToPlain(row.description, 160);
   const metaDescription =
-    plainDescription || `Buy ${row.name.trim()} online at Your Brand.`;
+    plainDescription || `Buy ${row.name.trim()} online at Florbloom.`;
 
   const formData = new FormData();
   formData.append("name", row.name.trim());

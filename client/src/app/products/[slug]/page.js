@@ -9,7 +9,7 @@ const getImageUrl = (image) => {
 
 export async function generateMetadata({ params }) {
     const { slug } = params;
-    let title = "Product Details | YOUR BRAND";
+    let title = "Product Details | FLORBLOOM";
     let description =
         "Shop this product online with secure payments and fast delivery.";
     let image = null;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }) {
         const product = response.data.product;
 
         if (product) {
-            title = product.metaTitle || `${product.name} | YOUR BRAND`;
+            title = product.metaTitle || `${product.name} | FLORBLOOM`;
             description =
                 product.metaDescription || product.description || description;
 

@@ -18,12 +18,12 @@ import {
 
 const translations = {
   hero_badge: "Join Our Partner Network",
-  hero_title: "Become an Your Brand Partner",
+  hero_title: "Become a Florbloom Partner",
   hero_subtitle:
     "Partner with India's trusted specialty pharma platform. Distribution, retail, or sourcing — let's grow together.",
   btn_apply: "Join the Family",
   btn_login: "Partner Login",
-  benefits_title: "Why Join Your Brand?",
+  benefits_title: "Why Join Florbloom?",
   b1_title: "Supply Chain Excellence",
   b1_desc: "Access our state-of-the-art supply chain infrastructure for fresh daily deliveries.",
   b2_title: "Live Inventory",
@@ -43,7 +43,7 @@ const translations = {
   form_submitting: "Sending...",
   success_title: "Application Received!",
   success_msg:
-    "Thank you for your interest in Your Brand. Our partnership team will reach out to you within 48 hours.",
+    "Thank you for your interest in Florbloom. Our partnership team will reach out to you within 48 hours.",
   success_back: "Back to Home",
   err_required: "All fields are required.",
   err_duplicate: "An application with this email already exists.",
@@ -280,7 +280,7 @@ export default function BecomePartnerPage() {
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                 }}>
-                  Your Brand
+                  Florbloom
                 </span>
               </span>
               <br />

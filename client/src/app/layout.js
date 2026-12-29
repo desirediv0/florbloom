@@ -21,21 +21,21 @@ const playfair = Playfair_Display({
 
 const baseMetadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "YOUR BRAND — Online Store",
-  description: "Shop YOUR BRAND online. Explore our collections, with secure payments and fast delivery.",
-  keywords: "YOUR BRAND, online store, shop online",
-  authors: [{ name: "YOUR BRAND" }],
+  title: "FLORBLOOM — Online Store",
+  description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
+  keywords: "FLORBLOOM, online store, shop online",
+  authors: [{ name: "FLORBLOOM" }],
   openGraph: {
-    title: "YOUR BRAND — Online Store",
-    description: "Shop YOUR BRAND online. Explore our collections, with secure payments and fast delivery.",
+    title: "FLORBLOOM — Online Store",
+    description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
     type: "website",
     locale: "en_IN",
-    siteName: "YOUR BRAND",
+    siteName: "FLORBLOOM",
   },
   twitter: {
     card: "summary_large_image",
-    title: "YOUR BRAND — Online Store",
-    description: "Shop YOUR BRAND online. Explore our collections, with secure payments and fast delivery.",
+    title: "FLORBLOOM — Online Store",
+    description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
   },
 };
 

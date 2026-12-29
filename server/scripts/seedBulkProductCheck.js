@@ -35,7 +35,7 @@ const stripHtmlToPlain = (value = "", maxLength = 160) => {
 const seoFor = (name, description) => ({
   metaTitle: name,
   metaDescription:
-    stripHtmlToPlain(description) || `Buy ${name} online at Your Brand.`,
+    stripHtmlToPlain(description) || `Buy ${name} online at Florbloom.`,
 });
 
 async function createCategory(name) {

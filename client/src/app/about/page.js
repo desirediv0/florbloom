@@ -69,11 +69,11 @@ export default function AboutPage() {
     >
       <div className="max-w-6xl mx-auto space-y-24 md:space-y-32">
 
-        {/* ── SECTION 1: Your Brand's Origin ── */}
+        {/* ── SECTION 1: Florbloom's Origin ── */}
         <section className="pt-8">
           <div className="max-w-4xl mx-auto text-center space-y-6">
             <span className="text-xs uppercase tracking-[0.3em] text-[#B8976A] font-semibold block">
-              1. Your Brand&apos;s Origin
+              1. Florbloom&apos;s Origin
             </span>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-normal leading-tight text-[#111111]">
@@ -163,11 +163,11 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* ── SECTION 3: Behind Your Brand ── */}
+        {/* ── SECTION 3: Behind Florbloom ── */}
         <section className="border-t border-[#EAEAEA] pt-20">
           <div className="mb-12">
             <span className="text-xs uppercase tracking-[0.3em] text-[#B8976A] font-semibold block mb-2">
-              3. Behind Your Brand
+              3. Behind Florbloom
             </span>
             <h2 className="text-3xl sm:text-4xl font-normal text-[#111111]">
               A Word From Our Founder
@@ -185,7 +185,7 @@ export default function AboutPage() {
               </p>
               <div className="pt-4 border-t border-[#EAEAEA]">
                 <p className="text-lg font-bold text-[#111111]">Founder Name</p>
-                <p className="text-xs uppercase tracking-widest text-[#B8976A]">Founder & CEO, Your Brand</p>
+                <p className="text-xs uppercase tracking-widest text-[#B8976A]">Founder & CEO, Florbloom</p>
               </div>
             </div>
 
@@ -193,7 +193,7 @@ export default function AboutPage() {
             <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#E0E0E0] shadow-md bg-white">
               <Image
                 src="/placeholder.jpg"
-                alt="Founder of Your Brand"
+                alt="Founder of Florbloom"
                 fill
                 className="object-cover object-top"
                 sizes="(max-width: 1024px) 100vw, 50vw"
@@ -210,7 +210,7 @@ export default function AboutPage() {
                 4. Meet the Team
               </span>
               <h2 className="text-2xl sm:text-3xl md:text-4xl font-normal text-[#111111]">
-                The Minds Behind Your Brand
+                The Minds Behind Florbloom
               </h2>
             </div>
 

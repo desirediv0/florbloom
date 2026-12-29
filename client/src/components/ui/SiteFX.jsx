@@ -83,7 +83,7 @@ function BackToTop() {
 }
 
 /* ── Preloader curtain (once per session) ─────────────── */
-const LETTERS = "Your Brand".split("");
+const LETTERS = "Florbloom".split("");
 
 function Preloader() {
   const [phase, setPhase] = useState("idle"); // idle → play → done

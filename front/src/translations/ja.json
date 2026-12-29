@@ -796,13 +796,14 @@
     },
     "status": {
       "pending": "保留中",
-      "processing": "処理中",
-      "shipped": "発送済み",
+      "processing": "準備中",
+      "shipped": "配達中",
       "delivered": "配達済み",
       "cancelled": "キャンセル済み",
       "refunded": "返金済み",
       "placed": "注文確定",
-      "paid": "支払い済み"
+      "paid": "支払い済み",
+      "confirmed": "確認済み"
     },
     "list": {
       "no_orders": "注文が見つかりません",
@@ -852,15 +853,16 @@
     "actions": {
       "view_details": "詳細を表示",
       "update_status": "ステータスを更新",
-      "mark_processing": "処理中としてマーク",
-      "mark_shipped": "発送済みとしてマーク",
+      "mark_processing": "準備を開始",
+      "mark_shipped": "配達中にする",
       "mark_delivered": "配達済みとしてマーク",
       "mark_paid": "支払い済みとしてマーク",
       "cancel": "注文をキャンセル",
       "reactivate": "注文を再開",
       "load_error": "注文の読み込みに失敗しました",
       "status_update_success": "注文ステータスが{status}に更新されました",
-      "status_update_error": "ステータスの更新に失敗しました"
+      "status_update_error": "ステータスの更新に失敗しました",
+      "mark_confirmed": "注文を確認"
     }
   },
   "return_requests": {

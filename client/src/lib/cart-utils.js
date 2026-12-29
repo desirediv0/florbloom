@@ -7,6 +7,9 @@ import { useCart } from "./cart-context";
 import { fetchApi } from "./utils";
 import { useAuth } from "./auth-context";
 
+/** The chosen options of a variant, such as "Weight: 1 kg, Egg or eggless: Eggless" */
+export const variantText = (variant) => (variant?.attributes || []).map((a) => `${a.attribute}: ${a.value}`).join(", ");
+
 // Universal add to cart function that can be used in any component
 export const useUniversalAddToCart = () => {
     const { addToCart } = useCart();
@@ -97,19 +100,20 @@ export const useAddVariantToCart = () => {
                 flavor: selectedVariant.flavor,
                 weight: selectedVariant.weight,
                 images: selectedVariant.images,
-                variantName: selectedVariant.name || selectedVariant.variantName,
+                variantName: selectedVariant.name || selectedVariant.variantName || variantText(selectedVariant),
                 productName: productMeta.name || productName,
                 productSlug: productMeta.slug,
                 productId: productMeta.id,
                 flashSale: productMeta.flashSale || null,
+                personalisation: productMeta.personalisation || null,
                 image:
                     productMeta.image ||
                     selectedVariant.images?.[0]?.url ||
                     selectedVariant.images?.[0],
             };
 
+            // The product page confirms with its "Added to your bag" popup
             await addToCart(selectedVariant.id, quantity, hint);
-            toast.success(`${productName} added to cart`);
             return { success: true };
         } catch (error) {
             console.error("Error adding variant to cart:", error);

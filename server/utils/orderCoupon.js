@@ -1,5 +1,6 @@
 import { ApiError } from "./ApiError.js";
 import { assertCouponDates } from "./couponDates.js";
+import { assertCouponCustomer } from "./couponCustomer.js";
 import { calculateCouponDiscount, cartItemsToDiscountInput } from "./couponDiscount.js";
 
 /**
@@ -10,7 +11,7 @@ import { calculateCouponDiscount, cartItemsToDiscountInput } from "./couponDisco
  *
  * @returns {Promise<{ coupon: object|null, discountAmount: number }>}
  */
-export async function resolveOrderCoupon({ couponId, couponCode, normalItems, bundleItems, unitPrice, db }) {
+export async function resolveOrderCoupon({ couponId, couponCode, normalItems, bundleItems, unitPrice, user, db }) {
   if (!couponId && !couponCode) return { coupon: null, discountAmount: 0 };
 
   const coupon = await db.coupon.findUnique({
@@ -22,6 +23,7 @@ export async function resolveOrderCoupon({ couponId, couponCode, normalItems, bu
     throw new ApiError(400, "The applied coupon is no longer valid");
   }
   assertCouponDates(coupon);
+  await assertCouponCustomer(coupon, user, db);
   if (coupon.maxUses && (coupon.usedCount || 0) >= coupon.maxUses) {
     throw new ApiError(400, "Coupon usage limit exceeded");
   }

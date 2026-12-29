@@ -35,8 +35,13 @@ interface ReelEmbed {
   aspect: string;
 }
 
-// Helper to get product image URL
+// The demo products use pictures that are part of the store ("/art/...")
 function getProductImageUrl(product: any): string | null {
+  const url = productImagePath(product);
+  return url?.startsWith("/") ? `${import.meta.env.VITE_STORE_URL || ""}${url}` : url;
+}
+
+function productImagePath(product: any): string | null {
   if (!product) return null;
   // Admin API returns "primaryImage" (string)
   if (product.primaryImage) return product.primaryImage;
@@ -250,7 +255,8 @@ function VideoReelForm({
     getInputProps: getVideoInputProps,
     isDragActive: isVideoDragActive,
   } = useDropzone({
-    accept: { "video/*": [".mp4", ".webm", ".mov", ".avi"] },
+    accept: { "video/mp4": [".mp4"], "video/webm": [".webm"], "video/quicktime": [".mov"] },
+    onDropRejected: () => toast.error("Choose an MP4, WebM or MOV video of up to 100 MB"),
     multiple: false,
     maxSize: 100 * 1024 * 1024,
     onDrop: (acceptedFiles) => {
@@ -559,7 +565,7 @@ function VideoReelForm({
                         Drop video here or click to upload
                       </p>
                       <p className="text-xs text-[#9CA3AF] mt-2">
-                        MP4, WebM, MOV up to 100MB
+                        Upright (9:16) MP4, up to 100 MB. Under 10 MB loads fastest on phones.
                       </p>
                     </div>
                   </div>
@@ -821,7 +827,7 @@ function VideoReelsList() {
             Video Reels
           </h1>
           <p className="text-sm text-[#9CA3AF]">
-            Manage Watch and Buy video reels
+            Short videos on the store's home page, with the products to buy from them
           </p>
         </div>
         {canCreate && (

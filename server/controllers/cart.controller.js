@@ -1,4 +1,5 @@
 import { assertCouponDates } from "../utils/couponDates.js";
+import { assertCouponCustomer } from "../utils/couponCustomer.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponsive } from "../utils/ApiResponsive.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -6,6 +7,7 @@ import { prisma } from "../config/db.js";
 import { getFileUrl } from "../utils/deleteFromS3.js";
 import { formatVariantWithAttributes } from "../utils/variant-attributes.js";
 import { getEffectiveMOQ, getVariantSlabs, pickSlab, formatSlab } from "../utils/moq.js";
+import { readPersonalisation, samePersonalisation } from "../utils/personalisation.js";
 import { getActiveFlashSaleMap, applyFlashDiscount } from "../utils/slabPrice.js";
 
 // Get user's cart
@@ -148,6 +150,7 @@ export const getUserCart = asyncHandler(async (req, res) => {
       return {
         id: item.id,
         quantity: item.quantity,
+        personalisation: item.personalisation,
         price: effectivePrice, // Use effective price (from slab if applicable)
         originalPrice: parseFloat(variant.salePrice || variant.price), // Original price before slab
         subtotal: itemTotal,
@@ -382,33 +385,33 @@ export const addToCart = asyncHandler(async (req, res) => {
     throw new ApiError(404, "Product variant not found or inactive");
   }
 
-  // Check stock availability
-  if (productVariant.quantity < quantity) {
-    throw new ApiError(400, "Not enough stock available");
-  }
+  const personalisation = readPersonalisation(productVariant.product, req.body.personalisation);
 
   // Effective MOQ is checked against the FINAL quantity (existing + added) below.
   const { moq: effectiveMOQ } = await getEffectiveMOQ(productVariantId, productVariant.productId);
 
   // Check if item already exists in cart
-  const existingCartItem = await prisma.cartItem.findFirst({
+  const sameVariant = await prisma.cartItem.findMany({
     where: {
       userId,
       productVariantId,
       cartItemType: "NORMAL",
     },
   });
+  // Each personalisation gets its own line
+  const existingCartItem = sameVariant.find((item) => samePersonalisation(item.personalisation, personalisation));
+
+  // Stock has to cover all lines of this variant together
+  const inCart = sameVariant.reduce((sum, item) => sum + item.quantity, 0);
+  if (productVariant.quantity < inCart + parseInt(quantity)) {
+    throw new ApiError(400, "Not enough stock available");
+  }
 
   let cartItem;
 
   if (existingCartItem) {
     // Update quantity if item already exists
     const newQuantity = existingCartItem.quantity + parseInt(quantity);
-
-    // Recheck stock with new quantity
-    if (productVariant.quantity < newQuantity) {
-      throw new ApiError(400, "Not enough stock available");
-    }
 
     // MOQ applies to the merged quantity
     if (newQuantity < effectiveMOQ) {
@@ -458,6 +461,7 @@ export const addToCart = asyncHandler(async (req, res) => {
         // Set explicitly so getUserCart's `cartItemType === "NORMAL"` filter always matches,
         // instead of relying on the schema default being applied.
         cartItemType: "NORMAL",
+        ...(personalisation && { personalisation }),
       },
       include: {
         productVariant: {
@@ -514,7 +518,11 @@ export const updateCartItem = asyncHandler(async (req, res) => {
   }
 
   // Check stock availability
-  if (existingCartItem.productVariant.quantity < quantity) {
+  const otherLines = await prisma.cartItem.aggregate({
+    where: { userId, productVariantId: existingCartItem.productVariantId, cartItemType: "NORMAL", id: { not: cartItemId } },
+    _sum: { quantity: true },
+  });
+  if (existingCartItem.productVariant.quantity < Number(quantity) + (otherLines._sum.quantity || 0)) {
     throw new ApiError(400, "Not enough stock available");
   }
 
@@ -1021,6 +1029,7 @@ export const validateCartForCheckout = asyncHandler(async (req, res) => {
     } else {
       try {
         assertCouponDates(coupon);
+        await assertCouponCustomer(coupon, req.user, prisma);
       } catch (error) {
         errors.push(error.message);
       }

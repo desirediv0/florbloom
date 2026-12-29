@@ -60,6 +60,11 @@ import productQuizRoutes from "./routes/product-quiz.routes.js";
 import adminEmailMarketingRoutes from "./routes/admin.email-marketing.routes.js";
 import newsletterRoutes from "./routes/newsletter.routes.js";
 import adminNewsletterRoutes from "./routes/admin.newsletter.routes.js";
+import adminDeliveryRoutes from "./routes/admin.delivery.routes.js";
+import subscriptionRoutes from "./routes/subscription.routes.js";
+import adminSubscriptionRoutes from "./routes/admin.subscription.routes.js";
+import adminMerchandisingRoutes from "./routes/admin.merchandising.routes.js";
+import adminAddOnRoutes from "./routes/admin.addon.routes.js";
 import adminCheckoutRecommendationRoutes from "./routes/admin.checkout-recommendation.routes.js";
 
 const app = express();
@@ -205,6 +210,11 @@ app.use("/api/admin", adminNewsletterRoutes);
 app.use("/api/newsletter", newsletterRoutes);
 app.use("/api/product-quiz", productQuizRoutes);
 app.use("/api/admin", adminCheckoutRecommendationRoutes);
+app.use("/api/admin", adminAddOnRoutes);
+app.use("/api/admin", adminMerchandisingRoutes);
+app.use("/api/admin", adminDeliveryRoutes);
+app.use("/api/subscriptions", subscriptionRoutes);
+app.use("/api/admin/subscriptions", adminSubscriptionRoutes);
 
 // Shiprocket webhook (public endpoint)
 app.use("/api/webhooks/shiprocket", adminShiprocketRoutes);

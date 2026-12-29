@@ -252,7 +252,7 @@ export default function BecomePartnerPage() {
       <div className="partner-root min-h-screen bg-[#f8f7f4]">
 
         {/* ───── HERO ───── */}
-        <section className="relative bg-[#0f0f0f] text-white overflow-hidden">
+        <section className="relative bg-[#24163A] text-white overflow-hidden">
           {/* grid overlay */}
           <div className="absolute inset-0 hero-grid pointer-events-none" />
 
@@ -327,7 +327,7 @@ export default function BecomePartnerPage() {
               <span className="inline-block text-xs   tracking-widest uppercase text-primary mb-3">
                 ✦ Benefits ✦
               </span>
-              <h2 className="font-display text-4xl md:text-5xl   text-[#0f0f0f] leading-tight">
+              <h2 className="font-display text-4xl md:text-5xl   text-[#24163A] leading-tight">
                 {t.benefits_title}
               </h2>
             </div>
@@ -347,7 +347,7 @@ export default function BecomePartnerPage() {
                     </div>
                   </div>
                   <div className="divider mb-5" />
-                  <h3 className="font-display   text-[#0f0f0f] text-lg mb-2">{b.title}</h3>
+                  <h3 className="font-display   text-[#24163A] text-lg mb-2">{b.title}</h3>
                   <p className="text-sm text-gray-500 leading-relaxed flex-1">{b.desc}</p>
                 </div>
               ))}
@@ -356,7 +356,7 @@ export default function BecomePartnerPage() {
         </section>
 
         {/* ───── HOW IT WORKS (new section) ───── */}
-        <section className="py-20 px-6 bg-[#0f0f0f] overflow-hidden relative">
+        <section className="py-20 px-6 bg-[#24163A] overflow-hidden relative">
           <div className="absolute inset-0 hero-grid opacity-50 pointer-events-none" />
           <div className="relative max-w-4xl mx-auto text-center">
             <span className="inline-block text-xs   tracking-widest uppercase text-primary mb-3">
@@ -398,7 +398,7 @@ export default function BecomePartnerPage() {
                 <div className="success-icon w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-8">
                   <CheckCircle className="h-12 w-12 text-green-500" />
                 </div>
-                <h2 className="font-display text-3xl   text-[#0f0f0f] mb-3">{t.success_title}</h2>
+                <h2 className="font-display text-3xl   text-[#24163A] mb-3">{t.success_title}</h2>
                 <p className="text-gray-500 mb-10 max-w-sm mx-auto leading-relaxed">{t.success_msg}</p>
                 <Link href="/"
                   className="glow-btn inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-white font-display   rounded-xl shadow-lg shadow-primary/25">
@@ -412,7 +412,7 @@ export default function BecomePartnerPage() {
                   <span className="inline-block text-xs   tracking-widest uppercase text-primary mb-3">
                     ✦ Apply Now ✦
                   </span>
-                  <h2 className="font-display text-4xl md:text-5xl   text-[#0f0f0f] leading-tight">
+                  <h2 className="font-display text-4xl md:text-5xl   text-[#24163A] leading-tight">
                     {t.form_title}
                   </h2>
                 </div>
@@ -432,13 +432,13 @@ export default function BecomePartnerPage() {
                         <label className="block text-xs   tracking-wider uppercase text-gray-400 mb-2">{t.form_name}</label>
                         <input type="text" name="name" value={form.name} onChange={handleChange}
                           placeholder="Rahul Sharma"
-                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300" />
+                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300" />
                       </div>
                       <div>
                         <label className="block text-xs   tracking-wider uppercase text-gray-400 mb-2">{t.form_email}</label>
                         <input type="email" name="email" value={form.email} onChange={handleChange}
                           placeholder="rahul@email.com"
-                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300" />
+                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300" />
                       </div>
                     </div>
 
@@ -447,13 +447,13 @@ export default function BecomePartnerPage() {
                         <label className="block text-xs   tracking-wider uppercase text-gray-400 mb-2">{t.form_phone}</label>
                         <input type="tel" name="number" value={form.number} onChange={handleChange}
                           placeholder="+91 98765 43210"
-                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300" />
+                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300" />
                       </div>
                       <div>
                         <label className="block text-xs   tracking-wider uppercase text-gray-400 mb-2">{t.form_city}</label>
                         <input type="text" name="city" value={form.city} onChange={handleChange}
                           placeholder="Mumbai"
-                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300" />
+                          className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300" />
                       </div>
                     </div>
 
@@ -461,7 +461,7 @@ export default function BecomePartnerPage() {
                       <label className="block text-xs   tracking-wider uppercase text-gray-400 mb-2">{t.form_state}</label>
                       <input type="text" name="state" value={form.state} onChange={handleChange}
                         placeholder="Maharashtra"
-                        className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300" />
+                        className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300" />
                     </div>
 
                     <div>
@@ -469,7 +469,7 @@ export default function BecomePartnerPage() {
                       <textarea name="message" value={form.message} onChange={handleChange}
                         placeholder="Tell us about your business, audience size, platforms you use..."
                         rows={4}
-                        className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#0f0f0f] text-sm font-medium placeholder:text-gray-300 resize-none" />
+                        className="partner-input w-full px-4 py-3 border-2 border-gray-100 rounded-xl bg-gray-50 text-[#24163A] text-sm font-medium placeholder:text-gray-300 resize-none" />
                     </div>
 
                     <button type="submit" disabled={loading}

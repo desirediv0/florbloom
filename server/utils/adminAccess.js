@@ -20,8 +20,9 @@ export const ADMIN_PAGES = [
   { key: "dashboard", label: "Dashboard", group: "Overview", description: "Sales overview and stock alerts", actions: VIEW_ONLY },
   { key: "analytics", label: "Analytics", group: "Overview", description: "Popular products and customer carts", actions: VIEW_ONLY },
 
-  { key: "orders", label: "Orders & Returns", group: "Store", description: "Orders, shipping and return requests", actions: ALL },
+  { key: "orders", label: "Orders & Returns", group: "Store", description: "Orders, flower subscriptions, shipping and return requests", actions: ALL },
   { key: "products", label: "Products", group: "Store", description: "Products, attributes, flash sales, sections, checkout recommendations", actions: ALL },
+  { key: "delivery", label: "Delivery", group: "Store", description: "Pincodes, delivery types, time slots and daily limits", actions: ALL },
   { key: "categories", label: "Categories", group: "Store", description: "Categories and sub-categories (with SEO)", actions: ALL },
   { key: "brands", label: "Brands", group: "Store", description: "Product brands", actions: ALL },
   { key: "coupons", label: "Coupons", group: "Store", description: "Discount coupons", actions: ALL },
@@ -36,7 +37,7 @@ export const ADMIN_PAGES = [
   { key: "product_quiz", label: "Product Finder", group: "Premium Features", description: "Quiz questions, rules and responses", actions: ALL },
   { key: "secret_access", label: "Secret Collection", group: "Premium Features", description: "Secret collection access codes", actions: ALL },
 
-  { key: "contact", label: "Contact Enquiries", group: "Customer Care", description: "Messages from the contact form", actions: ["read", "update", "delete"] },
+  { key: "contact", label: "Contact Enquiries", group: "Customer Care", description: "Contact messages, corporate and decor enquiries", actions: ["read", "update", "delete"] },
   { key: "reviews", label: "Reviews", group: "Customer Care", description: "Customer reviews", actions: ALL },
   { key: "faqs", label: "FAQs", group: "Customer Care", description: "Frequently asked questions", actions: ALL },
 
@@ -76,7 +77,13 @@ const RULES = [
   ["/product-sections", "products"],
   ["/flash-sales", "products"],
   ["/checkout-recommendations", "products"],
+  ["/add-ons", "products"],
+  ["/badges", "products"],
+  ["/personalisation", "products"],
+  ["/popular-searches", "products"],
 
+  ["/subscriptions", "orders"],
+  ["/delivery", "delivery"],
   ["/categories", "categories"],
   ["/sub-categories", "categories"],
   ["/brands", "brands"],
@@ -100,6 +107,7 @@ const RULES = [
   ["/contact", "contact"],
   ["/reviews", "reviews"],
   ["/review-stats", "reviews"],
+  ["/review-email", "reviews"],
   ["/faqs", "faqs"],
 
   ["/payment-settings", "settings"],

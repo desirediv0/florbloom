@@ -11,6 +11,8 @@ const ROUTE_RULES: Array<[string, string]> = [
 
   ["/orders", "orders"],
   ["/return-requests", "orders"],
+  ["/subscriptions", "orders"],
+  ["/delivery", "delivery"],
 
   ["/products", "products"],
   ["/attributes", "products"],
@@ -18,6 +20,10 @@ const ROUTE_RULES: Array<[string, string]> = [
   ["/product-sections", "products"],
   ["/flash-sales", "products"],
   ["/checkout-recommendations", "products"],
+  ["/add-ons", "products"],
+  ["/badges", "products"],
+  ["/personalisation", "products"],
+  ["/popular-searches", "products"],
   ["/categories", "categories"],
   ["/brands", "brands"],
   ["/coupons", "coupons"],
@@ -36,6 +42,8 @@ const ROUTE_RULES: Array<[string, string]> = [
   ["/secret-access", "secret_access"],
 
   ["/contact-management", "contact"],
+  ["/corporate-enquiries", "contact"],
+  ["/decor-enquiries", "contact"],
   ["/reviews-management", "reviews"],
   ["/faq-management", "faqs"],
 
@@ -98,6 +106,7 @@ const LANDING_ORDER: Array<[string, string]> = [
   ["dashboard", "/dashboard"],
   ["orders", "/orders"],
   ["products", "/products"],
+  ["delivery", "/delivery"],
   ["categories", "/categories"],
   ["brands", "/brands"],
   ["coupons", "/coupons"],

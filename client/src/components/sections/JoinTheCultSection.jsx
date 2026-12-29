@@ -80,7 +80,7 @@ export default function JoinTheCultSection() {
               <button
                 type="submit"
                 disabled={loading}
-                className="px-8 py-3.5 bg-gold text-noir font-medium text-xs uppercase tracking-[0.15em] rounded-lg hover:bg-gold-light disabled:bg-gold/60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 shrink-0"
+                className="px-8 py-3.5 bg-gold text-white font-medium text-xs uppercase tracking-[0.15em] rounded-lg hover:bg-gold-dark disabled:bg-gold/60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 shrink-0"
               >
                 {loading ? (
                   <>

@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { fetchApi } from "@/lib/utils";
+import { splitCategories } from "@/lib/storefront";
 import {
   IconMail,
   IconPhone,
@@ -20,8 +21,8 @@ export const Footer = () => {
   const [categories, setCategories] = useState([]);
 
   useEffect(() => {
-    fetchApi("/public/categories")
-      .then((res) => setCategories((res.data?.categories || []).slice(0, 6)))
+    fetchApi("/public/categories-with-subcategories")
+      .then((res) => setCategories(splitCategories(res.data?.categories).shop.slice(0, 6)))
       .catch(console.error);
   }, []);
 
@@ -41,11 +42,11 @@ export const Footer = () => {
 
 
   return (
-    <footer className="relative overflow-hidden" style={{ backgroundColor: "#0B0B0B" }}>
+    <footer className="relative overflow-hidden" style={{ backgroundColor: "#2A1B40" }}>
 
 
       {/* Main Footer */}
-      <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-8 lg:px-10 pt-16 md:pt-20 pb-14">
+      <div className="relative z-10 max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 pt-16 md:pt-20 pb-14">
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-10 lg:gap-12">
 
           {/* Brand Column */}
@@ -56,11 +57,11 @@ export const Footer = () => {
                 alt="FLORBLOOM"
                 width={110}
                 height={40}
-                className="h-8 w-auto brightness-0 invert opacity-80"
+                className="h-7 w-auto brightness-0 invert "
               />
             </Link>
-            <p className="text-[13px] leading-relaxed mb-8 max-w-[240px] font-light" style={{ color: "rgba(255,255,255,0.35)" }}>
-              Add a short line about your brand here.
+            <p className="text-[14px] leading-relaxed mb-8 max-w-[240px]" style={{ color: "rgba(255,255,255,0.75)" }}>
+              Flowers, cakes and gifts, delivered in Delhi and Gurugram at the time you choose.
             </p>
             <div className="flex gap-3">
               <a
@@ -72,10 +73,10 @@ export const Footer = () => {
                 style={{
                   borderRadius: "8px",
                   border: "1px solid rgba(255,255,255,0.1)",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgba(255,255,255,0.78)",
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#B8976A"; e.currentTarget.style.color = "#B8976A"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#C6AEEC"; e.currentTarget.style.color = "#C6AEEC"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.78)"; }}
               >
                 <IconBrandInstagram className="h-4 w-4" stroke={1.5} />
               </a>
@@ -88,10 +89,10 @@ export const Footer = () => {
                 style={{
                   borderRadius: "8px",
                   border: "1px solid rgba(255,255,255,0.1)",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgba(255,255,255,0.78)",
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#B8976A"; e.currentTarget.style.color = "#B8976A"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#C6AEEC"; e.currentTarget.style.color = "#C6AEEC"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.78)"; }}
               >
                 <IconBrandFacebook className="h-4 w-4" stroke={1.5} />
               </a>
@@ -104,10 +105,10 @@ export const Footer = () => {
                 style={{
                   borderRadius: "8px",
                   border: "1px solid rgba(255,255,255,0.1)",
-                  color: "rgba(255,255,255,0.4)",
+                  color: "rgba(255,255,255,0.78)",
                 }}
-                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#B8976A"; e.currentTarget.style.color = "#B8976A"; }}
-                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.4)"; }}
+                onMouseEnter={(e) => { e.currentTarget.style.borderColor = "#C6AEEC"; e.currentTarget.style.color = "#C6AEEC"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.borderColor = "rgba(255,255,255,0.1)"; e.currentTarget.style.color = "rgba(255,255,255,0.78)"; }}
               >
                 <IconBrandWhatsapp className="h-4 w-4" stroke={1.5} />
               </a>
@@ -116,20 +117,20 @@ export const Footer = () => {
 
           {/* Collections (Dynamic) */}
           <div>
-            <h4 className="text-[10px] uppercase tracking-[0.25em] mb-6 font-medium" style={{ color: "#B8976A" }}>
-              Collections
+            <h4 className="font-display text-[19px] mb-5" style={{ color: "#C6AEEC" }}>
+              Shop
             </h4>
             <ul className="space-y-3">
               {shopLinks.map((item) => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="text-[13px] font-light transition-colors duration-300 hover:text-white flex items-center gap-2 group capitalize"
-                    style={{ color: "rgba(255,255,255,0.4)" }}
+                    className="text-[14px] transition-colors duration-300 hover:text-white flex items-center gap-2 group capitalize"
+                    style={{ color: "rgba(255,255,255,0.78)" }}
                   >
                     <span
                       className="block h-px w-0 group-hover:w-3 transition-all duration-300"
-                      style={{ backgroundColor: "#B8976A" }}
+                      style={{ backgroundColor: "#C6AEEC" }}
                     />
                     {item.label}
                   </Link>
@@ -140,32 +141,28 @@ export const Footer = () => {
 
           {/* Company */}
           <div>
-            <h4 className="text-[10px] uppercase tracking-[0.25em] mb-6 font-medium" style={{ color: "#B8976A" }}>
+            <h4 className="font-display text-[19px] mb-5" style={{ color: "#C6AEEC" }}>
               Company
             </h4>
             <ul className="space-y-3">
               {[
                 { label: "About / Our Story", href: "/about" },
                 { label: "Journal", href: "/blog" },
-                { label: "Product Finder", href: "/product-finder" },
-                { label: "Corporate Gifting", href: "/corporate-gifting", highlighted: true },
+                { label: "Flower Subscriptions", href: "/flower-subscription" },
+                { label: "Corporate Gifting", href: "/corporate-gifting" },
+                { label: "Birthday & Wedding Decor", href: "/birthday-wedding-decor" },
                 { label: "Contact", href: "/contact" },
-              ].map(({ label, href, highlighted }) => (
+              ].map(({ label, href }) => (
                 <li key={label}>
                   <Link
                     href={href}
-                    className={`text-[13px] font-light transition-all duration-300 flex items-center gap-2 group ${highlighted
-                      ? "px-2.5 py-1 rounded border border-[#B8976A] text-[#B8976A] hover:bg-[#B8976A] hover:text-noir font-medium"
-                      : "hover:text-white"
-                      }`}
-                    style={highlighted ? {} : { color: "rgba(255,255,255,0.4)" }}
+                    className="text-[14px] transition-colors duration-300 hover:text-white flex items-center gap-2 group"
+                    style={{ color: "rgba(255,255,255,0.78)" }}
                   >
-                    {!highlighted && (
-                      <span
+                    <span
                         className="block h-px w-0 group-hover:w-3 transition-all duration-300"
-                        style={{ backgroundColor: "#B8976A" }}
+                        style={{ backgroundColor: "#C6AEEC" }}
                       />
-                    )}
                     {label}
                   </Link>
                 </li>
@@ -175,13 +172,13 @@ export const Footer = () => {
 
           {/* Customer Care */}
           <div>
-            <h4 className="text-[10px] uppercase tracking-[0.25em] mb-6 font-medium" style={{ color: "#B8976A" }}>
+            <h4 className="font-display text-[19px] mb-5" style={{ color: "#C6AEEC" }}>
               Customer Care
             </h4>
             <ul className="space-y-3">
               {[
-                { label: "Shipping Policy", href: "/shipping-policy" },
-                { label: "Return Policy", href: "/return-policy" },
+                { label: "Delivery Policy", href: "/shipping-policy" },
+                { label: "Refund & Cancellation", href: "/return-policy" },
                 { label: "Privacy Policy", href: "/privacy-policy" },
                 { label: "Terms & Conditions", href: "/terms" },
                 { label: "FAQ", href: "/faqs" },
@@ -190,12 +187,12 @@ export const Footer = () => {
                 <li key={label}>
                   <Link
                     href={href}
-                    className="text-[13px] font-light transition-colors duration-300 hover:text-white flex items-center gap-2 group"
-                    style={{ color: "rgba(255,255,255,0.4)" }}
+                    className="text-[14px] transition-colors duration-300 hover:text-white flex items-center gap-2 group"
+                    style={{ color: "rgba(255,255,255,0.78)" }}
                   >
                     <span
                       className="block h-px w-0 group-hover:w-3 transition-all duration-300"
-                      style={{ backgroundColor: "#B8976A" }}
+                      style={{ backgroundColor: "#C6AEEC" }}
                     />
                     {label}
                   </Link>
@@ -206,31 +203,31 @@ export const Footer = () => {
 
           {/* Contact */}
           <div>
-            <h4 className="text-[10px] uppercase tracking-[0.25em] mb-6 font-medium" style={{ color: "#B8976A" }}>
+            <h4 className="font-display text-[19px] mb-5" style={{ color: "#C6AEEC" }}>
               Contact
             </h4>
             <div className="space-y-4">
               <a
                 href="tel:+917678336268"
-                className="flex items-center gap-3 text-[13px] font-light transition-colors duration-300 hover:text-white group"
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                className="flex items-center gap-3 text-[14px] transition-colors duration-300 hover:text-white group"
+                style={{ color: "rgba(255,255,255,0.78)" }}
               >
-                <IconPhone className="h-4 w-4 flex-shrink-0" style={{ color: "#B8976A" }} stroke={1.5} />
+                <IconPhone className="h-4 w-4 flex-shrink-0" style={{ color: "#C6AEEC" }} stroke={1.5} />
                 <span>+91 76783 36268</span>
               </a>
               <a
                 href="mailto:admin@yourdomain.com"
-                className="flex items-center gap-3 text-[13px] font-light transition-colors duration-300 hover:text-white group"
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                className="flex items-center gap-3 text-[14px] transition-colors duration-300 hover:text-white group"
+                style={{ color: "rgba(255,255,255,0.78)" }}
               >
-                <IconMail className="h-4 w-4 flex-shrink-0" style={{ color: "#B8976A" }} stroke={1.5} />
+                <IconMail className="h-4 w-4 flex-shrink-0" style={{ color: "#C6AEEC" }} stroke={1.5} />
                 <span className="break-all text-[12px]">admin@yourdomain.com</span>
               </a>
               <div
                 className="flex items-start gap-3 text-[12px] font-light"
-                style={{ color: "rgba(255,255,255,0.4)" }}
+                style={{ color: "rgba(255,255,255,0.78)" }}
               >
-                <IconMapPin className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: "#B8976A" }} stroke={1.5} />
+                <IconMapPin className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: "#C6AEEC" }} stroke={1.5} />
                 <span>Your Store Address, City, State</span>
               </div>
             </div>
@@ -242,27 +239,27 @@ export const Footer = () => {
 
       {/* Bottom Bar */}
       <div className="relative z-10 border-t" style={{ borderColor: "rgba(255,255,255,0.06)" }}>
-        <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 py-5">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-10 py-5">
           <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
-            <div className="text-[10px] tracking-[0.2em] uppercase font-medium" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <div className="text-[13px]" style={{ color: "rgba(255,255,255,0.6)" }}>
               &copy; {new Date().getFullYear()} FLORBLOOM — All rights reserved
             </div>
 
             {/* Credit — same type as the copyright line, name picked out in gold */}
-            <div className="text-[10px] tracking-[0.2em] uppercase font-medium" style={{ color: "rgba(255,255,255,0.25)" }}>
+            <div className="text-[13px]" style={{ color: "rgba(255,255,255,0.6)" }}>
               Design by{" "}
               <a
                 href="https://desirediv.com/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors duration-300 hover:underline underline-offset-4"
-                style={{ color: "#B8976A" }}
+                style={{ color: "#C6AEEC" }}
               >
                 Desire Div
               </a>
             </div>
             <div className="flex items-center gap-2.5">
-              <span className="text-[9px] uppercase tracking-[0.15em] font-medium mr-1" style={{ color: "rgba(255,255,255,0.25)" }}>
+              <span className="text-[13px] mr-1" style={{ color: "rgba(255,255,255,0.6)" }}>
                 We Accept
               </span>
               {[

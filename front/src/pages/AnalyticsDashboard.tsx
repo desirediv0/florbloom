@@ -45,7 +45,7 @@ export default function AnalyticsDashboard() {
   const fetchMostViewedProducts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/admin/analytics/products");
+      const response = await api.get("/api/admin/analytics/products");
       setMostViewedProducts(
         response.data?.data?.productViews || response.data?.productViews || []
       );
@@ -59,7 +59,7 @@ export default function AnalyticsDashboard() {
   const fetchUsersWithCarts = async () => {
     try {
       setLoading(true);
-      const response = await api.get("/admin/analytics/carts");
+      const response = await api.get("/api/admin/analytics/carts");
       setUsersWithCarts(
         response.data?.data?.users || response.data?.users || []
       );

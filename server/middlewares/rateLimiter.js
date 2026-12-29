@@ -26,6 +26,24 @@ export const otpRateLimiter = rateLimit({
 });
 
 
+// Customer photos for personalised products. Guests can upload, so the number per address is limited.
+export const photoRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 40,
+    message: { success: false, message: "Too many photos in a short time. Please try again in 15 minutes." },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Contact and enquiry forms: each one sends an email to the shop
+export const enquiryRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 10,
+    message: { success: false, message: "Too many messages in a short time. Please try again in 15 minutes." },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
 // Generic rate limiter (optional)
 export const generalRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,

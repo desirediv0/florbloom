@@ -3,31 +3,31 @@ import { getStoreConfig } from "../../utils/storeConfig.js";
 /* ─── Shared styles ──────────────────────────────────────────────────── */
 /* ─── Shared styles ──────────────────────────────────────────────────── */
 const BASE_STYLES = `
-  body { font-family: 'Times New Roman', Georgia, 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.6; color: #111111; background-color: #FAF9F6; margin: 0; padding: 0; }
+  body { font-family: 'Times New Roman', Georgia, 'Helvetica Neue', Helvetica, Arial, sans-serif; line-height: 1.6; color: #2A1B40; background-color: #F7F3FC; margin: 0; padding: 0; }
   .container { max-width: 600px; margin: 40px auto; background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 16px 40px rgba(0,0,0,0.06); border: 1px solid #EAEAEA; }
-  .header { background: linear-gradient(135deg, #111111, #1A1A1A); color: #ffffff; text-align: center; padding: 44px 40px; border-bottom: 2px solid #B8976A; }
+  .header { background: linear-gradient(135deg, #2A1B40, #3A2659); color: #ffffff; text-align: center; padding: 44px 40px; border-bottom: 2px solid #C6AEEC; }
   .header.danger-header { background: linear-gradient(135deg, #dc2626, #b91c1c); border-bottom: 2px solid #f87171; }
-  .header-accent { display: inline-block; background: rgba(184,151,106,0.15); color: #B8976A; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 6px 16px; border-radius: 20px; margin-bottom: 16px; border: 1px solid rgba(184,151,106,0.3); }
+  .header-accent { display: inline-block; background: rgba(198,174,236,0.15); color: #C6AEEC; font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; padding: 6px 16px; border-radius: 20px; margin-bottom: 16px; border: 1px solid rgba(198,174,236,0.3); }
   .content { padding: 40px; }
   h1 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.01em; color: #ffffff; }
-  h2 { color: #111111; font-size: 22px; margin-top: 0; font-weight: 600; letter-spacing: -0.01em; }
+  h2 { color: #2A1B40; font-size: 22px; margin-top: 0; font-weight: 600; letter-spacing: -0.01em; }
   p { margin-bottom: 20px; font-size: 15px; color: #444444; line-height: 1.7; }
   .button-container { text-align: center; margin: 32px 0; }
-  .button { display: inline-block; padding: 15px 40px; background: linear-gradient(135deg, #111111, #2A2A2A); color: #ffffff !important; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.15em; box-shadow: 0 6px 20px rgba(0,0,0,0.2); border: 1px solid #B8976A; }
-  .info-box { background: #FAF9F6; border: 1px solid #EAEAEA; padding: 24px; border-radius: 12px; margin: 24px 0; }
-  .info-box h3 { margin-top: 0; color: #111111; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; border-bottom: 1px solid #EAEAEA; padding-bottom: 8px; }
+  .button { display: inline-block; padding: 15px 40px; background: linear-gradient(135deg, #2A1B40, #3A2659); color: #ffffff !important; text-decoration: none; border-radius: 8px; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.15em; box-shadow: 0 6px 20px rgba(0,0,0,0.2); border: 1px solid #C6AEEC; }
+  .info-box { background: #F7F3FC; border: 1px solid #EAEAEA; padding: 24px; border-radius: 12px; margin: 24px 0; }
+  .info-box h3 { margin-top: 0; color: #2A1B40; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; border-bottom: 1px solid #EAEAEA; padding-bottom: 8px; }
   .feature-item { margin-bottom: 10px; padding-left: 26px; position: relative; color: #333333; font-weight: 500; font-size: 14px; }
-  .feature-item:before { content: '◆'; position: absolute; left: 0; color: #B8976A; font-size: 10px; top: 2px; }
-  .footer { text-align: center; padding: 32px 30px; font-size: 12px; color: #777777; background: #FAF9F6; border-top: 1px solid #EAEAEA; }
-  .footer a { color: #111111; text-decoration: none; font-weight: 600; }
-  .wa-cta { display: inline-block; margin-top: 12px; padding: 10px 24px; background: #111111; color: #B8976A !important; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; border: 1px solid #B8976A; }
+  .feature-item:before { content: '◆'; position: absolute; left: 0; color: #C6AEEC; font-size: 10px; top: 2px; }
+  .footer { text-align: center; padding: 32px 30px; font-size: 12px; color: #777777; background: #F7F3FC; border-top: 1px solid #EAEAEA; }
+  .footer a { color: #2A1B40; text-decoration: none; font-weight: 600; }
+  .wa-cta { display: inline-block; margin-top: 12px; padding: 10px 24px; background: #2A1B40; color: #C6AEEC !important; text-decoration: none; border-radius: 6px; font-weight: 700; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; border: 1px solid #C6AEEC; }
 `;
 
 const HEADER_HTML = (title, accent, store, isDanger = false) => `
   <div class="header ${isDanger ? 'danger-header' : ''}">
     <div style="margin-bottom: 18px;">
       <h2 style="color: #ffffff; font-size: 24px; letter-spacing: 0.25em; text-transform: uppercase; margin: 0; font-family: 'Times New Roman', Georgia, serif;">FLORBLOOM</h2>
-      <span style="font-size: 9px; uppercase; letter-spacing: 0.3em; color: #B8976A; display: block; margin-top: 4px;">${store.storeTagline}</span>
+      <span style="font-size: 9px; uppercase; letter-spacing: 0.3em; color: #C6AEEC; display: block; margin-top: 4px;">${store.storeTagline}</span>
     </div>
     ${accent ? `<div class="header-accent">${accent}</div>` : ""}
     <h1>${title}</h1>
@@ -36,7 +36,7 @@ const HEADER_HTML = (title, accent, store, isDanger = false) => `
 
 const FOOTER_HTML = (store) => `
   <div class="footer">
-    <strong style="color: #111111; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;">FLORBLOOM — ${store.storeTagline}</strong><br>
+    <strong style="color: #2A1B40; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase;">FLORBLOOM — ${store.storeTagline}</strong><br>
     ${store.storeAddress} &nbsp;·&nbsp; India<br>
     <a href="mailto:${store.storeEmail || 'admin@yourdomain.com'}">${store.storeEmail || 'admin@yourdomain.com'}</a> &nbsp;·&nbsp; ${store.storePhone || '+91 76783 36268'}<br>
     <a href="https://wa.me/${store.socialWhatsapp || '917678336268'}" class="wa-cta">Chat on WhatsApp (+91 76783 36268)</a><br><br>
@@ -95,7 +95,7 @@ export const getEmailOtpTemplate = (otp, expiresInMinutes = 10, storeConfig = nu
     <title>Your OTP - FLORBLOOM</title>
     <style>
         ${BASE_STYLES}
-        .otp { font-size: 42px; letter-spacing: 14px; font-weight: 900; color: #111111; background: #FAF9F6; padding: 22px; border-radius: 12px; display: inline-block; margin: 20px 0; border: 1px solid #B8976A; }
+        .otp { font-size: 42px; letter-spacing: 14px; font-weight: 900; color: #2A1B40; background: #F7F3FC; padding: 22px; border-radius: 12px; display: inline-block; margin: 20px 0; border: 1px solid #C6AEEC; }
     </style>
 </head>
 <body>
@@ -211,6 +211,27 @@ export const getPartnerResetTemplate = (resetLink, storeConfig = null) => {
 };
 
 /* ─── Order Confirmation ─────────────────────────────────────────────── */
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+/** Gift details and the order note. `order` is the Order row; the admin version says who pays. */
+const giftHtml = (order, { forAdmin = false } = {}) => {
+  if (!order) return "";
+  const line = (label, value) => (value ? `<div style="margin-bottom:8px;"><strong>${label}:</strong> ${escapeHtml(value)}</div>` : "");
+  const isGift = order.orderFor === "GIFT";
+  if (!isGift) {
+    if (!order.giftMessage && !order.notes) return "";
+    return `<div class="info-box"><h3>${order.giftMessage ? "Greeting Card" : "Order Note"}</h3>${line("Card message", order.giftMessage)}${line("Note", order.notes)}</div>`;
+  }
+  return `<div class="info-box">
+    <h3>${forAdmin ? "This Is a Gift" : "Your Gift"}</h3>
+    ${line("From", `${order.senderName}, ${order.senderPhone}`)}
+    ${line("Sender's name", order.hideSender ? (forAdmin ? "KEEP SECRET. Do not tell the receiver who sent it, and do not put the invoice in the box." : "Kept secret from the receiver") : "")}
+    ${line("Card message", order.giftMessage)}
+    ${line("Note", order.notes)}
+  </div>`;
+};
+
 export const getOrderConfirmationTemplate = (data, storeConfig = null) => {
     const store = storeConfig || getStoreConfig();
     const hasDiscount = data.discount && parseFloat(data.discount) > 0;
@@ -227,41 +248,42 @@ export const getOrderConfirmationTemplate = (data, storeConfig = null) => {
     <style>
         ${BASE_STYLES}
         .order-table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-        .order-table th { background: #003E29; color: #fff; padding: 12px 10px; text-align: left; font-size: 13px; }
+        .order-table th { background: #6B46A8; color: #fff; padding: 12px 10px; text-align: left; font-size: 13px; }
         .order-table td { padding: 12px 10px; border-bottom: 1px solid #E5E7EB; font-size: 14px; }
-        .product-name { font-weight: 600; color: #002216; }
+        .product-name { font-weight: 600; color: #2A1B40; }
         .product-variant { font-size: 12px; color: #666; margin-top: 4px; }
         .original-price { text-decoration: line-through; color: #999; font-size: 12px; }
-        .sale-price { color: #003E29; font-weight: 600; }
+        .sale-price { color: #6B46A8; font-weight: 600; }
         .summary-row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #E5E7EB; }
         .summary-row:last-child { border-bottom: none; }
-        .total-row { font-size: 18px; font-weight: bold; padding-top: 14px; margin-top: 8px; border-top: 2px solid #002216; }
-        .total-row .summary-value { color: #D4AF37; }
-        .discount-row { color: #D4AF37; }
-        .savings-box { background: rgba(212,175,55,0.08); border: 1px solid rgba(212,175,55,0.3); border-radius: 10px; padding: 14px; margin: 14px 0; text-align: center; }
-        .savings-text { color: #003E29; font-weight: 600; font-size: 15px; }
-        .coupon-badge { display: inline-block; background: rgba(0,62,41,0.08); color: #003E29; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-left: 8px; }
+        .total-row { font-size: 18px; font-weight: bold; padding-top: 14px; margin-top: 8px; border-top: 2px solid #2A1B40; }
+        .total-row .summary-value { color: #6B46A8; }
+        .discount-row { color: #6B46A8; }
+        .savings-box { background: rgba(151,112,207,0.08); border: 1px solid rgba(151,112,207,0.3); border-radius: 10px; padding: 14px; margin: 14px 0; text-align: center; }
+        .savings-text { color: #6B46A8; font-weight: 600; font-size: 15px; }
+        .coupon-badge { display: inline-block; background: rgba(107,70,168,0.08); color: #6B46A8; padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-left: 8px; }
         .detail-label { font-weight: bold; display: inline-block; width: 150px; }
-        .tracking-box { background: linear-gradient(135deg, #003E29, #005a3c); color: #ffffff; border-radius: 14px; padding: 24px; margin: 24px 0; text-align: center; }
-        .tracking-box h3 { color: #D4AF37; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 10px 0; }
+        .tracking-box { background: linear-gradient(135deg, #6B46A8, #8A63C7); color: #ffffff; border-radius: 14px; padding: 24px; margin: 24px 0; text-align: center; }
+        .tracking-box h3 { color: #C6AEEC; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 10px 0; }
         .tracking-box .awb-code { font-size: 28px; font-weight: 900; letter-spacing: 0.1em; font-family: 'Courier New', monospace; margin: 10px 0; }
         .tracking-box .courier-name { font-size: 14px; color: #9ca3af; margin-bottom: 16px; }
-        .tracking-btn { display: inline-block; padding: 12px 30px; background: #D4AF37; color: #000000 !important; text-decoration: none; border-radius: 8px; font-weight: 800; font-size: 14px; }
+        .tracking-btn { display: inline-block; padding: 12px 30px; background: #C6AEEC; color: #000000 !important; text-decoration: none; border-radius: 8px; font-weight: 800; font-size: 14px; }
     </style>
 </head>
 <body>
     <div class="container">
-        ${HEADER_HTML("Thank You For Your Order!", "Order Confirmed", store)}
+        ${HEADER_HTML("Thank You For Your Order!", "Order Received", store)}
         <div class="content">
             <h2>Order Summary</h2>
-            <p>Dear ${data.userName},</p>
+            <p>Dear ${escapeHtml(data.userName)},</p>
             <p>We've received your order and our team is now processing it. Here's a summary:</p>
 
             <div class="info-box">
                 <div style="margin-bottom:8px;"><span class="detail-label">Order Number:</span> <strong>${data.orderNumber}</strong></div>
                 <div style="margin-bottom:8px;"><span class="detail-label">Order Date:</span> ${new Date(data.orderDate).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric" })}</div>
                 <div style="margin-bottom:8px;"><span class="detail-label">Payment Method:</span> ${data.paymentMethod}</div>
-                ${hasCoupon ? `<div><span class="detail-label">Coupon Applied:</span> <span class="coupon-badge">🎉 ${data.couponCode}</span></div>` : ""}
+                ${data.delivery ? `<div style="margin-bottom:8px;"><span class="detail-label">Delivery:</span> <strong>${data.delivery}</strong></div>` : ""}
+                ${hasCoupon ? `<div><span class="detail-label">Coupon Applied:</span> <span class="coupon-badge">🎉 ${escapeHtml(data.couponCode)}</span></div>` : ""}
             </div>
 
             ${hasTracking ? `
@@ -301,7 +323,7 @@ export const getOrderConfirmationTemplate = (data, storeConfig = null) => {
 
             <div class="info-box">
                 <div class="summary-row"><span style="color:#666;">Subtotal</span><span>₹${parseFloat(data.subtotal).toFixed(2)}</span></div>
-                ${hasDiscount ? `<div class="summary-row discount-row"><span>Discount ${hasCoupon ? `(${data.couponCode})` : ""}</span><span>-₹${parseFloat(data.discount).toFixed(2)}</span></div>` : ""}
+                ${hasDiscount ? `<div class="summary-row discount-row"><span>Discount ${hasCoupon ? `(${escapeHtml(data.couponCode)})` : ""}</span><span>-₹${parseFloat(data.discount).toFixed(2)}</span></div>` : ""}
                 <div class="summary-row"><span style="color:#666;">Shipping</span><span>${parseFloat(data.shipping) > 0 ? `₹${parseFloat(data.shipping).toFixed(2)}` : "FREE"}</span></div>
                 <div class="summary-row"><span style="color:#666;">Tax</span><span>₹${parseFloat(data.tax).toFixed(2)}</span></div>
                 ${parseFloat(data.codCharge) > 0 ? `<div class="summary-row"><span style="color:#666;">COD Surcharge</span><span>₹${parseFloat(data.codCharge).toFixed(2)}</span></div>` : ""}
@@ -310,14 +332,15 @@ export const getOrderConfirmationTemplate = (data, storeConfig = null) => {
 
             ${hasDiscount ? `<div class="savings-box"><span class="savings-text">🎉 You saved ₹${parseFloat(data.discount).toFixed(2)} on this order!</span></div>` : ""}
 
+            ${giftHtml(data.order)}
             <div class="info-box">
-                <h3>Shipping Address</h3>
+                <h3>${data.order?.orderFor === "GIFT" ? "Deliver To (Receiver)" : "Shipping Address"}</h3>
                 <p style="margin-bottom:0;">
-                    <strong>${data.shippingAddress.name}</strong><br>
-                    ${data.shippingAddress.street}<br>
-                    ${data.shippingAddress.city}, ${data.shippingAddress.state} ${data.shippingAddress.postalCode}<br>
-                    ${data.shippingAddress.country}
-                    ${data.shippingAddress.phone ? `<br>📞 ${data.shippingAddress.phone}` : ""}
+                    <strong>${escapeHtml(data.shippingAddress.name)}</strong><br>
+                    ${escapeHtml(data.shippingAddress.street)}<br>
+                    ${escapeHtml(data.shippingAddress.city)}, ${escapeHtml(data.shippingAddress.state)} ${escapeHtml(data.shippingAddress.postalCode)}<br>
+                    ${escapeHtml(data.shippingAddress.country)}
+                    ${data.shippingAddress.phone ? `<br>📞 ${escapeHtml(data.shippingAddress.phone)}` : ""}
                 </p>
             </div>
 
@@ -348,7 +371,7 @@ export const getFeeReceiptTemplate = (data) => {
     <div class="container">
         ${HEADER_HTML("Payment Receipt", "Payment Confirmed", store)}
         <div class="content">
-            <p>Hi ${data.userName},</p>
+            <p>Hi ${escapeHtml(data.userName)},</p>
             <p>Your payment has been received successfully.</p>
             <div class="info-box">
                 <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E5E7EB;"><strong>Amount:</strong> <span>₹${data.amount}</span></div>
@@ -407,7 +430,7 @@ export const getPaymentSuccessTemplate = (data) => {
     <div class="container">
         ${HEADER_HTML("Order Confirmed!", "Payment Successful", store)}
         <div class="content">
-            <p>Hi ${data.userName},</p>
+            <p>Hi ${escapeHtml(data.userName)},</p>
             <p>Your order has been confirmed and payment processed successfully.</p>
             <div class="info-box">
                 <p><strong>Amount:</strong> ₹${data.amount}</p>
@@ -533,7 +556,7 @@ export const getCertificateGeneratedTemplate = (data) => {
     <div class="container">
         ${HEADER_HTML("Account Update", "Notification", store)}
         <div class="content">
-            <p>Dear ${data.userName},</p>
+            <p>Dear ${escapeHtml(data.userName)},</p>
             <p>You have a new update on your ${store.storeName} account.</p>
             <div class="button-container">
                 <a href="${process.env.FRONTEND_URL}/account" class="button">View Account</a>
@@ -571,7 +594,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
       content: '';
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: radial-gradient(ellipse at center, rgba(212,175,55,0.08) 0%, transparent 70%);
+      background: radial-gradient(ellipse at center, rgba(151,112,207,0.08) 0%, transparent 70%);
     }
     .secret-hero h1 {
       color: #ffffff;
@@ -580,12 +603,12 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
       position: relative;
     }
     .gold-accent {
-      color: #D4AF37;
+      color: #6B46A8;
       font-weight: 900;
     }
     .secret-badge {
       display: inline-block;
-      background: linear-gradient(135deg, #D4AF37, #B8860B);
+      background: linear-gradient(135deg, #6B46A8, #B8860B);
       color: #000000;
       font-size: 11px;
       font-weight: 800;
@@ -598,7 +621,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
     }
     .code-display {
       background: #0a0a0a;
-      border: 2px solid #D4AF37;
+      border: 2px solid #6B46A8;
       border-radius: 16px;
       padding: 24px 32px;
       text-align: center;
@@ -613,7 +636,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
       margin-bottom: 8px;
     }
     .code-value {
-      color: #D4AF37;
+      color: #6B46A8;
       font-size: 28px;
       font-weight: 900;
       letter-spacing: 0.1em;
@@ -622,14 +645,14 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
     .activate-btn {
       display: inline-block;
       padding: 18px 50px;
-      background: linear-gradient(135deg, #D4AF37, #B8860B);
+      background: linear-gradient(135deg, #6B46A8, #B8860B);
       color: #000000 !important;
       text-decoration: none;
       border-radius: 12px;
       font-weight: 900;
       font-size: 16px;
       letter-spacing: 0.05em;
-      box-shadow: 0 8px 30px rgba(212,175,55,0.4);
+      box-shadow: 0 8px 30px rgba(151,112,207,0.4);
       text-transform: uppercase;
     }
     .detail-row {
@@ -642,8 +665,8 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
     .detail-label { color: #6b7280; }
     .detail-value { color: #111827; font-weight: 600; }
     .notice-box {
-      background: rgba(212,175,55,0.06);
-      border: 1px solid rgba(212,175,55,0.2);
+      background: rgba(151,112,207,0.06);
+      border: 1px solid rgba(151,112,207,0.2);
       border-radius: 12px;
       padding: 20px;
       margin: 24px 0;
@@ -693,7 +716,7 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
         </div>
         <div class="detail-row">
           <span class="detail-label">Access Code</span>
-          <span class="detail-value" style="font-family: monospace; color: #D4AF37;">${displayCode}</span>
+          <span class="detail-value" style="font-family: monospace; color: #6B46A8;">${displayCode}</span>
         </div>
         <div class="detail-row" style="border-bottom: none;">
           <span class="detail-label">Valid Until</span>
@@ -713,8 +736,8 @@ export const getSecretAccessEmailTemplate = (data, storeConfig = null) => {
         <img src="${store.websiteUrl}/logo.png" alt="${store.storeName}" style="max-height: 30px; opacity: 0.6;" />
       </div>
       © ${new Date().getFullYear()} ${store.storeName} | ${store.storeTagline}<br>
-      <a href="mailto:${store.storeEmail}" style="color: #D4AF37;">${store.storeEmail}</a> &nbsp;·&nbsp; ${store.storePhone}<br>
-      <a href="https://wa.me/${store.socialWhatsapp}" class="wa-cta" style="background: #D4AF37; color: #000;">Message us on WhatsApp</a><br><br>
+      <a href="mailto:${store.storeEmail}" style="color: #6B46A8;">${store.storeEmail}</a> &nbsp;·&nbsp; ${store.storePhone}<br>
+      <a href="https://wa.me/${store.socialWhatsapp}" class="wa-cta" style="background: #6B46A8; color: #000;">Message us on WhatsApp</a><br><br>
       This is a confidential invitation. Please do not share.
     </div>
   </div>
@@ -758,12 +781,13 @@ export const getAdminNewOrderTemplate = (data, storeConfig = null) => {
             <div class="info-box">
                 <h3 style="color: #1e40af;">Order Details</h3>
                 <div style="margin-bottom:8px;"><strong>Order Number:</strong> #${data.orderNumber}</div>
-                <div style="margin-bottom:8px;"><strong>Customer:</strong> ${data.customerName}</div>
-                <div style="margin-bottom:8px;"><strong>Email:</strong> ${data.customerEmail}</div>
+                <div style="margin-bottom:8px;"><strong>Customer:</strong> ${escapeHtml(data.customerName)}</div>
+                <div style="margin-bottom:8px;"><strong>Email:</strong> ${escapeHtml(data.customerEmail)}</div>
                 ${data.customerPhone ? `<div style="margin-bottom:8px;"><strong>Phone:</strong> ${data.customerPhone}</div>` : ""}
                 <div style="margin-bottom:8px;"><strong>Order Date:</strong> ${new Date(data.orderDate).toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
                 <div style="margin-bottom:8px;"><strong>Payment Method:</strong> ${data.paymentMethod}</div>
-                <div><strong>Total Amount:</strong> <span style="color: #D4AF37; font-size: 18px; font-weight: bold;">₹${parseFloat(data.total).toFixed(2)}</span></div>
+                ${data.delivery ? `<div style="margin-bottom:8px;"><strong>Deliver on:</strong> ${data.delivery}</div>` : ""}
+                <div><strong>Total Amount:</strong> <span style="color: #6B46A8; font-size: 18px; font-weight: bold;">₹${parseFloat(data.total).toFixed(2)}</span></div>
             </div>
 
             <table class="order-table">
@@ -791,14 +815,15 @@ export const getAdminNewOrderTemplate = (data, storeConfig = null) => {
                 </tbody>
             </table>
 
+            ${giftHtml(data.order, { forAdmin: true })}
             <div class="info-box">
-                <h3 style="color: #1e40af;">Shipping Address</h3>
+                <h3 style="color: #1e40af;">${data.order?.orderFor === "GIFT" ? "Deliver To (Receiver)" : "Shipping Address"}</h3>
                 <p style="margin-bottom:0;">
-                    <strong>${data.shippingAddress.name}</strong><br>
-                    ${data.shippingAddress.street}<br>
-                    ${data.shippingAddress.city}, ${data.shippingAddress.state} ${data.shippingAddress.postalCode}<br>
-                    ${data.shippingAddress.country}
-                    ${data.shippingAddress.phone ? `<br>📞 ${data.shippingAddress.phone}` : ""}
+                    <strong>${escapeHtml(data.shippingAddress.name)}</strong><br>
+                    ${escapeHtml(data.shippingAddress.street)}<br>
+                    ${escapeHtml(data.shippingAddress.city)}, ${escapeHtml(data.shippingAddress.state)} ${escapeHtml(data.shippingAddress.postalCode)}<br>
+                    ${escapeHtml(data.shippingAddress.country)}
+                    ${data.shippingAddress.phone ? `<br>📞 ${escapeHtml(data.shippingAddress.phone)}` : ""}
                 </p>
             </div>
 
@@ -840,7 +865,7 @@ export const getOrderCancelledTemplate = (data, storeConfig = null) => {
         <div class="content" style="text-align: center;">
             <div class="cancel-icon">❌</div>
             <h2 style="color: #dc2626;">Your Order Has Been Cancelled</h2>
-            <p>Dear ${data.userName},</p>
+            <p>Dear ${escapeHtml(data.userName)},</p>
             <p>Your order <strong>#${data.orderNumber}</strong> has been successfully cancelled as per your request.</p>
 
             <div class="info-box" style="text-align: left;">
@@ -854,7 +879,7 @@ export const getOrderCancelledTemplate = (data, storeConfig = null) => {
                 </div>
                 ${data.reason ? `<div class="detail-row">
                     <span class="detail-label">Reason</span>
-                    <span class="detail-value">${data.reason}</span>
+                    <span class="detail-value">${escapeHtml(data.reason)}</span>
                 </div>` : ""}
                 ${data.refundAmount ? `<div class="detail-row">
                     <span class="detail-label">Refund Amount</span>
@@ -896,10 +921,10 @@ export const getAdminOrderCancelledTemplate = (data, storeConfig = null) => {
 
             <div class="info-box">
                 <div style="margin-bottom:8px;"><strong>Order Number:</strong> #${data.orderNumber}</div>
-                <div style="margin-bottom:8px;"><strong>Customer:</strong> ${data.customerName}</div>
-                <div style="margin-bottom:8px;"><strong>Email:</strong> ${data.customerEmail}</div>
+                <div style="margin-bottom:8px;"><strong>Customer:</strong> ${escapeHtml(data.customerName)}</div>
+                <div style="margin-bottom:8px;"><strong>Email:</strong> ${escapeHtml(data.customerEmail)}</div>
                 <div style="margin-bottom:8px;"><strong>Cancelled On:</strong> ${new Date().toLocaleDateString("en-IN", { year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}</div>
-                ${data.reason ? `<div style="margin-bottom:8px;"><strong>Reason:</strong> ${data.reason}</div>` : ""}
+                ${data.reason ? `<div style="margin-bottom:8px;"><strong>Reason:</strong> ${escapeHtml(data.reason)}</div>` : ""}
                 <div><strong>Total Amount:</strong> ₹${parseFloat(data.total).toFixed(2)}</div>
             </div>
 
@@ -928,12 +953,12 @@ export const getOrderShippedTemplate = (data, storeConfig = null) => {
     <title>Order Shipped - ${store.storeName}</title>
     <style>
         ${BASE_STYLES}
-        .tracking-box { background: linear-gradient(135deg, #003E29, #005a3c); color: #ffffff; border-radius: 14px; padding: 30px; margin: 24px 0; text-align: center; }
-        .tracking-box h3 { color: #D4AF37; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 10px 0; }
+        .tracking-box { background: linear-gradient(135deg, #6B46A8, #8A63C7); color: #ffffff; border-radius: 14px; padding: 30px; margin: 24px 0; text-align: center; }
+        .tracking-box h3 { color: #6B46A8; font-size: 12px; text-transform: uppercase; letter-spacing: 0.15em; margin: 0 0 10px 0; }
         .tracking-box .awb-code { font-size: 32px; font-weight: 900; letter-spacing: 0.1em; font-family: 'Courier New', monospace; margin: 10px 0; }
         .tracking-box .courier-name { font-size: 16px; color: #d1d5db; margin-bottom: 8px; }
         .tracking-box .courier-service { font-size: 13px; color: #9ca3af; margin-bottom: 20px; }
-        .tracking-btn { display: inline-block; padding: 14px 36px; background: #D4AF37; color: #000000 !important; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 15px; }
+        .tracking-btn { display: inline-block; padding: 14px 36px; background: #6B46A8; color: #000000 !important; text-decoration: none; border-radius: 10px; font-weight: 800; font-size: 15px; }
         .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #E5E7EB; font-size: 14px; }
         .detail-label { color: #6b7280; }
         .detail-value { color: #111827; font-weight: 600; }
@@ -943,7 +968,7 @@ export const getOrderShippedTemplate = (data, storeConfig = null) => {
     <div class="container">
         ${HEADER_HTML("Your Order Has Been Shipped!", "Shipment Update", store)}
         <div class="content">
-            <p>Dear ${data.userName},</p>
+            <p>Dear ${escapeHtml(data.userName)},</p>
             <p>Great news! Your order <strong>#${data.orderNumber}</strong> has been shipped and is on its way to you.</p>
 
             <div class="tracking-box">
@@ -987,24 +1012,114 @@ export const getOrderShippedTemplate = (data, storeConfig = null) => {
 };
 
 
+/** One row per product with a "Write a review" button */
+const reviewRows = (products, base) =>
+  (products || []).map((p) => {
+        const link = escapeHtml(`${base}/products/${p.slug}?review=true#reviews`);
+        return `
+            <tr>
+              <td style="padding:14px 0;border-bottom:1px solid #EAEAEA;width:72px;vertical-align:middle;">
+                ${p.image ? `<img src="${escapeHtml(p.image.startsWith("/") ? base + p.image : p.image)}" alt="" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:cover;border-radius:8px;border:0;">` : ""}
+              </td>
+              <td style="padding:14px 12px;border-bottom:1px solid #EAEAEA;vertical-align:middle;font-size:15px;color:#2A1B40;font-weight:600;">${escapeHtml(p.name)}</td>
+              <td style="padding:14px 0;border-bottom:1px solid #EAEAEA;vertical-align:middle;text-align:right;">
+                <a href="${link}" target="_blank" style="display:inline-block;padding:10px 18px;background-color:#2A1B40;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;font-size:12px;font-family:Arial,Helvetica,sans-serif;border:1px solid #C6AEEC;">Write a Review</a>
+              </td>
+            </tr>`;
+    }).join("");
+
+/* ─── Order Status (sent when the admin moves an order to a new step) ── */
+const STATUS_STEPS = ["Placed", "Confirmed", "Preparing", "Out for delivery", "Delivered"];
+
+export const getOrderStatusTemplate = (data, storeConfig = null) => {
+  const store = storeConfig || getStoreConfig();
+  const base = String(process.env.FRONTEND_URL || store.websiteUrl).replace(/\/+$/, "");
+  const { order, delivery, step } = data;
+  const to = order.shippingAddress;
+  const isGift = order.orderFor === "GIFT";
+  const progress = STATUS_STEPS.map((label, i) => `
+    <td width="20%" valign="top" style="padding:0 2px;text-align:center;">
+      <div style="height:5px;border-radius:3px;background:${i <= step ? "#6B46A8" : "#E3D8F3"};"></div>
+      <div style="margin-top:8px;font-size:12px;line-height:1.3;color:${i <= step ? "#2A1B40" : "#777777"};font-weight:${i === step ? 700 : 400};">${label}</div>
+    </td>`).join("");
+  const row = (label, value) => (value ? `<div style="margin-bottom:8px;"><strong>${label}:</strong> ${escapeHtml(value)}</div>` : "");
+  return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(data.title)}</title>
+    <style>${BASE_STYLES}</style>
+</head>
+<body>
+    <div class="container">
+        ${HEADER_HTML(escapeHtml(data.title), "", store)}
+        <div class="content">
+            <p>Dear ${escapeHtml(data.userName)},</p>
+            <p>${escapeHtml(data.text)}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:8px 0 24px;"><tr>${progress}</tr></table>
+            <div class="info-box">
+                <h3>Order #${escapeHtml(order.orderNumber)}</h3>
+                ${delivery && step < 4 ? row("Delivery", delivery) : ""}
+                ${to ? row(isGift ? "Receiver" : "Deliver to", `${to.name || ""}, ${to.street}, ${to.city} ${to.postalCode}`) : ""}
+                ${data.cashDue ? row("Please keep ready in cash", `₹${data.cashDue.toFixed(2)}`) : ""}
+            </div>
+            <div class="button-container">
+                <a href="${base}/account/orders/${order.id}" class="button">View Your Order</a>
+            </div>
+            ${data.products?.length ? `
+            <h2>How did we do?</h2>
+            <p>${escapeHtml(data.reviewMessage).replace(/\n/g, "<br>")}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 8px;">${reviewRows(data.products, base)}</table>
+            <p style="font-size:13px;color:#777777;">You will be asked to sign in with the email you ordered with.</p>` : ""}
+        </div>
+        ${FOOTER_HTML(store)}
+    </div>
+</body>
+</html>`;
+};
+
+/* ─── Enquiry from a form on the store (to the shop) ─────────────── */
+export const getEnquiryTemplate = (enquiry, storeConfig = null) => {
+    const store = storeConfig || getStoreConfig();
+    const rows = [
+        { label: "Name", value: enquiry.name },
+        { label: "Email", value: enquiry.email },
+        { label: "Phone", value: enquiry.phone },
+        ...(enquiry.details || []),
+    ].filter((r) => r.value);
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New enquiry</title>
+    <style>${BASE_STYLES}</style>
+</head>
+<body>
+    <div class="container">
+        ${HEADER_HTML("New Enquiry", escapeHtml(enquiry.subject || "Contact form"), store)}
+        <div class="content">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 16px;">
+                ${rows.map((r) => `<tr><td style="padding:8px 12px 8px 0;color:#777777;font-size:14px;vertical-align:top;width:130px;">${escapeHtml(r.label)}</td><td style="padding:8px 0;font-size:15px;color:#2A1B40;">${escapeHtml(r.value)}</td></tr>`).join("")}
+            </table>
+            ${enquiry.message ? `<p style="white-space:pre-wrap;">${escapeHtml(enquiry.message)}</p>` : ""}
+            <p style="font-size:13px;color:#777777;">Reply to this email to answer ${escapeHtml(enquiry.name)}. It is also saved in the admin under ${{ corporate: "Orders &gt; Corporate Enquiries", decor: "Orders &gt; Decor Enquiries" }[enquiry.form] || "Support &gt; Contact"}.</p>
+        </div>
+        ${FOOTER_HTML(store)}
+    </div>
+</body>
+</html>`;
+};
+
 /* ─── Review Request (sent after an order is delivered) ─────────────── */
 export const getReviewRequestTemplate = (data, storeConfig = null) => {
     const store = storeConfig || getStoreConfig();
     const base = String(data.baseUrl || process.env.FRONTEND_URL || store.websiteUrl).replace(/\/+$/, "");
     const esc = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const rows = (data.products || []).map((p) => {
-        const link = esc(`${base}/products/${p.slug}?review=true#reviews`);
-        return `
-            <tr>
-              <td style="padding:14px 0;border-bottom:1px solid #EAEAEA;width:72px;vertical-align:middle;">
-                ${p.image ? `<img src="${esc(p.image)}" alt="" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:cover;border-radius:8px;border:0;">` : ""}
-              </td>
-              <td style="padding:14px 12px;border-bottom:1px solid #EAEAEA;vertical-align:middle;font-size:15px;color:#111111;font-weight:600;">${esc(p.name)}</td>
-              <td style="padding:14px 0;border-bottom:1px solid #EAEAEA;vertical-align:middle;text-align:right;">
-                <a href="${link}" target="_blank" style="display:inline-block;padding:10px 18px;background-color:#111111;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;font-size:12px;font-family:Arial,Helvetica,sans-serif;border:1px solid #B8976A;">Write a Review</a>
-              </td>
-            </tr>`;
-    }).join("");
+    const rows = reviewRows(data.products, base);
 
     return `
 <!DOCTYPE html>
@@ -1020,9 +1135,68 @@ export const getReviewRequestTemplate = (data, storeConfig = null) => {
         ${HEADER_HTML("How Was Your Order?", "Your Feedback Matters", store)}
         <div class="content">
             <p>Dear ${esc(data.userName)},</p>
-            <p>Your order <strong>#${esc(data.orderNumber)}</strong> has been delivered. We hope you love it! Would you take a minute to tell us and other customers what you think?</p>
+            <p>Your order <strong>#${esc(data.orderNumber)}</strong> has been delivered.</p>
+            <p>${esc(data.message).replace(/\n/g, "<br>")}</p>
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0 8px;">${rows}</table>
             <p style="font-size:13px;color:#777777;margin-top:20px;">You will be asked to sign in with the email you ordered with. Thank you for shopping with us.</p>
+        </div>
+        ${FOOTER_HTML(store)}
+    </div>
+</body>
+</html>`;
+};
+
+/* ─── Birthday / anniversary reminder ─────────────── */
+export const getReminderTemplate = ({ userName, occasion, date, when, shopUrl, manageUrl }, storeConfig = null) => {
+    const store = storeConfig || getStoreConfig();
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(occasion)}</title>
+    <style>${BASE_STYLES}</style>
+</head>
+<body>
+    <div class="container">
+        ${HEADER_HTML("A Date To Remember", escapeHtml(date), store)}
+        <div class="content">
+            <p>Dear ${escapeHtml(userName)},</p>
+            <p><strong>${escapeHtml(occasion)}</strong> is ${escapeHtml(when)}, on ${escapeHtml(date)}.</p>
+            <p>If you would like to send flowers, a cake or a gift, you can choose the delivery date and time when you order.</p>
+            <div class="button-container"><a href="${escapeHtml(shopUrl)}" class="button">Choose a gift</a></div>
+            <p style="font-size:13px;color:#777777;">You get this email because you saved this date in your account. <a href="${escapeHtml(manageUrl)}" style="color:#6B46A8;">Change or delete the reminder</a>.</p>
+        </div>
+        ${FOOTER_HTML(store)}
+    </div>
+</body>
+</html>`;
+};
+
+/* ─── Flower subscription: paid, delivery moved, cancelled ─────────────── */
+export const getSubscriptionTemplate = ({ title, accent, greeting, intro, rows, note, link }, storeConfig = null) => {
+    const store = storeConfig || getStoreConfig();
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>${escapeHtml(title)}</title>
+    <style>${BASE_STYLES}</style>
+</head>
+<body>
+    <div class="container">
+        ${HEADER_HTML(escapeHtml(title), escapeHtml(accent), store)}
+        <div class="content">
+            <p>${escapeHtml(greeting)}</p>
+            <p>${escapeHtml(intro)}</p>
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
+                ${rows.filter(([, value]) => value).map(([label, value]) => `<tr><td style="padding:8px 12px 8px 0;color:#777777;font-size:14px;vertical-align:top;width:130px;">${escapeHtml(label)}</td><td style="padding:8px 0;font-size:15px;color:#2A1B40;">${escapeHtml(value)}</td></tr>`).join("")}
+            </table>
+            ${note ? `<p>${escapeHtml(note)}</p>` : ""}
+            ${link ? `<div class="button-container"><a href="${escapeHtml(link.url)}" class="button">${escapeHtml(link.text)}</a></div>` : ""}
         </div>
         ${FOOTER_HTML(store)}
     </div>

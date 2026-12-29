@@ -15,8 +15,8 @@ const FAQ_ITEMS = [
     answer: "Yes. Every product sold by FLORBLOOM is genuine and checked before dispatch."
   },
   {
-    question: "What is your shipping and delivery timeline?",
-    answer: "We offer complimentary standard shipping across India on eligible orders. Orders are typically dispatched within 24-48 hours and delivered within 3-5 business days."
+    question: "Where do you deliver, and can I choose the time?",
+    answer: "We deliver to selected pincodes in Delhi and Gurugram. Enter your pincode on any product page to see the delivery dates, time slots and charges for your area.",
   },
   {
     question: "Do you offer Corporate Gifting and Bulk Orders?",
@@ -56,7 +56,7 @@ export default function HomeFAQSection() {
               <Reveal key={idx} delay={idx * 0.05}>
                 <div 
                   className="border border-line rounded-lg overflow-hidden transition-colors"
-                  style={{ borderColor: isOpen ? "#B8976A" : "#EAEAEA" }}
+                  style={{ borderColor: isOpen ? "#8A63C7" : "#E8E1F2" }}
                 >
                   <button
                     onClick={() => toggleItem(idx)}

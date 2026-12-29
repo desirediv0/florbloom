@@ -1,3 +1,4 @@
+import PersonalisationDetails, { type PersonalisationRow } from "@/components/PersonalisationDetails";
 import { usePermission } from "@/hooks/usePermission";
 import { useState, useEffect, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -6,6 +7,7 @@ import api from "@/api/api";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
+  ClipboardCheck,
   ShoppingCart,
   ChevronLeft,
   Loader2,
@@ -47,6 +49,17 @@ export default function OrderDetailsPage() {
     cancelledBy?: string;
     userId?: string;
     couponCode?: string;
+    deliveryDate?: string | null;
+    deliverySlotLabel?: string | null;
+    deliveryMethodName?: string | null;
+    statusEvents?: { status: string; createdAt: string }[];
+    orderFor?: "SELF" | "GIFT";
+    senderName?: string | null;
+    senderPhone?: string | null;
+    senderEmail?: string | null;
+    hideSender?: boolean;
+    giftMessage?: string | null;
+    notes?: string | null;
     shippingAddress: {
       name?: string;
       street: string;
@@ -115,6 +128,7 @@ export default function OrderDetailsPage() {
     price: number;
     subtotal: number;
     imageUrl?: string;
+    productSnapshot?: { personalisation?: PersonalisationRow[]; variantAttributes?: { name: string; value: string }[] } | null;
     product?: {
       title: string;
       name: string;
@@ -219,6 +233,7 @@ export default function OrderDetailsPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "PENDING": return t('orders.status.pending');
+      case "CONFIRMED": return t('orders.status.confirmed');
       case "PROCESSING": return t('orders.status.processing');
       case "SHIPPED": return t('orders.status.shipped');
       case "DELIVERED": return t('orders.status.delivered');
@@ -237,10 +252,16 @@ export default function OrderDetailsPage() {
   const StatusTimeline = ({ currentStatus }: { currentStatus: string }) => {
     const steps = [
       { key: "PENDING", label: t('orders.status.placed'), icon: ShoppingCart },
+      { key: "CONFIRMED", label: t('orders.status.confirmed'), icon: ClipboardCheck },
       { key: "PROCESSING", label: t('orders.status.processing'), icon: Package },
       { key: "SHIPPED", label: t('orders.status.shipped'), icon: Truck },
       { key: "DELIVERED", label: t('orders.status.delivered'), icon: CheckCircle },
     ];
+
+    const stepTime = (key: string) =>
+      key === "PENDING"
+        ? orderDetails?.createdAt
+        : orderDetails?.statusEvents?.filter((e) => e.status === key).pop()?.createdAt;
 
     // Handle cancelled or refunded orders
     if (currentStatus === "CANCELLED" || currentStatus === "REFUNDED") {
@@ -261,11 +282,11 @@ export default function OrderDetailsPage() {
       );
     }
 
-    const currentStepIndex = steps.findIndex(step => step.key === currentStatus);
+    const currentStepIndex = steps.findIndex(step => step.key === (currentStatus === "PAID" ? "PENDING" : currentStatus));
 
     return (
       <div className="w-full py-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-start justify-between">
           {steps.map((step, index) => {
             const isCompleted = index <= currentStepIndex;
             const isCurrent = index === currentStepIndex;
@@ -273,31 +294,16 @@ export default function OrderDetailsPage() {
 
             return (
               <div key={step.key} className="flex flex-col items-center flex-1">
+                {/* Half a line on each side of every circle keeps the circles evenly spaced */}
                 <div className="flex items-center w-full">
-                  {index > 0 && (
-                    <div className={cn(
-                      "flex-1 h-0.5",
-                      isCompleted ? 'bg-[#22C55E]' : 'bg-[#E5E7EB]'
-                    )} />
-                  )}
-
+                  <div className={cn("flex-1 h-0.5", index === 0 ? "bg-transparent" : isCompleted ? "bg-[#22C55E]" : "bg-[#E5E7EB]")} />
                   <div className={cn(
                     "w-10 h-10 rounded-full flex items-center justify-center mx-2",
-                    isCompleted
-                      ? 'bg-[#22C55E] text-white'
-                      : isCurrent
-                        ? 'bg-primary text-primary-foreground'
-                        : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                    isCompleted ? 'bg-[#22C55E] text-white' : 'bg-[#F3F4F6] text-[#9CA3AF]'
                   )}>
                     <IconComponent className="w-5 h-5" />
                   </div>
-
-                  {index < steps.length - 1 && (
-                    <div className={cn(
-                      "flex-1 h-0.5",
-                      index < currentStepIndex ? 'bg-[#22C55E]' : 'bg-[#E5E7EB]'
-                    )} />
-                  )}
+                  <div className={cn("flex-1 h-0.5", index === steps.length - 1 ? "bg-transparent" : index < currentStepIndex ? "bg-[#22C55E]" : "bg-[#E5E7EB]")} />
                 </div>
 
                 <div className="mt-3 text-center">
@@ -311,6 +317,9 @@ export default function OrderDetailsPage() {
                   )}>
                     {step.label}
                   </p>
+                  {isCompleted && stepTime(step.key) && (
+                    <p className="text-xs text-[#6B7280]">{formatDate(stepTime(step.key) as string)}</p>
+                  )}
                 </div>
               </div>
             );
@@ -325,6 +334,7 @@ export default function OrderDetailsPage() {
     switch (status) {
       case "PENDING":
         return "bg-[#FFFBEB] text-[#F59E0B] border-[#FEF3C7]";
+      case "CONFIRMED":
       case "PROCESSING":
         return "bg-[#EFF6FF] text-[#3B82F6] border-[#DBEAFE]";
       case "SHIPPED":
@@ -349,16 +359,24 @@ export default function OrderDetailsPage() {
   };
 
   // Handle order status update
+  const [emailCustomer, setEmailCustomer] = useState(true);
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const handleStatusUpdate = async (newStatus: string) => {
-    if (!id) return;
+    if (!id || isUpdatingStatus) return;
+    setIsUpdatingStatus(true);
 
     try {
       const response = await orders.updateOrderStatus(id, {
         status: newStatus,
+        notifyCustomer: emailCustomer,
       });
 
       if (response && response.data && response.data.success) {
-        toast.success(t('orders.actions.status_update_success', { status: newStatus }));
+        const emailed = response.data.data?.customerEmail;
+        toast.success(t('orders.actions.status_update_success', { status: getStatusLabel(newStatus) }), {
+          description: emailed === "sent" ? "The customer has been emailed." : undefined,
+        });
+        if (emailed === "failed") toast.warning("The status changed, but the email to the customer could not be sent.");
 
         // Full refresh clears cancel fields on reactivation / sets shiprocket flags on cancel
         await fetchOrderDetails();
@@ -372,7 +390,23 @@ export default function OrderDetailsPage() {
           ? (error as { response?: { data?: { message?: string } } }).response?.data?.message
           : undefined;
       toast.error(message || t('orders.actions.status_update_error'));
+    } finally {
+      setIsUpdatingStatus(false);
     }
+  };
+
+  // One main button per step, and one step back to correct a wrong click (no email is sent for that)
+  const NEXT_STEP: Record<string, { status: string; label: string }> = {
+    PENDING: { status: "CONFIRMED", label: t('orders.actions.mark_confirmed') },
+    PAID: { status: "CONFIRMED", label: t('orders.actions.mark_confirmed') },
+    CONFIRMED: { status: "PROCESSING", label: t('orders.actions.mark_processing') },
+    PROCESSING: { status: "SHIPPED", label: t('orders.actions.mark_shipped') },
+    SHIPPED: { status: "DELIVERED", label: t('orders.actions.mark_delivered') },
+    CANCELLED: { status: "CONFIRMED", label: t('orders.actions.reactivate') },
+  };
+  const PREVIOUS_STEP: Record<string, string> = { PROCESSING: "CONFIRMED", SHIPPED: "PROCESSING", DELIVERED: "SHIPPED" };
+  const handleCancel = () => {
+    if (window.confirm("Cancel this order? The customer will get a cancellation email.")) handleStatusUpdate("CANCELLED");
   };
 
   interface CourierPartner {
@@ -871,77 +905,38 @@ export default function OrderDetailsPage() {
             </Badge>
 
             {/* Status update buttons */}
-            {canUpdate &&
-              orderDetails.status !== "DELIVERED" &&
-              orderDetails.status !== "CANCELLED" &&
-              orderDetails.status !== "REFUNDED" && (
-                <div className="flex flex-wrap gap-2">
-                  {(orderDetails.status === "PENDING" ||
-                    orderDetails.status === "PAID") && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="border-[#E5E7EB] hover:bg-[#F3F7F6]"
-                      onClick={() => handleStatusUpdate("PROCESSING")}
-                    >
-                      {t('orders.actions.mark_processing')}
-                    </Button>
-                  )}
-
-                  {(orderDetails.status === "PROCESSING" ||
-                    orderDetails.status === "PAID") && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-[#E5E7EB] hover:bg-[#F3F7F6]"
-                        onClick={() => handleStatusUpdate("SHIPPED")}
-                      >
-                        {t('orders.actions.mark_shipped')}
-                      </Button>
-                    )}
-
-                  {orderDetails.status === "SHIPPED" && (
-                    <Button
-                      size="sm"
-                      className=""
-                      onClick={() => handleStatusUpdate("DELIVERED")}
-                    >
-                      {t('orders.actions.mark_delivered')}
-                    </Button>
-                  )}
-
-                  {(orderDetails.status === "PENDING" ||
-                    orderDetails.status === "PROCESSING") && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        className="border-[#E5E7EB] hover:bg-[#F3F7F6]"
-                        onClick={() => handleStatusUpdate("PAID")}
-                      >
-                        {t('orders.actions.mark_paid')}
-                      </Button>
-                    )}
-
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="border-[#EF4444] text-[#EF4444] hover:bg-[#FEF2F2]"
-                    onClick={() => handleStatusUpdate("CANCELLED")}
-                  >
-                    {t('orders.actions.cancel')}
-                  </Button>
-                </div>
-              )}
-
-            {/* Reactivate cancelled order */}
-            {canUpdate && orderDetails.status === "CANCELLED" && (
+            {canUpdate && NEXT_STEP[orderDetails.status] && (
+              <label className="flex items-center gap-2 text-sm text-[#4B5563] cursor-pointer">
+                <input type="checkbox" checked={emailCustomer} onChange={(e) => setEmailCustomer(e.target.checked)} className="h-4 w-4" />
+                Email the customer
+              </label>
+            )}
+            {canUpdate && PREVIOUS_STEP[orderDetails.status] && (
               <Button
                 size="sm"
                 variant="outline"
-                className="border-[#22C55E] text-[#16A34A] hover:bg-[#ECFDF5]"
-                onClick={() => handleStatusUpdate("PROCESSING")}
+                className="border-[#E5E7EB] hover:bg-[#F3F7F6]"
+                disabled={isUpdatingStatus}
+                onClick={() => handleStatusUpdate(PREVIOUS_STEP[orderDetails.status])}
               >
-                {t('orders.actions.reactivate')}
+                Back to {getStatusLabel(PREVIOUS_STEP[orderDetails.status])}
+              </Button>
+            )}
+            {canUpdate && ["PENDING", "PAID", "CONFIRMED", "PROCESSING", "SHIPPED"].includes(orderDetails.status) && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-[#EF4444] text-[#EF4444] hover:bg-[#FEF2F2]"
+                disabled={isUpdatingStatus}
+                onClick={handleCancel}
+              >
+                {t('orders.actions.cancel')}
+              </Button>
+            )}
+            {canUpdate && NEXT_STEP[orderDetails.status] && (
+              <Button size="sm" disabled={isUpdatingStatus} onClick={() => handleStatusUpdate(NEXT_STEP[orderDetails.status].status)}>
+                {isUpdatingStatus && <Loader2 className="mr-1 h-4 w-4 animate-spin" />}
+                {NEXT_STEP[orderDetails.status].label}
               </Button>
             )}
           </div>
@@ -1015,6 +1010,14 @@ export default function OrderDetailsPage() {
                         </div>
                       )}
 
+                      {!!item.productSnapshot?.variantAttributes?.length && (
+                        <p className="text-sm font-medium text-[#1F2937]">
+                          {item.productSnapshot.variantAttributes.map((a) => `${a.name}: ${a.value}`).join(", ")}
+                        </p>
+                      )}
+
+                      <PersonalisationDetails rows={item.productSnapshot?.personalisation} />
+
                       {/* Flash Sale Badge */}
                       {item.flashSaleName && (
                         <div className="mt-2 flex items-center gap-2">
@@ -1080,13 +1083,13 @@ export default function OrderDetailsPage() {
             <CardContent className="px-6 pb-6">
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-[#9CA3AF] mb-1">{t('return_requests.common.name')}</p>
+                  <p className="text-xs text-[#9CA3AF] mb-1">{t('partners_tab.common.name')}</p>
                   <p className="font-medium text-[#1F2937]">
                     {orderDetails.user?.name || "Guest"}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-[#9CA3AF] mb-1">{t('return_requests.common.email')}</p>
+                  <p className="text-xs text-[#9CA3AF] mb-1">{t('partners_tab.common.email')}</p>
                   <p className="font-medium text-[#1F2937]">
                     {orderDetails.user?.email || t('orders.details.not_available')}
                   </p>
@@ -1210,6 +1213,41 @@ export default function OrderDetailsPage() {
               </CardTitle>
             </CardHeader>
             <CardContent className="px-6 pb-6">
+              {orderDetails.deliveryDate && (
+                <div className="mb-4 rounded-lg bg-[#F7F3FC] p-3 text-[#2A1B40]">
+                  <p className="font-semibold">
+                    {new Date(`${orderDetails.deliveryDate}T00:00:00Z`).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}
+                    , {orderDetails.deliverySlotLabel}
+                  </p>
+                  <p className="text-sm">{orderDetails.deliveryMethodName}</p>
+                </div>
+              )}
+              {orderDetails.orderFor === "GIFT" && (
+                <div className="mb-4 space-y-2 rounded-lg border border-[#C6AEEC] p-3 text-[#2A1B40]">
+                  <p className="font-semibold">Gift order</p>
+                  <p className="text-sm break-words">
+                    Sender: {orderDetails.senderName}, {orderDetails.senderPhone}
+                    {orderDetails.senderEmail ? `, ${orderDetails.senderEmail}` : ""}
+                  </p>
+                  {orderDetails.hideSender && (
+                    <p className="rounded bg-[#FEF3C7] px-2 py-1.5 text-sm font-medium text-[#78350F]">
+                      Surprise: do not tell the receiver who sent it, and do not put the invoice in the box.
+                    </p>
+                  )}
+                </div>
+              )}
+              {orderDetails.giftMessage && (
+                <div className="mb-4 rounded-lg border border-[#C6AEEC] p-3 text-sm text-[#2A1B40]">
+                  <p className="font-semibold">Free greeting card: print this message</p>
+                  <p className="mt-1 whitespace-pre-line break-words">{orderDetails.giftMessage}</p>
+                </div>
+              )}
+              {orderDetails.notes && (
+                <p className="mb-4 whitespace-pre-line break-words text-sm text-[#1F2937]">
+                  <span className="font-semibold">Customer's note: </span>{orderDetails.notes}
+                </p>
+              )}
+              {orderDetails.orderFor === "GIFT" && <p className="mb-1 text-sm text-[#4B5563]">Deliver to (receiver)</p>}
               {orderDetails.shippingAddress ? (
                 <div className="space-y-2">
                   <p className="font-semibold text-[#1F2937]">
@@ -1347,8 +1385,7 @@ export default function OrderDetailsPage() {
           </Card>
 
           {/* Tracking Info */}
-          {orderDetails.status === "SHIPPED" ||
-            orderDetails.status === "DELIVERED" ? (
+          {orderDetails.tracking ? (
             <Card className="bg-[#FFFFFF] border-[#E5E7EB] shadow-[0_1px_2px_rgba(0,0,0,0.04)] rounded-xl">
               <CardHeader className="px-6 pt-6 pb-4">
                 <CardTitle className="text-lg font-semibold text-[#1F2937] flex items-center">

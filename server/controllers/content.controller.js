@@ -3,6 +3,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponsive } from "../utils/ApiResponsive.js";
 import { prisma } from "../config/db.js";
 import { getFileUrl } from "../utils/deleteFromS3.js";
+import { emailEnquiry, readEnquiry } from "../utils/enquiry.js";
 
 /**
  * Get blog posts with pagination
@@ -316,36 +317,13 @@ const getFaqs = asyncHandler(async (req, res) => {
  * Submit contact form
  */
 const submitContactForm = asyncHandler(async (req, res) => {
-  const { name, email, phone, subject, message } = req.body;
-
-  // Validate required fields
-  if (!name || !email || !message) {
-    throw new ApiError(400, "Name, email and message are required");
-  }
-
-  try {
-    // Create contact form submission in database
-    await prisma.contactSubmission.create({
-      data: {
-        name,
-        email,
-        phone,
-        subject,
-        message,
-        status: "NEW",
-      },
-    });
-
-    return res.status(201).json(
-      new ApiResponsive(201, {
-        message:
-          "Your message has been sent successfully. We will contact you soon!",
-      })
-    );
-  } catch (error) {
-    console.error("Error submitting contact form:", error);
-    throw new ApiError(500, "Failed to submit contact form");
-  }
+  const enquiry = await prisma.contactSubmission.create({ data: readEnquiry(req.body) });
+  emailEnquiry(enquiry);
+  return res.status(201).json(
+    new ApiResponsive(201, {
+      message: "Your message has been sent successfully. We will contact you soon!",
+    })
+  );
 });
 
 /**

@@ -16,7 +16,7 @@ import {
 
 const getImageUrl = (image) => {
   if (!image) return "/placeholder.jpg";
-  if (image.startsWith("http")) return image;
+  if (/^(https?:)?\//.test(image)) return image;
   return image;
 };
 

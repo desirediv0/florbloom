@@ -4,7 +4,15 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { prisma } from "../config/db.js";
 import { deleteFromS3, getFileUrl } from "../utils/deleteFromS3.js";
 import { uploadVideo } from "../middlewares/multer.middlerware.js";
+import { CARD, IN_STORE, productCards } from "../utils/productCards.js";
 import { embedForReel, parseReelUrl } from "../utils/reelEmbed.js";
+
+// Formats a browser can play
+const assertVideo = (file) => {
+  if (!["video/mp4", "video/webm", "video/quicktime"].includes(file.mimetype)) {
+    throw new ApiError(400, "Upload an MP4, WebM or MOV video");
+  }
+};
 
 // Helper: format reel response
 const formatReel = (reel) => ({
@@ -173,6 +181,7 @@ export const createVideoReel = asyncHandler(async (req, res, next) => {
     if (!hasFile) {
       throw new ApiError(400, "Upload a video file or paste a reel link");
     }
+    assertVideo(req.files.video[0]);
     try {
       videoKey = await uploadVideo(req.files.video[0]);
     } catch (error) {
@@ -294,13 +303,15 @@ export const updateVideoReel = asyncHandler(async (req, res, next) => {
   const wantsLink = req.body.sourceType === "LINK" || (!hasNewFile && !!newLink);
 
   if (hasNewFile) {
-    if (existingReel.videoUrl) {
-      await deleteFromS3(existingReel.videoUrl);
-    }
+    assertVideo(req.files.video[0]);
     try {
       updateData.videoUrl = await uploadVideo(req.files.video[0]);
     } catch (error) {
       throw new ApiError(400, "Failed to upload video: " + error.message);
+    }
+    // Only once the new one is stored, so a failed upload keeps the old video
+    if (existingReel.videoUrl) {
+      await deleteFromS3(existingReel.videoUrl).catch((err) => console.error("Failed to delete old video:", err));
     }
     updateData.sourceType = "UPLOAD";
     updateData.reelUrl = null;
@@ -440,55 +451,33 @@ export const toggleActiveVideoReel = asyncHandler(async (req, res, next) => {
   );
 });
 
-// Get active video reels (public)
+// Get active video reels (public), with cards for the tagged products customers can see
 export const getActiveVideoReels = asyncHandler(async (req, res, next) => {
   const reels = await prisma.videoReel.findMany({
     where: { isActive: true },
     include: {
       products: {
-        include: {
-          product: {
-            include: {
-              images: { where: { isPrimary: true }, take: 1 },
-              variants: { take: 1 },
-            },
-          },
-        },
+        where: { product: IN_STORE },
+        select: { product: { select: CARD } },
         orderBy: { position: "asc" },
       },
     },
     orderBy: [{ position: "asc" }, { createdAt: "desc" }],
   });
 
-  const formattedReels = reels.map((reel) => ({
-    id: reel.id,
-    title: reel.title,
-    videoUrl: reel.videoUrl ? getFileUrl(reel.videoUrl) : null,
-    sourceType: reel.sourceType || "UPLOAD",
-    embed: embedForReel(reel), // set for link reels (Instagram etc.)
-    products: reel.products.map((rp) => {
-      const primaryVariant = rp.product.variants?.[0];
-      return {
-        id: rp.product.id,
-        name: rp.product.name,
-        slug: rp.product.slug,
-        hasVariants: rp.product.hasVariants || false,
-        variantId: primaryVariant?.id || null,
-        price: primaryVariant?.price || null,
-        salePrice: primaryVariant?.salePrice || null,
-        image: rp.product.images?.[0]?.url
-          ? getFileUrl(rp.product.images[0].url)
-          : null,
-      };
-    }),
-  }));
+  const cards = new Map((await productCards(reels.flatMap((r) => r.products.map((rp) => rp.product)))).map((c) => [c.id, c]));
+  const formattedReels = reels
+    .map((reel) => ({
+      id: reel.id,
+      title: reel.title,
+      videoUrl: reel.videoUrl ? getFileUrl(reel.videoUrl) : null,
+      embed: embedForReel(reel), // set for link reels (Instagram etc.)
+      products: reel.products.map((rp) => cards.get(rp.product.id)),
+    }))
+    .filter((reel) => reel.videoUrl || reel.embed);
 
   res.status(200).json(
-    new ApiResponsive(
-      200,
-      { reels: formattedReels },
-      "Active video reels fetched successfully"
-    )
+    new ApiResponsive(200, { reels: formattedReels }, "Active video reels fetched successfully")
   );
 });
 

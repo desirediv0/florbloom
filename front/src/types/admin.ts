@@ -38,6 +38,7 @@ export enum Resource {
   REVIEWS = "reviews",
   SETTINGS = "settings",
   INVENTORY = "inventory",
+  DELIVERY = "delivery",
   FLAVORS = "flavors",
   WEIGHTS = "weights",
   COUPONS = "coupons",

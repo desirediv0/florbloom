@@ -62,6 +62,7 @@ interface ContactSubmission {
   phone: string | null;
   subject: string | null;
   message: string;
+  details: { label: string; value: string }[] | null;
   status: "NEW" | "IN_PROGRESS" | "RESOLVED" | "SPAM";
   notes: string | null;
   createdAt: string;
@@ -83,7 +84,26 @@ const updateStatusSchema = z.object({
   notes: z.string().optional(),
 });
 
-const ContactManagementPage = () => {
+const ENQUIRIES = {
+  corporate: {
+    title: "Corporate Enquiries",
+    description: "Quotation requests from the corporate gifting page",
+    search: "Search by name, company, email or phone",
+    empty: "Requests sent from the corporate gifting page appear here.",
+    dialog: "Corporate enquiry",
+  },
+  decor: {
+    title: "Decor Enquiries",
+    description: "Requests from the birthday and wedding decor page",
+    search: "Search by name, event type, email or phone",
+    empty: "Requests sent from the birthday and wedding decor page appear here.",
+    dialog: "Decor enquiry",
+  },
+};
+
+/** Messages from one of the store's forms: the contact page, or one of the enquiry pages */
+const ContactManagementPage = ({ form }: { form: "contact" | keyof typeof ENQUIRIES }) => {
+  const enquiry = form === "contact" ? null : ENQUIRIES[form];
   const { canUpdate, canDelete } = usePermission("contact");
   const { t } = useLanguage();
   const [submissions, setSubmissions] = useState<ContactSubmission[]>([]);
@@ -118,10 +138,11 @@ const ContactManagementPage = () => {
   const fetchSubmissions = async () => {
     setIsLoading(true);
     try {
-      let url = `/admin/contact?page=${page}&limit=10`;
+      let url = `/api/admin/contact?form=${form}&page=${page}&limit=10`;
       if (selectedStatus) {
         url += `&status=${selectedStatus}`;
       }
+      if (searchQuery.trim()) url += `&search=${encodeURIComponent(searchQuery.trim())}`;
 
       const response = await api.get<{ data: ContactSubmissionsResponse }>(
         url
@@ -145,8 +166,9 @@ const ContactManagementPage = () => {
   };
 
   useEffect(() => {
-    fetchSubmissions();
-  }, [page, selectedStatus]);
+    const timer = setTimeout(fetchSubmissions, searchQuery ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [page, selectedStatus, searchQuery]);
 
   const handleStatusChange = (value: string) => {
     setSelectedStatus(value === "ALL" ? null : value);
@@ -174,7 +196,7 @@ const ContactManagementPage = () => {
     if (!selectedSubmission) return;
 
     try {
-      await api.delete(`/admin/contact/${selectedSubmission.id}`);
+      await api.delete(`/api/admin/contact/${selectedSubmission.id}`);
 
       toast({
         title: "Success",
@@ -202,7 +224,7 @@ const ContactManagementPage = () => {
 
     try {
       await api.put(
-        `/admin/contact/${selectedSubmission.id}/status`,
+        `/api/admin/contact/${selectedSubmission.id}/status`,
         {
           status: values.status,
           notes: values.notes,
@@ -233,10 +255,10 @@ const ContactManagementPage = () => {
       <div className="space-y-4">
         <div>
           <h1 className="text-3xl font-semibold text-[#1F2937] tracking-tight">
-            {t("contact_management.title")}
+            {enquiry?.title ?? t("contact_management.title")}
           </h1>
           <p className="text-[#9CA3AF] text-sm mt-1.5">
-            {t("contact_management.description")}
+            {enquiry?.description ?? t("contact_management.description")}
           </p>
         </div>
         <div className="h-px bg-[#E5E7EB]" />
@@ -250,10 +272,13 @@ const ContactManagementPage = () => {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
               <Input
                 type="search"
-                placeholder={t("contact_management.search_placeholder")}
+                placeholder={enquiry?.search ?? t("contact_management.search_placeholder")}
                 className="pl-10 border-[#E5E7EB] focus:border-primary"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
               />
             </div>
             <Select
@@ -291,10 +316,10 @@ const ContactManagementPage = () => {
                   <MessageSquare className="h-8 w-8 text-[#9CA3AF]" />
                 </div>
                 <h3 className="text-lg font-semibold text-[#1F2937] mb-1.5">
-                  {t("contact_management.no_submissions")}
+                  {enquiry ? "No enquiries found" : t("contact_management.no_submissions")}
                 </h3>
                 <p className="text-sm text-[#9CA3AF]">
-                  {t("contact_management.no_submissions_desc")}
+                  {enquiry?.empty ?? t("contact_management.no_submissions_desc")}
                 </p>
               </div>
             </div>
@@ -450,7 +475,7 @@ const ContactManagementPage = () => {
         <DialogContent className="bg-[#FFFFFF] border-[#E5E7EB] max-w-2xl">
           <DialogHeader>
             <DialogTitle className="text-xl font-semibold text-[#1F2937]">
-              {t("contact_management.view_dialog.title")}
+              {enquiry?.dialog ?? t("contact_management.view_dialog.title")}
             </DialogTitle>
           </DialogHeader>
           {selectedSubmission && (
@@ -486,7 +511,7 @@ const ContactManagementPage = () => {
               </div>
 
               <div>
-                <p className="text-xs text-[#9CA3AF] mb-1">{t("contact_management.status_label")}</p>
+                <p className="text-xs text-[#9CA3AF] mb-1">Status</p>
                 <Badge
                   className={
                     selectedSubmission.status === "NEW"
@@ -502,12 +527,25 @@ const ContactManagementPage = () => {
                 </Badge>
               </div>
 
-              <div>
-                <p className="text-xs text-[#9CA3AF] mb-2">{t("contact_management.view_dialog.message")}</p>
-                <div className="p-4 bg-[#F3F7F6] rounded-lg border border-[#E5E7EB] whitespace-pre-wrap text-sm text-[#4B5563]">
-                  {selectedSubmission.message}
+              {!!selectedSubmission.details?.length && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {selectedSubmission.details.map((d) => (
+                    <div key={d.label}>
+                      <p className="text-xs text-[#6B7280] mb-1">{d.label}</p>
+                      <p className="font-medium text-[#1F2937] break-words">{d.value}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
+              )}
+
+              {selectedSubmission.message && (
+                <div>
+                  <p className="text-xs text-[#9CA3AF] mb-2">{t("contact_management.view_dialog.message")}</p>
+                  <div className="p-4 bg-[#F3F7F6] rounded-lg border border-[#E5E7EB] whitespace-pre-wrap text-sm text-[#4B5563]">
+                    {selectedSubmission.message}
+                  </div>
+                </div>
+              )}
 
               {selectedSubmission.notes && (
                 <div>

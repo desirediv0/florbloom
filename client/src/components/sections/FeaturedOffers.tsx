@@ -52,7 +52,7 @@ export default function FeaturedOffers() {
             style={{
               background: "rgba(0,94,184,0.06)",
               borderColor: "rgba(0,94,184,0.18)",
-              color: "#005EB8",
+              color: "#6B46A8",
             }}
           >
             <Sparkles className="h-3.5 w-3.5" />

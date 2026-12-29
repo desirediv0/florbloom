@@ -1,11 +1,15 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import PersonalisationRows from "@/components/personalise/PersonalisationRows";
+import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { useRouter, useParams } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { fetchApi, formatCurrency, formatDate } from "@/lib/utils";
+import OrderProgress from "@/components/OrderProgress";
+import { orderStatusLabel, orderStatusStyle, useLiveOrders } from "@/lib/order-status";
+import { formatDeliveryDate } from "@/lib/delivery-context";
 import { toast } from "sonner";
 import {
   IconLoader2,
@@ -20,23 +24,14 @@ import {
 const getImageUrl = (image) => {
   if (!image) return "/placeholder.jpg";
   if (typeof image === "string") {
-    if (image.startsWith("http")) return image;
+    if (/^(https?:)?\//.test(image)) return image;
     return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
   }
   if (image.url) {
-    if (image.url.startsWith("http")) return image.url;
+    if (/^(https?:)?\//.test(image.url)) return image.url;
     return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image.url}`;
   }
   return "/placeholder.jpg";
-};
-
-const statusStyles = {
-  PENDING: "bg-blue-50 text-blue-700 border-blue-200",
-  PROCESSING: "bg-blue-50 text-blue-800 border-blue-200",
-  SHIPPED: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  DELIVERED: "bg-green-50 text-green-700 border-green-200",
-  CANCELLED: "bg-red-50 text-red-700 border-red-200",
-  REFUNDED: "bg-purple-50 text-purple-700 border-purple-200",
 };
 
 const paymentStatusColors = {
@@ -84,15 +79,25 @@ export default function OrderDetailPage() {
     fetchOrder();
   }, [isAuthenticated, authLoading, orderId, router]);
 
+  // A failed refresh keeps the page as it is; the next one tries again
+  const refreshOrder = useCallback(async () => {
+    try {
+      const response = await fetchApi(`/users/orders/${orderId}`, { credentials: "include" });
+      if (response.success) setOrder(response.data.order);
+    } catch {}
+  }, [orderId]);
+  useLiveOrders(order ? [order.status] : [], refreshOrder);
+
   const handleCancelOrder = async () => {
     if (!order || order.status === "CANCELLED" || order.status === "DELIVERED") return;
     if (!confirm("Are you sure you want to cancel this order?")) return;
 
     setCancelling(true);
     try {
-      const response = await fetchApi(`/users/orders/${orderId}/cancel`, {
+      const response = await fetchApi(`/payment/orders/${orderId}/cancel`, {
         method: "POST",
         credentials: "include",
+        body: JSON.stringify({ reason: "Cancelled by customer" }),
       });
       if (response.success) {
         toast.success("Order cancelled successfully");
@@ -157,10 +162,10 @@ export default function OrderDetailPage() {
           <p className="text-[12px] text-stone font-light mt-1">Placed on {formatDate(order.createdAt)}</p>
         </div>
         <div className="flex items-center gap-3">
-          <span className={`px-4 py-2 text-[9px] uppercase tracking-[0.2em] font-medium border ${statusStyles[order.status] || "bg-gray-50 text-gray-700 border-gray-200"}`}>
-            {order.status}
+          <span className={`px-4 py-2 text-[13px] font-medium border ${orderStatusStyle(order.status)}`}>
+            {orderStatusLabel(order.status)}
           </span>
-          {order.status !== "CANCELLED" && order.status !== "DELIVERED" && order.status !== "SHIPPED" && (
+          {order.paymentMethod === "CASH" && ["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status) && (
             <button onClick={handleCancelOrder} disabled={cancelling}
               className="inline-flex items-center gap-2 px-4 h-10 border border-red-300 text-red-600 text-[11px] uppercase tracking-[0.15em] font-medium hover:bg-red-50 transition-all duration-300 disabled:opacity-50">
               {cancelling ? <IconLoader2 className="h-3.5 w-3.5 animate-spin" stroke={1.5} /> : <IconX className="h-3.5 w-3.5" stroke={1.5} />}
@@ -169,6 +174,8 @@ export default function OrderDetailPage() {
           )}
         </div>
       </div>
+
+      <OrderProgress order={order} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
@@ -201,6 +208,7 @@ export default function OrderDetailPage() {
                           ))}
                         </div>
                       )}
+                      <PersonalisationRows rows={item.productSnapshot?.personalisation} className="mt-1.5" />
                       <div className="flex items-center justify-between mt-2">
                         <span className="text-[12px] text-stone font-light">Qty: {item.quantity}</span>
                         <span className="text-[13px] text-noir font-medium">{formatCurrency(item.subtotal)}</span>
@@ -345,11 +353,39 @@ export default function OrderDetailPage() {
             </div>
           </div>
 
+          {/* Delivery slot */}
+          {order.deliveryDate && (
+            <div className="bg-white border border-line overflow-hidden">
+              <div className="px-6 py-4 border-b border-line">
+                <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone font-medium">Delivery Slot</h3>
+              </div>
+              <div className="p-6">
+                <p className="text-[13px] text-noir font-medium">{formatDeliveryDate(order.deliveryDate)}, {order.deliverySlotLabel}</p>
+                <p className="text-[12px] text-stone mt-1">{order.deliveryMethodName}</p>
+              </div>
+            </div>
+          )}
+
+          {(order.orderFor === "GIFT" || order.giftMessage || order.notes) && (
+            <div className="bg-white border border-line overflow-hidden">
+              <div className="px-6 py-4 border-b border-line">
+                <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone font-medium">{order.orderFor === "GIFT" ? "Your Gift" : order.giftMessage ? "Greeting Card" : "Order Note"}</h3>
+              </div>
+              <div className="p-6 space-y-3 text-[13px] text-noir break-words">
+                {order.orderFor === "GIFT" && (
+                  <p>From {order.senderName}{order.hideSender ? ". Your name is kept secret from the receiver." : ""}</p>
+                )}
+                {order.giftMessage && <p className="whitespace-pre-line border-l-2 border-gold pl-3">{order.giftMessage}</p>}
+                {order.notes && <p className="whitespace-pre-line text-stone">Note: {order.notes}</p>}
+              </div>
+            </div>
+          )}
+
           {/* Shipping Address */}
           {order.shippingAddress && (
             <div className="bg-white border border-line overflow-hidden">
               <div className="px-6 py-4 border-b border-line">
-                <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone font-medium">Shipping Address</h3>
+                <h3 className="text-[10px] uppercase tracking-[0.2em] text-stone font-medium">{order.orderFor === "GIFT" ? "Receiver" : "Shipping Address"}</h3>
               </div>
               <div className="p-6">
                 <p className="text-[13px] text-noir font-medium">{order.shippingAddress.name}</p>

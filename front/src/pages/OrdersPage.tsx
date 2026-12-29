@@ -223,6 +223,8 @@ export default function OrdersPage() {
     switch (status) {
       case "PENDING":
         return "bg-[#FFFBEB] text-[#F59E0B] border-[#FEF3C7]";
+      case "CONFIRMED":
+      case "PAID":
       case "PROCESSING":
         return "bg-[#EFF6FF] text-[#3B82F6] border-[#DBEAFE]";
       case "SHIPPED":
@@ -245,6 +247,7 @@ export default function OrdersPage() {
   const getStatusLabel = (status: string) => {
     switch (status) {
       case "PENDING": return t('orders.status.pending');
+      case "CONFIRMED": return t('orders.status.confirmed');
       case "PROCESSING": return t('orders.status.processing');
       case "SHIPPED": return t('orders.status.shipped');
       case "DELIVERED": return t('orders.status.delivered');
@@ -459,6 +462,8 @@ export default function OrdersPage() {
               >
                 <option value="">{t('orders.filters.all_status')}</option>
                 <option value="PENDING">{t('orders.status.pending')}</option>
+                <option value="PAID">{t('orders.status.paid')}</option>
+                <option value="CONFIRMED">{t('orders.status.confirmed')}</option>
                 <option value="PROCESSING">{t('orders.status.processing')}</option>
                 <option value="SHIPPED">{t('orders.status.shipped')}</option>
                 <option value="DELIVERED">{t('orders.status.delivered')}</option>
@@ -492,6 +497,8 @@ export default function OrdersPage() {
           <div className="flex flex-wrap gap-2 mt-4">
             {[
               { status: "PENDING", count: pendingCount, label: t('orders.status.pending') },
+              { status: "PAID", count: filterCounts.byStatus.PAID || 0, label: t('orders.status.paid') },
+              { status: "CONFIRMED", count: filterCounts.byStatus.CONFIRMED || 0, label: t('orders.status.confirmed') },
               { status: "PROCESSING", count: processingCount, label: t('orders.status.processing') },
               { status: "SHIPPED", count: shippedCount, label: t('orders.status.shipped') },
               { status: "DELIVERED", count: deliveredCount, label: t('orders.status.delivered') },
@@ -778,6 +785,7 @@ export default function OrdersPage() {
                               </p>
                               <p className="text-xs text-[#9CA3AF]">
                                 {t('orders.list.items_count', { count: order.items?.length || 0 })}
+                                {order.orderFor === "GIFT" && <span className="font-medium text-[#6B46A8]"> · Gift</span>}
                               </p>
                             </div>
                           </div>
@@ -895,6 +903,7 @@ export default function OrdersPage() {
                           <p className="font-semibold text-[#1F2937] text-sm truncate">#{order.orderNumber}</p>
                           <p className="text-xs text-[#9CA3AF]">
                             {t('orders.list.items_count', { count: order.items?.length || 0 })}
+                            {order.orderFor === "GIFT" && <span className="font-medium text-[#6B46A8]"> · Gift</span>}
                           </p>
                         </div>
                       </div>

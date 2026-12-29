@@ -3,6 +3,10 @@ import { Link, useLocation, Navigate, Outlet } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 import {
+  BadgeCheck,
+  Gift,
+  PenLine,
+  Search,
   Lock,
   ShieldCheck,
   History,
@@ -32,6 +36,9 @@ import {
   Video,
   Shield,
   Sparkles,
+  Building2,
+  PartyPopper,
+  CalendarHeart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SafeRender } from "@/components/SafeRender";
@@ -246,6 +253,10 @@ const buildNavSections = (
           children: [
             { href: "/orders", title: t("nav.all_orders"), hasPermission: can("orders") },
             { href: "/return-requests", title: t("nav.return_requests"), icon: <RotateCcw className={SUB} />, hasPermission: can("orders") },
+            { href: "/corporate-enquiries", title: "Corporate Enquiries", icon: <Building2 className={SUB} />, hasPermission: can("contact") },
+            { href: "/decor-enquiries", title: "Decor Enquiries", icon: <PartyPopper className={SUB} />, hasPermission: can("contact") },
+            { href: "/subscriptions", title: "Flower Subscriptions", icon: <CalendarHeart className={SUB} />, hasPermission: can("orders") },
+            { href: "/delivery", title: "Delivery & Pincodes", icon: <Truck className={SUB} />, hasPermission: can("delivery") },
             { href: "/coupons", title: t("nav.coupons"), icon: <Ticket className={SUB} />, hasPermission: can("coupons") },
           ],
         },
@@ -253,6 +264,10 @@ const buildNavSections = (
           kind: "group", id: "products", title: t("nav.products"), icon: <Package className={ICON} />,
           children: [
             { href: "/products", title: t("nav.all_products"), hasPermission: can("products") },
+            { href: "/add-ons", title: "Add-ons", icon: <Gift className={SUB} />, hasPermission: can("products") },
+            { href: "/badges", title: "Badges", icon: <BadgeCheck className={SUB} />, hasPermission: can("products") },
+            { href: "/personalisation", title: "Personalisation", icon: <PenLine className={SUB} />, hasPermission: can("products") },
+            { href: "/popular-searches", title: "Popular searches", icon: <Search className={SUB} />, hasPermission: can("products") },
             { href: "/products/new", title: t("nav.add_product"), hasPermission: can("products", "create") },
             { href: "/products/bulk", title: "Bulk Add / Edit", hasPermission: can("products", "create") || can("products", "update") },
             { href: "/brands", title: t("nav.brands"), icon: <Tags className={SUB} />, hasPermission: can("brands") },

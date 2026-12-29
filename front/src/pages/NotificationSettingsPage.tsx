@@ -29,7 +29,7 @@ const channelOf = (e: { email: boolean; sms: boolean }) => CHANNELS.find((c) => 
 
 const TABS = [
   { key: "login", label: "1. Login & Register", hint: "How customers sign in, and where their code goes" },
-  { key: "orders", label: "2. Order messages", hint: "Order confirmed, shipped, cancelled..." },
+  { key: "orders", label: "2. Order messages", hint: "Order confirmed, delivered, cancelled..." },
   { key: "sms", label: "3. Email & SMS setup", hint: "Your email server and MSG91 key" },
   { key: "log", label: "4. Sent messages", hint: "What was sent, and what failed" },
 ] as const;

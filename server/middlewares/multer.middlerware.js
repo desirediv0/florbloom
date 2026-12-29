@@ -126,8 +126,7 @@ export const uploadVideo = async (file) => {
   const uploadFolder = process.env.UPLOAD_FOLDER || "store";
   const filename = `${uploadFolder}/videos/${Date.now()}-${originalname
     .toLowerCase()
-    .split(" ")
-    .join("-")}`;
+    .replace(/[^a-z0-9.]+/g, "-")}`;
 
   try {
     await s3client.send(

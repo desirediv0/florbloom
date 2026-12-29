@@ -1,5 +1,6 @@
 import { fetchApi } from "@/lib/utils";
 import { SITE_URL, SITE_NAME, absoluteImage, buildAutoTitle, buildAutoDescription } from "@/lib/seo";
+import LuxePage from "@/components/luxe/LuxePage";
 import CategoryContent from "./CategoryContent";
 
 async function getCategory(slug) {
@@ -81,7 +82,7 @@ export default async function CategoryPage({ params }) {
                     dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
                 />
             )}
-            <CategoryContent />
+            {params.slug === "luxe" ? <LuxePage category={category} /> : <CategoryContent />}
         </>
     );
 }

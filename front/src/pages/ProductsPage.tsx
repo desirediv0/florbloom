@@ -211,7 +211,8 @@ export function ProductForm({
     ourProduct: false,
     productType: [] as string[],
     isActive: true,
-    visibility: "PUBLIC" as string,
+    // "New add-on" on the Add-ons page opens this form with ?visibility=ADDON
+    visibility: (new URLSearchParams(window.location.search).get("visibility") === "ADDON" ? "ADDON" : "PUBLIC") as string,
     gender: "UNISEX" as string,
     // SEO fields
     metaTitle: "",
@@ -2220,6 +2221,7 @@ export function ProductForm({
                     >
                       <option value="PUBLIC">Public Product</option>
                       <option value="SECRET">Secret Collection</option>
+                      <option value="ADDON">Add-on only (not listed)</option>
                     </select>
                   </div>
 
@@ -3992,6 +3994,7 @@ function ProductsList() {
           <option value="">All Visibility</option>
           <option value="PUBLIC">Public</option>
           <option value="SECRET">Secret</option>
+          <option value="ADDON">Add-on</option>
         </select>
         <select
           className="rounded-full border border-[#E5E7EB] bg-[#FFFFFF] px-4 py-2 text-sm text-[#4B5563] focus:outline-none focus:border-primary"
@@ -4117,6 +4120,11 @@ function ProductsList() {
                             {product.ourProduct && (
                               <Badge className="bg-[#EFF6FF] text-[#3B82F6] border-[#DBEAFE] text-xs">
                                 {t("products.list.status.our_product")}
+                              </Badge>
+                            )}
+                            {product.visibility === "ADDON" && (
+                              <Badge className="bg-[#F7F3FC] text-[#6B46A8] border-[#E8E1F2] text-xs">
+                                ADD-ON
                               </Badge>
                             )}
                             {product.visibility === "SECRET" && (

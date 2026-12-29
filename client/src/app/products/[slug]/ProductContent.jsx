@@ -13,7 +13,6 @@ import {
   IconHeart,
   IconCircleCheck,
   IconBolt,
-  IconTruck,
   IconShieldCheck,
   IconChevronRight,
   IconChevronLeft,
@@ -33,6 +32,14 @@ import { useRouter } from "next/navigation";
 import ReviewSection from "./ReviewSection";
 import { useAddVariantToCart } from "@/lib/cart-utils";
 import { useCart } from "@/lib/cart-context";
+import { useDelivery } from "@/lib/delivery-context";
+import DeliveryPicker from "@/components/DeliveryPicker";
+import PersonalisePanel from "@/components/personalise/PersonalisePanel";
+import ProductBadges from "@/components/products/ProductBadges";
+import { firstProblem, forBag, startChoices } from "@/lib/personalisation";
+import AddOnTiles from "@/components/addons/AddOnTiles";
+import { useAddedToBagPopup } from "@/components/addons/AddedToBagPopup";
+import { useAddOns, useBagAddOns } from "@/lib/add-ons";
 import { toast } from "sonner";
 import {
   isInGuestWishlist,
@@ -44,7 +51,7 @@ const getImageUrl = (img) => {
   if (!img) return "/placeholder.jpg";
   let urlStr = typeof img === "object" ? (img.url || img.image || "") : img;
   if (!urlStr || typeof urlStr !== "string") return "/placeholder.jpg";
-  if (urlStr.startsWith("http://") || urlStr.startsWith("https://")) return urlStr;
+  if (/^(https?:)?\//.test(urlStr)) return urlStr;
   const cleanPath = urlStr.startsWith("/") ? urlStr.slice(1) : urlStr;
   return `https://desirediv-storage.blr1.digitaloceanspaces.com/${cleanPath}`;
 };
@@ -90,8 +97,6 @@ export default function ProductContent({ slug }) {
       document.body.classList.remove("has-sticky-bar");
     };
   }, [showStickyBar]);
-  const [bundleSelected, setBundleSelected] = useState({});
-  const [isAddingBundle, setIsAddingBundle] = useState(false);
   const [activeThumb, setActiveThumb] = useState(0);
 
   // Zoom & Lightbox states
@@ -142,6 +147,33 @@ export default function ProductContent({ slug }) {
   const router = useRouter();
   const { addVariantToCart } = useAddVariantToCart();
   const { addToCart } = useCart();
+  const { chosen: deliverySlot, unserviceable } = useDelivery();
+  const [deliveryPrompt, setDeliveryPrompt] = useState("");
+  // The customer's own text, photos and choices on a personalised product
+  const [own, setOwn] = useState(null);
+  const [ownProblem, setOwnProblem] = useState(null);
+  const changeOwn = (update) => { setOwn(update); setOwnProblem(null); };
+  const personalised = product?.personalisation && own;
+  const isPersonalised = () => {
+    const problem = personalised ? firstProblem(product.personalisation, own) : null;
+    setOwnProblem(problem);
+    if (problem) document.getElementById(`personalise-${problem.part}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return !problem;
+  };
+  const openPopup = useAddedToBagPopup();
+  const addOns = useAddOns([product?.id]);
+  const { setQuantity: setBagAddOn, quantityOf: bagQuantityOf } = useBagAddOns();
+  // Extras picked here go into the bag together with the product
+  const [extras, setExtras] = useState({});
+  const extrasTotal = (addOns || []).reduce((sum, a) => sum + a.price * (extras[a.id] || 0), 0);
+
+  // One slot covers the whole order, so this only stops the first product
+  const hasDeliverySlot = () => {
+    if (deliverySlot) return true;
+    setDeliveryPrompt("Choose your pincode, delivery date and time to continue");
+    document.getElementById("delivery-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    return false;
+  };
 
   const getEffectivePrice = (variant, qty) => {
     if (!variant) return null;
@@ -167,6 +199,7 @@ export default function ProductContent({ slug }) {
       .then((res) => {
         const pd = res.data.product;
         setProduct(pd);
+        setOwn(pd.personalisation ? startChoices(pd.personalisation) : null);
         setRelatedProducts(res.data.relatedProducts || []);
         if (pd.images?.length) { setMainImage(pd.images[0]); setActiveThumb(0); }
         if (pd.variants?.length) {
@@ -214,14 +247,6 @@ export default function ProductContent({ slug }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    if (product) {
-      const initial = { [product.id]: true };
-      relatedProducts.slice(0, 3).forEach((p) => { initial[p.id] = true; });
-      setBundleSelected(initial);
-    }
-  }, [product, relatedProducts]);
-
   const handleAttributeChange = (attrId, valueId) => {
     const next = { ...selectedAttributes, [attrId]: valueId };
     setSelectedAttributes(next);
@@ -261,9 +286,9 @@ export default function ProductContent({ slug }) {
     if (selectedVariant) setEffectivePriceInfo(getEffectivePrice(selectedVariant, next));
   };
 
-  const handleAddToCart = async () => {
+  const handleAddToCart = async ({ buyNow = false } = {}) => {
     const v = selectedVariant || product?.variants?.[0];
-    if (!v) return;
+    if (!v || unserviceable || !isPersonalised() || !hasDeliverySlot()) return;
     const vStock = v.stock ?? v.quantity ?? null;
     if (vStock !== null && vStock < quantity) {
       setCartSuccess(false);
@@ -277,23 +302,20 @@ export default function ProductContent({ slug }) {
         id: product.id,
         image: primary?.url || product.images?.[0]?.url,
         flashSale: product.flashSale,
+        personalisation: personalised ? forBag(product.personalisation, own) : null,
       });
+      if (result.success) {
+        for (const addOn of (addOns || []).filter((a) => extras[a.id])) {
+          // An extra that just sold out must not stop the order; the cart shows why
+          await setBagAddOn(addOn, bagQuantityOf(addOn) + extras[addOn.id]).catch(() => {});
+        }
+        setExtras({});
+        if (buyNow && addOns?.length === 0) { router.push("/checkout"); return; }
+        openPopup({ productId: product.id, name: product.name, buyNow });
+      }
       if (result.success) { setCartSuccess(true); setTimeout(() => setCartSuccess(false), 3000); }
     } catch (err) { console.error(err); }
     finally { setIsAddingToCart(false); }
-  };
-
-  const handleAddBundleToCart = async () => {
-    setIsAddingBundle(true);
-    try {
-      const mainV = selectedVariant || product?.variants?.[0];
-      if (mainV && bundleSelected[product.id]) await addToCart(mainV.id, quantity);
-      for (const p of relatedProducts.slice(0, 3)) {
-        if (bundleSelected[p.id]) { const v = p.variants?.[0]; if (v) await addToCart(v.id, 1); }
-      }
-      setCartSuccess(true); setTimeout(() => setCartSuccess(false), 3000);
-    } catch (err) { console.error(err); }
-    finally { setIsAddingBundle(false); }
   };
 
   const handleWishlist = async () => {
@@ -343,14 +365,6 @@ export default function ProductContent({ slug }) {
     finally { setIsAddingToWishlist(false); }
   };
 
-  const getDeliveryDates = () => {
-    const today = new Date();
-    const f = (d) => d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-    const s = new Date(today); s.setDate(today.getDate() + 5);
-    const e = new Date(today); e.setDate(today.getDate() + 7);
-    return `${f(s).toUpperCase()} – ${f(e).toUpperCase()}`;
-  };
-
   const getImages = () => {
     if (selectedVariant?.images?.length) return selectedVariant.images;
     if (product?.images?.length) return product.images;
@@ -377,23 +391,23 @@ export default function ProductContent({ slug }) {
       const rp = info?.originalPrice && parseFloat(info.originalPrice) > base ? parseFloat(info.originalPrice) : base;
       return (
         <div className="flex items-baseline gap-4 flex-wrap">
-          <span className="font-display text-4xl md:text-[2.6rem]" style={{ color: "#111111" }}>{formatCurrency(fp)}</span>
-          <span className="text-lg line-through font-light" style={{ color: "#666666" }}>{formatCurrency(rp)}</span>
-          <span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#B8976A", color: "#fff", borderRadius: "4px" }}>−{product.flashSale.discountPercentage}% Flash</span>
+          <span className="text-[30px] font-semibold" style={{ color: "#2A1B40" }}>{formatCurrency(fp)}</span>
+          <span className="text-lg line-through font-light" style={{ color: "#655C73" }}>{formatCurrency(rp)}</span>
+          <span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#8A63C7", color: "#fff", borderRadius: "4px" }}>−{product.flashSale.discountPercentage}% Flash</span>
         </div>
       );
     }
     if (selectedVariant) {
       const info = effectivePriceInfo || getEffectivePrice(selectedVariant, quantity);
-      if (!info) return <p className="font-display text-2xl" style={{ color: "#666666" }}>Price unavailable</p>;
+      if (!info) return <p className="font-display text-2xl" style={{ color: "#655C73" }}>Price unavailable</p>;
       const mrp = info.originalPrice ? parseFloat(info.originalPrice) : null;
       const sp = parseFloat(info.price);
       const hasDiff = mrp && mrp > sp;
       const disc = hasDiff ? Math.round(((mrp - sp) / mrp) * 100) : 0;
       return (
         <div className="flex items-baseline gap-4 flex-wrap">
-          <span className="font-display text-4xl md:text-[2.6rem]" style={{ color: "#111111" }}>{formatCurrency(sp)}</span>
-          {hasDiff && <><span className="text-lg line-through font-light" style={{ color: "#666666" }}>{formatCurrency(mrp)}</span><span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#111111", color: "#fff", borderRadius: "4px" }}>{disc}% Off</span></>}
+          <span className="text-[30px] font-semibold" style={{ color: "#2A1B40" }}>{formatCurrency(sp)}</span>
+          {hasDiff && <><span className="text-lg line-through font-light" style={{ color: "#655C73" }}>{formatCurrency(mrp)}</span><span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "4px" }}>{disc}% Off</span></>}
         </div>
       );
     }
@@ -404,16 +418,16 @@ export default function ProductContent({ slug }) {
     const disc = op ? Math.round(((op - cp) / op) * 100) : 0;
     return (
       <div className="flex items-baseline gap-4 flex-wrap">
-        <span className="font-display text-4xl md:text-[2.6rem]" style={{ color: "#111111" }}>{formatCurrency(cp)}</span>
-        {op && <><span className="text-lg line-through font-light" style={{ color: "#666666" }}>{formatCurrency(op)}</span><span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#111111", color: "#fff", borderRadius: "4px" }}>{disc}% Off</span></>}
+        <span className="text-[30px] font-semibold" style={{ color: "#2A1B40" }}>{formatCurrency(cp)}</span>
+        {op && <><span className="text-lg line-through font-light" style={{ color: "#655C73" }}>{formatCurrency(op)}</span><span className="px-3 py-1.5 text-[9px] uppercase tracking-[0.18em] font-bold" style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "4px" }}>{disc}% Off</span></>}
       </div>
     );
   };
 
   if (loading) return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-6 bg-white">
-      <span className="font-display italic text-2xl" style={{ color: "rgba(17,17,17,0.3)" }}>FLORBLOOM</span>
-      <span className="block h-px w-32 overflow-hidden relative" style={{ backgroundColor: "#EAEAEA" }}>
+      <span className="font-display italic text-2xl" style={{ color: "rgba(42,27,64,0.3)" }}>FLORBLOOM</span>
+      <span className="block h-px w-32 overflow-hidden relative" style={{ backgroundColor: "#E8E1F2" }}>
         <span className="absolute inset-y-0 left-0 w-1/3 bg-gold animate-marquee-x" />
       </span>
     </div>
@@ -421,12 +435,12 @@ export default function ProductContent({ slug }) {
 
   if (error || !product) return (
     <div className="min-h-screen flex flex-col items-center justify-center text-center px-4 bg-white">
-      <div className="w-20 h-20 flex items-center justify-center mb-8" style={{ border: "1px solid #EAEAEA", borderRadius: "8px" }}>
-        <IconAlertCircle className="h-8 w-8" style={{ color: "#666666" }} stroke={1.2} />
+      <div className="w-20 h-20 flex items-center justify-center mb-8" style={{ border: "1px solid #E8E1F2", borderRadius: "8px" }}>
+        <IconAlertCircle className="h-8 w-8" style={{ color: "#655C73" }} stroke={1.2} />
       </div>
-      <h2 className="font-display text-3xl mb-3" style={{ color: "#111111" }}>Piece Not Found</h2>
-      <p className="mb-10 font-light" style={{ color: "#666666" }}>{error || "This piece is no longer in the collection."}</p>
-      <Link href="/products" className="inline-flex items-center gap-2 px-7 py-3.5 text-[11px] uppercase tracking-[0.15em] font-medium transition-colors duration-300" style={{ backgroundColor: "#111111", color: "#fff", borderRadius: "8px" }}>
+      <h2 className="font-display text-3xl mb-3" style={{ color: "#2A1B40" }}>Piece Not Found</h2>
+      <p className="mb-10 font-light" style={{ color: "#655C73" }}>{error || "This piece is no longer in the collection."}</p>
+      <Link href="/products" className="inline-flex items-center gap-2 px-7 py-3.5 text-[11px] uppercase tracking-[0.15em] font-medium transition-colors duration-300" style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "8px" }}>
         Back to the Collection
       </Link>
     </div>
@@ -445,24 +459,18 @@ export default function ProductContent({ slug }) {
   const stock = rawStock === null ? (selectedVariant ? 0 : 15) : rawStock;
   const outOfStock = !selectedVariant || stock <= 0;
 
-  const bundleItems = [
-    { id: product.id, name: product.name, price: parseFloat(effectivePriceInfo?.price || selectedVariant?.salePrice || selectedVariant?.price || product.basePrice || 0), isMain: true, stock, image: primary?.url },
-    ...relatedProducts.slice(0, 3).map((p) => { const v = p.variants?.[0] || {}; return { id: p.id, name: p.name, price: parseFloat(v.salePrice || v.price || p.basePrice || 0), isMain: false, stock: p.stock || 10, image: p.image || p.images?.[0]?.url }; })
-  ];
-  const bundleTotal = bundleItems.reduce((sum, item) => sum + (bundleSelected[item.id] ? (item.price * (item.isMain ? quantity : 1)) : 0), 0);
-
   return (
     <div className="min-h-screen bg-white">
 
       {/* Breadcrumb */}
       <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 pt-7 pb-2">
-        <nav className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] flex-wrap" style={{ color: "#666666" }}>
+        <nav className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] flex-wrap" style={{ color: "#655C73" }}>
           <Link href="/" className="hover:text-gold-dark transition-colors">Home</Link>
-          <span style={{ color: "#B8976A" }}>·</span>
+          <span style={{ color: "#8A63C7" }}>·</span>
           <Link href="/products" className="hover:text-gold-dark transition-colors">Shop</Link>
-          {product.category && <><span style={{ color: "#B8976A" }}>·</span><Link href={`/category/${product.category.slug}`} className="hover:text-gold-dark transition-colors">{product.category.name}</Link></>}
-          <span style={{ color: "#B8976A" }}>·</span>
-          <span className="font-medium truncate max-w-[200px]" style={{ color: "#111111" }}>{product.name}</span>
+          {product.category && <><span style={{ color: "#8A63C7" }}>·</span><Link href={`/category/${product.category.slug}`} className="hover:text-gold-dark transition-colors">{product.category.name}</Link></>}
+          <span style={{ color: "#8A63C7" }}>·</span>
+          <span className="font-medium truncate max-w-[200px]" style={{ color: "#2A1B40" }}>{product.name}</span>
         </nav>
       </div>
 
@@ -471,7 +479,7 @@ export default function ProductContent({ slug }) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16">
 
           {/* Left: Gallery */}
-          <div className="flex flex-col-reverse lg:flex-row gap-4">
+          <div className="flex flex-col-reverse lg:flex-row lg:items-start gap-4">
             {/* Thumbnails */}
             {images.length > 1 && (
               <div className="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto lg:max-h-[640px] no-scrollbar pb-2 lg:pb-0">
@@ -482,7 +490,7 @@ export default function ProductContent({ slug }) {
                     className="relative flex-shrink-0 w-[72px] h-[92px] overflow-hidden transition-all duration-300"
                     style={{
                       borderRadius: "8px",
-                      border: activeThumb === idx ? "2px solid #B8976A" : "1px solid #EAEAEA",
+                      border: activeThumb === idx ? "2px solid #8A63C7" : "1px solid #E8E1F2",
                       opacity: activeThumb === idx ? 1 : 0.7,
                     }}
                   >
@@ -530,13 +538,14 @@ export default function ProductContent({ slug }) {
               {/* Badges */}
               <div className="absolute top-5 left-5 z-20 flex flex-col gap-2 pointer-events-none">
                 {product.flashSale?.isActive && (
-                  <span className="px-4 py-2 text-[9px] font-bold uppercase tracking-[0.2em] flex items-center gap-1.5" style={{ backgroundColor: "#B8976A", color: "#fff", borderRadius: "4px" }}>
+                  <span className="px-4 py-2 text-[9px] font-bold uppercase tracking-[0.2em] flex items-center gap-1.5" style={{ backgroundColor: "#8A63C7", color: "#fff", borderRadius: "4px" }}>
                     <IconBolt className="h-3 w-3" stroke={2} /> Flash Sale
                   </span>
                 )}
                 {outOfStock && (
-                  <span className="px-4 py-2 text-[9px] font-bold uppercase tracking-[0.2em]" style={{ backgroundColor: "#111111", color: "#fff", borderRadius: "4px" }}>Sold Out</span>
+                  <span className="px-4 py-2 text-[9px] font-bold uppercase tracking-[0.2em]" style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "4px" }}>Sold Out</span>
                 )}
+                <ProductBadges productId={product.id} large />
               </div>
 
               {/* Wishlist */}
@@ -555,7 +564,7 @@ export default function ProductContent({ slug }) {
 
               {/* Image count */}
               {images.length > 1 && (
-                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 backdrop-blur-md text-[10px] tracking-[0.15em] z-20 font-display pointer-events-none" style={{ backgroundColor: "rgba(17,17,17,0.5)", color: "#fff", borderRadius: "6px" }}>
+                <div className="absolute bottom-5 left-1/2 -translate-x-1/2 px-4 py-1.5 backdrop-blur-md text-[10px] tracking-[0.15em] z-20 font-display pointer-events-none" style={{ backgroundColor: "rgba(42,27,64,0.5)", color: "#fff", borderRadius: "6px" }}>
                   {activeThumb + 1} / {images.length}
                 </div>
               )}
@@ -567,35 +576,26 @@ export default function ProductContent({ slug }) {
 
             {/* Brand */}
             {product.brand && (
-              <span className="text-[10px] uppercase tracking-[0.25em] font-medium mb-4" style={{ color: "#B8976A" }}>{product.brand.name}</span>
+              <span className="text-[10px] uppercase tracking-[0.25em] font-medium mb-4" style={{ color: "#8A63C7" }}>{product.brand.name}</span>
             )}
 
             {/* Title + Gender */}
             <div className="flex items-start gap-3 mb-4 flex-wrap">
-              <h1 className="font-display text-3xl md:text-[2.6rem] leading-[1.1] tracking-tight" style={{ color: "#111111" }}>{product.name}</h1>
-              {product.gender && (
-                <Link
-                  href={`/products?gender=${product.gender}`}
-                  className="mt-1.5 inline-flex items-center px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.2em] transition-opacity hover:opacity-80"
-                  style={{ backgroundColor: "#4a4a8a", color: "#fff", borderRadius: "4px" }}
-                >
-                  {product.gender}
-                </Link>
-              )}
+              <h1 className="font-display text-3xl md:text-[2.6rem] leading-[1.1] tracking-tight" style={{ color: "#2A1B40" }}>{product.name}</h1>
             </div>
 
             {/* Rating — hidden for now, see SHOW_REVIEWS */}
             {SHOW_REVIEWS && (
               <div className="flex items-center gap-2.5 mb-6">
-                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map(i => <IconStar key={i} className="h-3.5 w-3.5" style={{ color: "#B8976A" }} fill="#B8976A" stroke={0} />)}</div>
-                <span className="text-[11px] tracking-[0.12em] uppercase" style={{ color: "#666666" }}>({product.reviewCount || 0} reviews)</span>
+                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map(i => <IconStar key={i} className="h-3.5 w-3.5" style={{ color: "#8A63C7" }} fill="#8A63C7" stroke={0} />)}</div>
+                <span className="text-[11px] tracking-[0.12em] uppercase" style={{ color: "#655C73" }}>({product.reviewCount || 0} reviews)</span>
               </div>
             )}
 
             {/* Product Notes */}
             {product.notes && product.notes.length > 0 && (
               <div className="mb-7">
-                <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-4" style={{ color: "#111111" }}>Notes</p>
+                <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-4" style={{ color: "#2A1B40" }}>Notes</p>
                 <div className="flex flex-wrap gap-4">
                   {product.notes.map((note) => (
                     <div key={note.id} className="flex flex-col items-center gap-2">
@@ -608,7 +608,7 @@ export default function ProductContent({ slug }) {
                           sizes="64px"
                         />
                       </div>
-                      <span className="text-[11px] font-light tracking-wide" style={{ color: "#666666" }}>{note.title}</span>
+                      <span className="text-[11px] font-light tracking-wide" style={{ color: "#655C73" }}>{note.title}</span>
                     </div>
                   ))}
                 </div>
@@ -616,18 +616,18 @@ export default function ProductContent({ slug }) {
             )}
 
             {/* Price */}
-            <div className="mb-7 pb-7" style={{ borderBottom: "1px solid #EAEAEA" }}><PriceDisplay /></div>
+            <div className="mb-7 pb-7" style={{ borderBottom: "1px solid #E8E1F2" }}><PriceDisplay /></div>
 
             {/* Short Description */}
             {product.shortDescription && (
-              <p className="text-[14px] leading-relaxed mb-7 font-light tracking-wide" style={{ color: "#666666" }}>{product.shortDescription}</p>
+              <p className="text-[14px] leading-relaxed mb-7 font-light tracking-wide" style={{ color: "#655C73" }}>{product.shortDescription}</p>
             )}
 
             {/* Promise */}
-            <div className="mb-7 flex items-center gap-4 p-4" style={{ border: "1px solid rgba(184,151,106,0.3)", backgroundColor: "#FAFAFA", borderRadius: "8px" }}>
-              <IconShieldCheck className="h-5 w-5 flex-shrink-0" style={{ color: "#B8976A" }} stroke={1.5} />
-              <p className="text-[12px] leading-relaxed tracking-wide" style={{ color: "rgba(17,17,17,0.7)" }}>
-                <strong className="font-semibold" style={{ color: "#111111" }}>FLORBLOOM Promise</strong> — authentic products, quality-checked by hand before dispatch.
+            <div className="mb-7 flex items-center gap-4 p-4" style={{ border: "1px solid rgba(138,99,199,0.3)", backgroundColor: "#FAF8FD", borderRadius: "8px" }}>
+              <IconShieldCheck className="h-5 w-5 flex-shrink-0" style={{ color: "#8A63C7" }} stroke={1.5} />
+              <p className="text-[12px] leading-relaxed tracking-wide" style={{ color: "rgba(42,27,64,0.7)" }}>
+                <strong className="font-semibold" style={{ color: "#2A1B40" }}>FLORBLOOM Promise</strong> — authentic products, quality-checked by hand before dispatch.
               </p>
             </div>
 
@@ -638,17 +638,17 @@ export default function ProductContent({ slug }) {
               const selVal = values.find((v) => v.id === selId);
               return (
                 <div key={attr.id} className="mb-6">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-3" style={{ color: "#111111" }}>
-                    {attr.name} {selVal && <span className="font-normal normal-case tracking-normal text-xs" style={{ color: "#666666" }}>— {selVal.value}</span>}
+                  <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-3" style={{ color: "#2A1B40" }}>
+                    {attr.name} {selVal && <span className="font-normal normal-case tracking-normal text-xs" style={{ color: "#655C73" }}>— {selVal.value}</span>}
                   </p>
                   <div className="flex flex-wrap gap-2.5">
                     {values.map((v) => (
                       <button key={v.id} onClick={() => handleAttributeChange(attr.id, v.id)}
                         className="min-w-[46px] px-5 py-2.5 text-[12px] tracking-[0.08em] transition-all duration-300 font-light"
                         style={{
-                          border: selId === v.id ? "1px solid #111111" : "1px solid #EAEAEA",
-                          backgroundColor: selId === v.id ? "#111111" : "transparent",
-                          color: selId === v.id ? "#fff" : "#666666",
+                          border: selId === v.id ? "1px solid #2A1B40" : "1px solid #E8E1F2",
+                          backgroundColor: selId === v.id ? "#2A1B40" : "transparent",
+                          color: selId === v.id ? "#fff" : "#655C73",
                           borderRadius: "6px",
                         }}>
                         {v.value}
@@ -659,57 +659,65 @@ export default function ProductContent({ slug }) {
               );
             })}
 
+            {personalised && (
+              <PersonalisePanel settings={product.personalisation} value={own} onChange={changeOwn} problem={ownProblem} image={getImageUrl(product.images?.[0]?.url)} />
+            )}
+
             {/* Success */}
             {cartSuccess && (
-              <div className="flex items-center gap-3 p-4 text-[13px] font-medium tracking-wide mb-6" style={{ backgroundColor: "#FAFAFA", border: "1px solid rgba(61,124,79,0.3)", color: "#3D7C4F", borderRadius: "8px" }}>
+              <div className="flex items-center gap-3 p-4 text-[13px] font-medium tracking-wide mb-6" style={{ backgroundColor: "#FAF8FD", border: "1px solid rgba(61,124,79,0.3)", color: "#3D7C4F", borderRadius: "8px" }}>
                 <IconCircleCheck className="h-5 w-5 flex-shrink-0" stroke={1.5} /> Added to your bag
               </div>
             )}
 
+            {/* Delivery pincode, date and time */}
+            <div id="delivery-picker" className="mb-6">
+              <DeliveryPicker prompt={deliverySlot || unserviceable ? "" : deliveryPrompt} />
+            </div>
+
+            {addOns?.length > 0 && !outOfStock && (
+              <section className="mb-6">
+                <h2 className="mb-3 flex items-baseline justify-between gap-3 text-[15px] font-medium text-black">
+                  Make it extra special
+                  {extrasTotal > 0 && <span className="text-[13px] font-semibold text-bloom-dark">+ {formatCurrency(extrasTotal)}</span>}
+                </h2>
+                <AddOnTiles addOns={addOns} quantityOf={(a) => extras[a.id] || 0} onChange={(a, n) => setExtras((prev) => ({ ...prev, [a.id]: n }))} />
+              </section>
+            )}
+
             {/* Quantity + Add to Cart */}
-            <div className="flex gap-3 mb-6" id="main-add-to-cart-btn">
-              <div className="flex items-center overflow-hidden h-14 bg-white" style={{ border: "1px solid rgba(17,17,17,0.15)", borderRadius: "8px" }}>
-                <button onClick={() => handleQuantityChange(-1)} disabled={quantity <= (selectedVariant?.moq || 1) || isAddingToCart} className="w-12 h-full flex items-center justify-center hover:bg-ivory disabled:opacity-30 transition-colors" aria-label="Decrease quantity" style={{ color: "#666666" }}>
+            <div className="flex flex-wrap gap-3 mb-6" id="main-add-to-cart-btn">
+              <div className="flex items-center overflow-hidden h-14 bg-white" style={{ border: "1px solid rgba(42,27,64,0.15)", borderRadius: "8px" }}>
+                <button onClick={() => handleQuantityChange(-1)} disabled={quantity <= (selectedVariant?.moq || 1) || isAddingToCart} className="w-12 h-full flex items-center justify-center hover:bg-ivory disabled:opacity-30 transition-colors" aria-label="Decrease quantity" style={{ color: "#655C73" }}>
                   <IconMinus className="h-4 w-4" stroke={1.5} />
                 </button>
-                <span className="w-12 text-center font-display text-lg" style={{ color: "#111111" }}>{quantity}</span>
-                <button onClick={() => handleQuantityChange(1)} disabled={quantity >= stock || isAddingToCart} className="w-12 h-full flex items-center justify-center hover:bg-ivory disabled:opacity-30 transition-colors" aria-label="Increase quantity" style={{ color: "#666666" }}>
+                <span className="w-12 text-center text-lg" style={{ color: "#2A1B40" }}>{quantity}</span>
+                <button onClick={() => handleQuantityChange(1)} disabled={quantity >= stock || isAddingToCart} className="w-12 h-full flex items-center justify-center hover:bg-ivory disabled:opacity-30 transition-colors" aria-label="Increase quantity" style={{ color: "#655C73" }}>
                   <IconPlus className="h-4 w-4" stroke={1.5} />
                 </button>
               </div>
-              <button onClick={handleAddToCart} disabled={isAddingToCart || outOfStock}
-                className="flex-1 h-14 text-[10px] font-semibold uppercase tracking-[0.25em] transition-all duration-500 flex items-center justify-center gap-3 disabled:opacity-40 hover:opacity-90 active:scale-[0.99]"
+              <button onClick={() => handleAddToCart()} disabled={isAddingToCart || outOfStock || unserviceable}
+                className="flex-1 min-w-[150px] h-14 text-[10px] font-semibold uppercase tracking-[0.25em] transition-all duration-500 flex items-center justify-center gap-3 disabled:opacity-40 hover:opacity-90 active:scale-[0.99]"
                 style={{
-                  backgroundColor: "#111111",
+                  backgroundColor: "#2A1B40",
                   color: "#fff",
                   borderRadius: "8px",
                 }}>
                 {isAddingToCart ? <div className="h-5 w-5 border-2 border-current border-t-transparent rounded-full animate-spin" /> : outOfStock ? "Sold Out" : "Add to Bag"}
               </button>
-            </div>
-
-            {/* Delivery */}
-            <div className="mb-7">
-              <div className="flex items-center gap-3 p-4" style={{ border: "1px solid #EAEAEA", borderRadius: "8px" }}>
-                <IconTruck className="h-5 w-5 flex-shrink-0" style={{ color: "#B8976A" }} stroke={1.5} />
-                <div>
-                  <p className="text-[9px] font-semibold uppercase tracking-[0.18em]" style={{ color: "#111111" }}>Delivery</p>
-                  <p className="text-[10px] mt-0.5 font-light" style={{ color: "#666666" }}>5–7 business days</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Delivery Date */}
-            <div className="flex items-center gap-2 text-[12px] mb-6 tracking-wide" style={{ color: "#666666" }}>
-              <span className="font-semibold uppercase text-[10px] tracking-[0.18em]" style={{ color: "#111111" }}>Est. delivery</span>
-              <span className="font-display">{getDeliveryDates()}</span>
+              {!outOfStock && (
+                <button onClick={() => handleAddToCart({ buyNow: true })} disabled={isAddingToCart || unserviceable}
+                  className="w-full h-14 rounded-lg bg-bloom-dark text-white text-[10px] font-semibold uppercase tracking-[0.25em] transition-colors duration-300 hover:bg-bloom-ink disabled:opacity-40">
+                  Buy Now
+                </button>
+              )}
             </div>
 
             {/* Meta */}
-            <div className="pt-6 space-y-3" style={{ borderTop: "1px solid #EAEAEA" }}>
+            <div className="pt-6 space-y-3" style={{ borderTop: "1px solid #E8E1F2" }}>
               {product.category && (
                 <div className="flex text-[12px] items-baseline">
-                  <span className="w-24 text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#666666" }}>Category</span>
+                  <span className="w-24 text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#655C73" }}>Category</span>
                   <Link
                     href={`/category/${product.category.slug}`}
                     className="tracking-wide text-noir hover:text-gold transition-colors font-medium hover:underline underline-offset-4"
@@ -720,7 +728,7 @@ export default function ProductContent({ slug }) {
               )}
               {product.brand && (
                 <div className="flex text-[12px] items-baseline">
-                  <span className="w-24 text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#666666" }}>Brand</span>
+                  <span className="w-24 text-[9px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#655C73" }}>Brand</span>
                   <Link
                     href={`/brand/${product.brand.slug}`}
                     className="tracking-wide text-noir hover:text-gold transition-colors font-medium hover:underline underline-offset-4"
@@ -732,8 +740,8 @@ export default function ProductContent({ slug }) {
             </div>
 
             {/* Share */}
-            <div className="flex items-center gap-4 mt-6 pt-6" style={{ borderTop: "1px solid #EAEAEA" }}>
-              <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: "#666666" }}>
+            <div className="flex items-center gap-4 mt-6 pt-6" style={{ borderTop: "1px solid #E8E1F2" }}>
+              <span className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-medium" style={{ color: "#655C73" }}>
                 <IconShare className="h-4 w-4 text-gold" stroke={1.5} /> Share
               </span>
               <div className="flex items-center gap-2">
@@ -780,53 +788,18 @@ export default function ProductContent({ slug }) {
         </div>
       </div>
 
-      {/* Bundle */}
-      {relatedProducts.length > 0 && (
-        <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 mb-16">
-          <div className="p-6 md:p-10" style={{ border: "1px solid #EAEAEA", borderRadius: "8px", backgroundColor: "#FAFAFA" }}>
-            <div className="mb-8">
-              <span className="text-[10px] uppercase tracking-[0.25em] font-medium block mb-2" style={{ color: "#B8976A" }}>Complete the Look</span>
-              <h3 className="font-display text-2xl md:text-3xl" style={{ color: "#111111" }}>Frequently Bought <em className="italic" style={{ color: "#B8976A" }}>Together</em></h3>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-8 space-y-2">
-                {bundleItems.map((item) => (
-                  <div key={item.id} className="flex items-center gap-4 p-3 bg-white transition-colors" style={{ border: "1px solid #EAEAEA", borderRadius: "8px" }}>
-                    <input type="checkbox" checked={!!bundleSelected[item.id]} disabled={item.isMain} onChange={(e) => setBundleSelected({ ...bundleSelected, [item.id]: e.target.checked })} className="w-4 h-4 cursor-pointer disabled:opacity-50" style={{ accentColor: "#B8976A" }} />
-                    <div className="relative w-14 h-16 overflow-hidden flex-shrink-0" style={{ borderRadius: "6px" }}>
-                      <Image src={getImageUrl(item.image)} alt="" fill className="object-cover" sizes="56px" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-[13px] truncate tracking-wide" style={{ color: "#111111" }}>{item.isMain && <span className="text-[9px] uppercase tracking-[0.18em] mr-2" style={{ color: "#B8976A" }}>This piece</span>}{item.name}</p>
-                    </div>
-                    <span className="text-[13px] font-semibold" style={{ color: "#111111" }}>{formatCurrency(item.price)}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="lg:col-span-4 p-8 text-center" style={{ backgroundColor: "#111111", borderRadius: "8px" }}>
-                <span className="text-[9px] uppercase tracking-[0.3em] block mb-2" style={{ color: "rgba(255,255,255,0.5)" }}>Bundle Total</span>
-                <span className="font-display text-4xl block mb-5" style={{ color: "#B8976A" }}>{formatCurrency(bundleTotal)}</span>
-                <button onClick={handleAddBundleToCart} disabled={isAddingBundle || !Object.values(bundleSelected).some(Boolean)} className="w-full h-12 text-[10px] font-semibold uppercase tracking-[0.25em] transition-all duration-300 disabled:opacity-40" style={{ backgroundColor: "#B8976A", color: "#fff", borderRadius: "8px" }}>
-                  {isAddingBundle ? "Adding…" : "Add Bundle to Bag"}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Accordion Sections */}
       <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 mb-16">
         {/* Description - always visible */}
         {product.description && (
           <div className="mb-10 max-w-4xl">
-            <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-4" style={{ color: "#111111" }}>Description</p>
-            <div className="text-[14px] leading-relaxed font-light tracking-wide" style={{ color: "#666666" }} dangerouslySetInnerHTML={{ __html: product.description }} />
+            <p className="text-[10px] font-medium uppercase tracking-[0.25em] mb-4" style={{ color: "#2A1B40" }}>Description</p>
+            <div className="text-[14px] leading-relaxed font-light tracking-wide" style={{ color: "#655C73" }} dangerouslySetInnerHTML={{ __html: product.description }} />
           </div>
         )}
 
         {/* Collapsible sections */}
-        <div className="max-w-4xl space-y-0" style={{ borderTop: "1px solid #EAEAEA" }}>
+        <div className="max-w-4xl space-y-0" style={{ borderTop: "1px solid #E8E1F2" }}>
           {[
             { key: "highlights", label: "Highlights" },
             { key: "feelings", label: "Why You'll Love It" },
@@ -840,15 +813,15 @@ export default function ProductContent({ slug }) {
             if (!content && !hasNotesList) return null;
             const isOpen = !!openSections[key];
             return (
-              <div key={key} style={{ borderBottom: "1px solid #EAEAEA" }}>
+              <div key={key} style={{ borderBottom: "1px solid #E8E1F2" }}>
                 <button
                   onClick={() => setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }))}
                   className="flex items-center justify-between w-full py-5 text-left transition-colors"
                 >
-                  <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#111111" }}>{label}</span>
+                  <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#2A1B40" }}>{label}</span>
                   <IconChevronRight
                     className="h-4 w-4 transition-transform duration-300"
-                    style={{ color: "#666666", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}
+                    style={{ color: "#655C73", transform: isOpen ? "rotate(90deg)" : "rotate(0deg)" }}
                     stroke={1.5}
                   />
                 </button>
@@ -877,7 +850,7 @@ export default function ProductContent({ slug }) {
                     </div>
                   )}
                   {content && (
-                    <div className="text-[14px] leading-relaxed font-light tracking-wide" style={{ color: "#666666" }} dangerouslySetInnerHTML={{ __html: content }} />
+                    <div className="text-[14px] leading-relaxed font-light tracking-wide" style={{ color: "#655C73" }} dangerouslySetInnerHTML={{ __html: content }} />
                   )}
                 </div>
               </div>
@@ -886,15 +859,15 @@ export default function ProductContent({ slug }) {
 
           {/* BTS (behind the scenes) videos */}
           {product.videos && product.videos.length > 0 && (
-            <div style={{ borderBottom: "1px solid #EAEAEA" }}>
+            <div style={{ borderBottom: "1px solid #E8E1F2" }}>
               <button
                 onClick={() => setOpenSections((prev) => ({ ...prev, videos: !prev.videos }))}
                 className="flex items-center justify-between w-full py-5 text-left transition-colors"
               >
-                <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#111111" }}>BTS</span>
+                <span className="text-[12px] font-semibold uppercase tracking-[0.2em]" style={{ color: "#2A1B40" }}>BTS</span>
                 <IconChevronRight
                   className="h-4 w-4 transition-transform duration-300"
-                  style={{ color: "#666666", transform: openSections.videos ? "rotate(90deg)" : "rotate(0deg)" }}
+                  style={{ color: "#655C73", transform: openSections.videos ? "rotate(90deg)" : "rotate(0deg)" }}
                   stroke={1.5}
                 />
               </button>
@@ -904,7 +877,7 @@ export default function ProductContent({ slug }) {
               >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {product.videos.map((video, i) => (
-                    <div key={video.id || i} className="rounded-lg overflow-hidden" style={{ border: "1px solid #EAEAEA" }}>
+                    <div key={video.id || i} className="rounded-lg overflow-hidden" style={{ border: "1px solid #E8E1F2" }}>
                       <div className="aspect-video w-full bg-black">
                         <video
                           src={video.videoUrl}
@@ -949,7 +922,7 @@ export default function ProductContent({ slug }) {
               <div className={product.lifestyleImage ? "" : "md:col-span-2 max-w-2xl mx-auto text-center"}>
                 <div
                   className="text-[14px] leading-relaxed font-light tracking-wide"
-                  style={{ color: "#666666" }}
+                  style={{ color: "#655C73" }}
                   dangerouslySetInnerHTML={{ __html: product.lifestyleDescription }}
                 />
               </div>
@@ -963,10 +936,10 @@ export default function ProductContent({ slug }) {
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 pb-20">
           <div className="flex items-end justify-between mb-10">
             <div>
-              <span className="text-[10px] uppercase tracking-[0.25em] font-medium block mb-3" style={{ color: "#B8976A" }}>Keep Exploring</span>
-              <h2 className="font-display text-3xl md:text-4xl tracking-tight" style={{ color: "#111111" }}>You May Also <em className="italic" style={{ color: "#B8976A" }}>Like</em></h2>
+              <span className="text-[10px] uppercase tracking-[0.25em] font-medium block mb-3" style={{ color: "#8A63C7" }}>Keep Exploring</span>
+              <h2 className="font-display text-3xl md:text-4xl tracking-tight" style={{ color: "#2A1B40" }}>You May Also <em className="italic" style={{ color: "#8A63C7" }}>Like</em></h2>
             </div>
-            <Link href="/products" className="text-[11px] uppercase tracking-[0.15em] font-medium shrink-0 hover:text-gold-dark transition-colors" style={{ color: "#111111" }}>View All →</Link>
+            <Link href="/products" className="text-[11px] uppercase tracking-[0.15em] font-medium shrink-0 hover:text-gold-dark transition-colors" style={{ color: "#2A1B40" }}>View All →</Link>
           </div>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
             {relatedProducts.map((p) => <ProductCard key={p.id} product={p} />)}
@@ -976,7 +949,7 @@ export default function ProductContent({ slug }) {
 
       {/* Sticky Bar */}
       {showStickyBar && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 py-3" style={{ backgroundColor: "rgba(17,17,17,0.95)", backdropFilter: "blur(12px)", borderTop: "1px solid rgba(184,151,106,0.2)" }}>
+        <div className="fixed bottom-0 left-0 right-0 z-50 py-3" style={{ backgroundColor: "rgba(42,27,64,0.95)", backdropFilter: "blur(12px)", borderTop: "1px solid rgba(138,99,199,0.2)" }}>
           <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 flex items-center justify-between gap-4">
             <div className="flex items-center gap-4 min-w-0">
               <div className="relative w-11 h-14 overflow-hidden bg-ivory flex-shrink-0" style={{ borderRadius: "6px", border: "1px solid rgba(255,255,255,0.1)" }}>
@@ -984,10 +957,10 @@ export default function ProductContent({ slug }) {
               </div>
               <div className="min-w-0">
                 <h4 className="font-display text-sm truncate" style={{ color: "#fff" }}>{product.name}</h4>
-                <p className="text-sm font-semibold mt-0.5" style={{ color: "#B8976A" }}>{formatCurrency(selectedVariant ? (effectivePriceInfo?.price || selectedVariant.price) : (product.basePrice || product.regularPrice))}</p>
+                <p className="text-sm font-semibold mt-0.5" style={{ color: "#8A63C7" }}>{formatCurrency(selectedVariant ? (effectivePriceInfo?.price || selectedVariant.price) : (product.basePrice || product.regularPrice))}</p>
               </div>
             </div>
-            <button onClick={handleAddToCart} disabled={isAddingToCart || outOfStock} className="px-8 h-12 text-[10px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 disabled:opacity-40" style={{ backgroundColor: "#B8976A", color: "#fff", borderRadius: "8px" }}>
+            <button onClick={() => handleAddToCart()} disabled={isAddingToCart || outOfStock || unserviceable} className="px-8 h-12 text-[10px] font-semibold uppercase tracking-[0.2em] transition-all duration-300 disabled:opacity-40" style={{ backgroundColor: "#8A63C7", color: "#fff", borderRadius: "8px" }}>
               {isAddingToCart ? "Adding…" : "Add to Bag"}
             </button>
           </div>

@@ -34,6 +34,11 @@ import {
 } from "../controllers/user.controller.js";
 import { getAuthConfig, sendPhoneOtp, verifyPhoneOtp } from "../controllers/phoneAuth.controller.js";
 import { verifyJWTToken } from "../middlewares/auth.middleware.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiResponsive } from "../utils/ApiResponsive.js";
+import { prisma } from "../config/db.js";
+import { getVouchers } from "../utils/couponCustomer.js";
+import { addReminder, changeReminder, deleteReminder, listReminders } from "../utils/reminders.js";
 import { uploadFiles } from "../middlewares/multer.middlerware.js";
 import otpRateLimiter from "../middlewares/rateLimiter.js";
 
@@ -81,6 +86,26 @@ router.post("/addresses", verifyJWTToken, addUserAddress);
 router.patch("/addresses/:addressId", verifyJWTToken, updateUserAddress);
 router.patch("/addresses/:addressId/default", verifyJWTToken, setDefaultAddress);
 router.delete("/addresses/:addressId", verifyJWTToken, deleteUserAddress);
+
+// Coupons given to this customer's email
+router.get("/vouchers", verifyJWTToken, asyncHandler(async (req, res) => {
+  res.json(new ApiResponsive(200, { vouchers: await getVouchers(req.user, prisma) }, "Vouchers fetched"));
+}));
+
+// Birthdays and anniversaries the customer gets an email about
+router.get("/reminders", verifyJWTToken, asyncHandler(async (req, res) => {
+  res.json(new ApiResponsive(200, await listReminders(req.user), "Reminders fetched"));
+}));
+router.post("/reminders", verifyJWTToken, asyncHandler(async (req, res) => {
+  res.status(201).json(new ApiResponsive(201, { reminder: await addReminder(req.user.id, req.body) }, "Reminder saved"));
+}));
+router.patch("/reminders/:id", verifyJWTToken, asyncHandler(async (req, res) => {
+  res.json(new ApiResponsive(200, { reminder: await changeReminder(req.user.id, req.params.id, req.body) }, "Reminder saved"));
+}));
+router.delete("/reminders/:id", verifyJWTToken, asyncHandler(async (req, res) => {
+  await deleteReminder(req.user.id, req.params.id);
+  res.json(new ApiResponsive(200, {}, "Reminder deleted"));
+}));
 
 // Wishlist routes
 router.get("/wishlist", verifyJWTToken, getUserWishlist);

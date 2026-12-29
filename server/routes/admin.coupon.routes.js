@@ -1,6 +1,7 @@
 import express from "express";
 import { prisma } from "../config/db.js";
 import { isAdmin } from "../middlewares/auth.middleware.js";
+import { readCouponEmails } from "../utils/couponCustomer.js";
 
 const router = express.Router();
 // using shared `prisma` from `config/db.js`
@@ -246,6 +247,7 @@ router.post("/coupons", isAdmin, async (req, res) => {
           endDate: endDateObj,
           isActive: isActive === undefined ? true : Boolean(isActive),
           usedCount: 0,
+          emails: readCouponEmails(req.body.emails),
         },
       });
 
@@ -309,6 +311,7 @@ router.post("/coupons", isAdmin, async (req, res) => {
       data: { coupon: result },
     });
   } catch (error) {
+    if (error.statusCode === 400) return res.status(400).json({ success: false, message: error.message });
     console.error("Error creating coupon:", error);
     return res.status(500).json({
       success: false,
@@ -465,6 +468,8 @@ router.patch("/coupons/:id", isAdmin, async (req, res) => {
       updateData.isActive = Boolean(isActive);
     }
 
+    if (req.body.emails !== undefined) updateData.emails = readCouponEmails(req.body.emails);
+
     // Validate partners if provided
     let partnersData = [];
     if (partners !== undefined) {
@@ -605,6 +610,7 @@ router.patch("/coupons/:id", isAdmin, async (req, res) => {
     });
 
   } catch (error) {
+    if (error.statusCode === 400) return res.status(400).json({ success: false, message: error.message });
     console.error("Error updating coupon:", error);
     return res.status(500).json({
       success: false,

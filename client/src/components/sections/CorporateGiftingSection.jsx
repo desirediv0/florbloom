@@ -20,8 +20,8 @@ export default function CorporateGiftingSection() {
           {/* Left Side Content */}
           <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
             <Reveal>
-              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#B8976A]/40 bg-white/80 backdrop-blur-sm text-[#7048A0] text-xs font-semibold uppercase tracking-[0.25em] shadow-sm">
-                <IconSparkles className="w-3.5 h-3.5 text-[#B8976A]" />
+              <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-[#8A63C7]/40 bg-white/80 backdrop-blur-sm text-[#7048A0] text-xs font-semibold uppercase tracking-[0.25em] shadow-sm">
+                <IconSparkles className="w-3.5 h-3.5 text-[#8A63C7]" />
                 Corporate Gifting
               </div>
             </Reveal>
@@ -35,11 +35,11 @@ export default function CorporateGiftingSection() {
             {/* Thin Gold Divider Line */}
             <Reveal delay={0.15}>
               <div className="flex items-center justify-center lg:justify-start gap-4">
-                <span className="h-px w-12 bg-[#B8976A]" />
+                <span className="h-px w-12 bg-[#8A63C7]" />
                 <h3 className="text-xs sm:text-sm uppercase tracking-[0.3em] font-semibold text-[#825BB5]">
                   THOUGHTFUL GIFTS FOR TEAMS AND CLIENTS
                 </h3>
-                <span className="h-px w-12 bg-[#B8976A] hidden sm:block" />
+                <span className="h-px w-12 bg-[#8A63C7] hidden sm:block" />
               </div>
             </Reveal>
 
@@ -60,7 +60,7 @@ export default function CorporateGiftingSection() {
                 ].map((chip) => (
                   <span 
                     key={chip}
-                    className="px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#D8C7F5] text-[#4A267A] text-xs font-medium rounded-full shadow-sm hover:border-[#B8976A] transition-all duration-300"
+                    className="px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#D8C7F5] text-[#4A267A] text-xs font-medium rounded-full shadow-sm hover:border-[#8A63C7] transition-all duration-300"
                   >
                     {chip}
                   </span>
@@ -76,7 +76,7 @@ export default function CorporateGiftingSection() {
                   className="inline-flex items-center gap-3 px-8 py-4 bg-[#4A2478] hover:bg-[#38195E] text-white text-xs uppercase tracking-[0.2em] font-medium rounded-full shadow-lg shadow-[#4A2478]/25 hover:shadow-xl transition-all duration-300 group"
                 >
                   Explore Corporate Gifting
-                  <IconArrowRight className="w-4 h-4 text-[#EAD5AB] group-hover:translate-x-1 transition-transform" />
+                  <IconArrowRight className="w-4 h-4 text-[#D9C7F5] group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
             </Reveal>
@@ -98,7 +98,7 @@ export default function CorporateGiftingSection() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#3C1A60]/60 via-transparent to-transparent" />
                   
                   <div className="absolute bottom-6 left-6 right-6 p-4 rounded-xl bg-white/85 backdrop-blur-md border border-white/60 shadow-lg text-center">
-                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#B8976A] font-bold block mb-1">
+                    <span className="text-[10px] uppercase tracking-[0.25em] text-[#8A63C7] font-bold block mb-1">
                       Custom Packaging
                     </span>
                     <p className="font-display text-xs text-[#2A1842] font-medium">

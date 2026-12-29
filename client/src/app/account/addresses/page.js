@@ -115,6 +115,7 @@ export default function AddressesPage() {
                 </span>
               )}
               <div className="mb-4">
+                {address.isRecipient && <p className="text-[12px] text-gold-dark mb-1">Gift receiver</p>}
                 <p className="text-[14px] text-noir font-medium">{address.name}</p>
                 <p className="text-[12px] text-stone font-light mt-1">{address.street}</p>
                 <p className="text-[12px] text-stone font-light">{address.city}, {address.state} {address.postalCode}</p>
@@ -122,7 +123,7 @@ export default function AddressesPage() {
                 {address.phone && <p className="text-[12px] text-stone font-light mt-1">Phone: {address.phone}</p>}
               </div>
               <div className="flex gap-2 flex-wrap pt-4 border-t border-line">
-                {!address.isDefault && (
+                {!address.isDefault && !address.isRecipient && (
                   <button onClick={() => handleSetDefaultAddress(address.id)}
                     className="inline-flex items-center gap-1.5 px-3 h-8 border border-line text-[10px] uppercase tracking-[0.15em] text-stone hover:border-noir hover:text-noir transition-all duration-300">
                     <IconHome className="h-3 w-3" stroke={1.5} /> Default

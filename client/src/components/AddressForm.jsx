@@ -8,14 +8,14 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Loader2, XCircle } from "lucide-react";
 
-export default function AddressForm({ onSuccess, onCancel, existingAddress = null, isInline = false }) {
+export default function AddressForm({ onSuccess, onCancel, existingAddress = null, isInline = false, isRecipient = existingAddress?.isRecipient || false, defaultPincode = "" }) {
     const [loading, setLoading] = useState(false);
     const [formData, setFormData] = useState({
         name: existingAddress?.name || "",
         street: existingAddress?.street || "",
         city: existingAddress?.city || "",
         state: existingAddress?.state || "",
-        postalCode: existingAddress?.postalCode || "",
+        postalCode: existingAddress?.postalCode || defaultPincode,
         country: existingAddress?.country || "India",
         phone: existingAddress?.phone || "",
         isDefault: existingAddress?.isDefault || false,
@@ -57,10 +57,10 @@ export default function AddressForm({ onSuccess, onCancel, existingAddress = nul
         try {
             const endpoint = existingAddress ? `/users/addresses/${existingAddress.id}` : "/users/addresses";
             const method = existingAddress ? "PATCH" : "POST";
-            const response = await fetchApi(endpoint, { method, credentials: "include", body: JSON.stringify(formData) });
+            const response = await fetchApi(endpoint, { method, credentials: "include", body: JSON.stringify(isRecipient ? { ...formData, isDefault: false, isRecipient: true } : formData) });
             if (!response.success) throw new Error(response.message || `Failed to ${existingAddress ? 'update' : 'add'} address`);
             toast.success(`Address ${existingAddress ? 'updated' : 'added'} successfully`);
-            if (onSuccess) onSuccess();
+            if (onSuccess) onSuccess(response.data?.address);
         } catch (error) {
             toast.error(error.message || "Failed to save address");
             setErrors(prev => ({ ...prev, general: error.message }));
@@ -79,26 +79,26 @@ export default function AddressForm({ onSuccess, onCancel, existingAddress = nul
         <div className={isInline ? "p-4 border rounded-lg mb-4" : ""}>
             {isInline && (
                 <div className="flex justify-between items-center mb-4">
-                    <h3 className="font-semibold">Add New Address</h3>
-                    <button onClick={onCancel} className="text-gray-500 hover:text-gray-700"><XCircle className="h-5 w-5" /></button>
+                    <h3 className="font-semibold">{isRecipient ? "Receiver's Details" : "Add New Address"}</h3>
+                    {onCancel && <button type="button" aria-label="Close" onClick={onCancel} className="text-gray-500 hover:text-gray-700"><XCircle className="h-5 w-5" /></button>}
                 </div>
             )}
             {errors.general && <div className="mb-4 p-3 bg-red-50 text-red-600 text-sm rounded-md">{errors.general}</div>}
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {renderField("name", "Full Name", "Enter your full name", { className: "sm:col-span-2 lg:col-span-3" })}
+                    {renderField("name", isRecipient ? "Receiver's Full Name" : "Full Name", isRecipient ? "Who is the gift for?" : "Enter your full name", { className: "sm:col-span-2 lg:col-span-3" })}
                     {renderField("street", "Street Address", "House number, Street, Apartment, etc.", { className: "sm:col-span-2 lg:col-span-3" })}
                     {renderField("city", "City", "Enter city")}
                     {renderField("state", "State", "Enter state")}
                     {renderField("postalCode", "Postal Code", "Enter 6-digit postal code", { maxLength: 6 })}
-                    {renderField("phone", "Phone Number", "Enter 10-digit phone number", { maxLength: 10 })}
+                    {renderField("phone", isRecipient ? "Receiver's Phone Number" : "Phone Number", "Enter 10-digit phone number", { maxLength: 10 })}
                     {renderField("country", "Country", "Enter country", { className: "sm:col-span-2" })}
-                    <div className="lg:col-span-3">
+                    {!isRecipient && <div className="lg:col-span-3">
                         <div className="flex items-center space-x-2">
                             <input type="checkbox" id="isDefault" name="isDefault" checked={formData.isDefault} onChange={handleChange} className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary" />
                             <Label htmlFor="isDefault" className="font-normal cursor-pointer">Set as default address</Label>
                         </div>
-                    </div>
+                    </div>}
                 </div>
                 <div className="flex justify-end gap-3 mt-6">
                     {onCancel && <Button type="button" onClick={onCancel} variant="outline" disabled={loading}>Cancel</Button>}

@@ -19,7 +19,7 @@ export default function ProductFinderSection() {
         className="absolute inset-0 opacity-30 pointer-events-none"
         style={{
           backgroundImage:
-            "radial-gradient(circle at 50% 40%, rgba(184, 151, 106, 0.28) 0%, transparent 65%)",
+            "radial-gradient(circle at 50% 40%, rgba(138,99,199, 0.28) 0%, transparent 65%)",
         }}
       />
 

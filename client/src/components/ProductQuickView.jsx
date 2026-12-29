@@ -5,9 +5,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { useRouter } from "next/navigation";
+import { useProductMarks } from "@/lib/product-marks";
+import { useAddedToBagPopup } from "@/components/addons/AddedToBagPopup";
 import { useCart } from "@/lib/cart-context";
 import { formatCurrency } from "@/lib/utils";
-import { ShoppingCart, Plus, Minus, Star, X, CheckCircle, Zap } from "lucide-react";
+import { ShoppingCart, Plus, Minus, Star, X, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 /* ─────────────────────────────────────────────
@@ -15,7 +18,7 @@ import { toast } from "sonner";
 ───────────────────────────────────────────── */
 const getImageUrl = (image) => {
   if (!image) return "/placeholder.jpg";
-  if (typeof image === "string" && image.startsWith("http")) return image;
+  if (typeof image === "string" && /^(https?:)?\//.test(image)) return image;
   return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
 };
 
@@ -29,19 +32,20 @@ const calcDiscount = (original, sale) => {
 ───────────────────────────────────────────── */
 export default function ProductQuickView({ product, open, onOpenChange }) {
   const { addToCart, loading: cartLoading } = useCart();
+  const openPopup = useAddedToBagPopup();
+  const router = useRouter();
+  const { personalised } = useProductMarks(product?.id);
 
   const [selectedFlavorId, setSelectedFlavorId] = useState(null);
   const [selectedWeightId, setSelectedWeightId] = useState(null);
   const [quantity, setQuantity] = useState(1);
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [addSuccess, setAddSuccess] = useState(false);
 
   /* ── Reset when dialog closes ── */
   useEffect(() => {
     if (!open) {
       setQuantity(1);
       setActiveImageIdx(0);
-      setAddSuccess(false);
     }
   }, [open]);
 
@@ -146,13 +150,14 @@ export default function ProductQuickView({ product, open, onOpenChange }) {
 
   /* ── Add to cart ── */
   const handleAddToCart = async () => {
+    // Text, photos and choices are filled in on the product page
+    if (personalised) { onOpenChange(false); router.push(`/products/${product.slug}`); return; }
     const variantId = activeVariant?.id || variants[0]?.id;
     if (!variantId) { toast.error("Please select a variant"); return; }
     try {
       await addToCart(variantId, quantity);
-      setAddSuccess(true);
-      toast.success(`${product.name} added to cart!`);
-      setTimeout(() => { setAddSuccess(false); onOpenChange(false); }, 1600);
+      onOpenChange(false);
+      openPopup({ productId: product.id, name: product.name });
     } catch (err) {
       toast.error(err?.message || "Failed to add to cart");
     }
@@ -391,15 +396,13 @@ export default function ProductQuickView({ product, open, onOpenChange }) {
               <div className="flex gap-2">
                 <Button
                   onClick={handleAddToCart}
-                  disabled={cartLoading || addSuccess || !inStock || !activeVariant}
-                  className={`flex-1 h-11 rounded-xl font-semibold text-sm gap-2 transition-all ${addSuccess ? "bg-green-600 hover:bg-green-600" : ""}`}
+                  disabled={cartLoading || !inStock || !activeVariant}
+                  className="flex-1 h-11 rounded-xl font-semibold text-sm gap-2 transition-all"
                 >
-                  {addSuccess ? (
-                    <><CheckCircle className="h-4 w-4" /> Added!</>
-                  ) : cartLoading ? (
+                  {cartLoading ? (
                     <><div className="h-4 w-4 border-2 border-white/60 border-t-white rounded-full animate-spin" /> Adding...</>
                   ) : (
-                    <><ShoppingCart className="h-4 w-4" /> Add to Cart</>
+                    <><ShoppingCart className="h-4 w-4" /> {personalised ? "Personalise" : "Add to Cart"}</>
                   )}
                 </Button>
 

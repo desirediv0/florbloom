@@ -14,7 +14,7 @@ const AnnouncementBanner = () => {
   return (
     <div
       className="py-2.5 overflow-hidden relative group"
-      style={{ background: "linear-gradient(90deg, #005EB8, #0074e4, #16C7D9, #0074e4, #005EB8)" }}
+      style={{ background: "linear-gradient(90deg, #6B46A8, #0074e4, #16C7D9, #0074e4, #6B46A8)" }}
     >
       <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 

@@ -9,7 +9,7 @@ const HOSTS = {
   production: "https://quickbooks.api.intuit.com",
 };
 const PREPAID = ["RAZORPAY", "PAYTM", "PHONEPE", "STRIPE", "PAYPAL"];
-const PREPAID_OK = ["PAID", "PROCESSING", "SHIPPED", "DELIVERED"];
+const PREPAID_OK = ["PAID", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"];
 
 export const getSettings = async () =>
   (await prisma.quickBooksSetting.findUnique({ where: { id: "default" } })) ||

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Reveal } from "@/components/ui/Reveal";
@@ -19,35 +19,6 @@ import {
   IconBuildingStore,
   IconArrowUpRight,
 } from "@tabler/icons-react";
-
-/* ─── FAQ Data ──────────────────────────────────────────── */
-const faqs = [
-  {
-    question: "What is FLORBLOOM?",
-    answer:
-      "Introduce your brand here: what you sell, who it is for, and what makes it different.",
-  },
-  {
-    question: "How do I place an order?",
-    answer:
-      "Browse our collections, select your product, and proceed to checkout. We accept all major payment methods and offer secure, insured shipping across India. You will receive a confirmation email with tracking details once your order is dispatched.",
-  },
-  {
-    question: "Do you offer gift wrapping?",
-    answer:
-      "Every FLORBLOOM order arrives in our signature luxury packaging — carefully boxed with hand-finished details. For gifting, we offer an elevated gift presentation with a handwritten note at no additional charge.",
-  },
-  {
-    question: "What is your return policy?",
-    answer:
-      "We offer a 7-day return policy for unopened, sealed products in their original packaging. If you receive a damaged or defective item, please contact our concierge team within 48 hours for an immediate replacement.",
-  },
-  {
-    question: "Do you ship internationally?",
-    answer:
-      "Currently, we ship across India with plans for international expansion. For international inquiries, please reach out to our concierge team via WhatsApp or email, and we will do our best to accommodate your request.",
-  },
-];
 
 /* ─── FAQ Item ──────────────────────────────────────────── */
 function FAQItem({ item }) {
@@ -72,9 +43,7 @@ function FAQItem({ item }) {
         className={`overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "max-h-60 pb-6" : "max-h-0"
           }`}
       >
-        <p className="text-stone text-[13px] leading-relaxed font-light tracking-wide">
-          {item.answer}
-        </p>
+        <p className="text-stone text-[15px] leading-relaxed [&_a]:text-bloom-dark [&_a]:underline" dangerouslySetInnerHTML={{ __html: item.answer }} />
       </div>
     </div>
   );
@@ -82,6 +51,11 @@ function FAQItem({ item }) {
 
 /* ─── Contact Page ──────────────────────────────────────── */
 export default function ContactPage() {
+  // The first questions of the FAQ page, from the admin
+  const [faqs, setFaqs] = useState([]);
+  useEffect(() => {
+    fetchApi("/faqs").then((r) => setFaqs((r.data?.faqs || []).slice(0, 5))).catch(() => {});
+  }, []);
   const [formLoading, setFormLoading] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -129,7 +103,7 @@ export default function ContactPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, rgba(17,17,17,0.88) 0%, rgba(17,17,17,0.35) 50%, transparent 100%)",
+              "linear-gradient(to top, rgba(42,27,64,0.88) 0%, rgba(42,27,64,0.35) 50%, transparent 100%)",
           }}
         />
         <div className="absolute inset-0 flex items-end">
@@ -422,27 +396,19 @@ export default function ContactPage() {
       </section>
 
       {/* ── FAQ ───────────────────────────────────────── */}
-      <section className="py-20 md:py-28 px-5">
-        <div className="max-w-3xl mx-auto">
-          <Reveal>
-            <div className="text-center mb-14">
-              <span className="luxe-eyebrow block mb-5">Questions</span>
-              <h2 className="font-display text-3xl sm:text-4xl text-noir tracking-tight">
-                Frequently{" "}
-                <em className="italic text-gold-dark">Asked</em>
-              </h2>
-            </div>
-          </Reveal>
-
-          <Reveal delay={0.1}>
+      {faqs.length > 0 && (
+        <section className="py-20 md:py-28 px-5">
+          <div className="max-w-3xl mx-auto">
+            <h2 className="mb-10 font-display text-3xl sm:text-4xl text-noir tracking-tight">Questions we often get</h2>
             <div className="border-t border-line">
-              {faqs.map((faq, i) => (
-                <FAQItem key={i} item={faq} />
+              {faqs.map((faq) => (
+                <FAQItem key={faq.id} item={faq} />
               ))}
             </div>
-          </Reveal>
-        </div>
-      </section>
+            <Link href="/faqs" className="mt-8 inline-block text-[15px] text-bloom-dark underline underline-offset-4">All questions</Link>
+          </div>
+        </section>
+      )}
 
       {/* ── CTA Banner ────────────────────────────────── */}
       <section className="relative h-[50vh] md:h-[60vh] overflow-hidden">
@@ -456,7 +422,7 @@ export default function ContactPage() {
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(to top, rgba(17,17,17,0.9) 0%, rgba(17,17,17,0.3) 50%, transparent 100%)",
+              "linear-gradient(to top, rgba(42,27,64,0.9) 0%, rgba(42,27,64,0.3) 50%, transparent 100%)",
           }}
         />
         <div className="absolute inset-0 flex items-center justify-center">

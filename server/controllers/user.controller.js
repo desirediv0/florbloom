@@ -217,6 +217,7 @@ export const registerUser = asyncHandler(async (req, res, next) => {
 // Shared helper: persist (or reuse) a shipping address for a user, avoiding
 // duplicate rows when the same guest checks out again with the same details.
 const saveOrReuseAddress = async (userId, name, phone, address) => {
+  const isRecipient = address.isRecipient === true;
   let savedAddress = await prisma.address.findFirst({
     where: {
       userId,
@@ -224,12 +225,15 @@ const saveOrReuseAddress = async (userId, name, phone, address) => {
       city: address.city,
       state: address.state,
       postalCode: address.postalCode,
+      // A gift receiver is matched by name too: two people can live at one address
+      isRecipient,
+      ...(isRecipient && { name: address.name, phone: address.phone }),
     },
   });
 
   if (!savedAddress) {
     const existingAddressCount = await prisma.address.count({
-      where: { userId },
+      where: { userId, isRecipient: false },
     });
     savedAddress = await prisma.address.create({
       data: {
@@ -241,7 +245,8 @@ const saveOrReuseAddress = async (userId, name, phone, address) => {
         postalCode: address.postalCode,
         country: address.country || "India",
         phone: address.phone || phone,
-        isDefault: existingAddressCount === 0,
+        isRecipient,
+        isDefault: !isRecipient && existingAddressCount === 0,
       },
     });
   }
@@ -998,8 +1003,9 @@ export const updateUserProfile = asyncHandler(async (req, res, next) => {
 
 // Add address
 export const addUserAddress = asyncHandler(async (req, res, next) => {
-  const { name, street, city, state, postalCode, country, phone, isDefault } =
-    req.body;
+  const { name, street, city, state, postalCode, country, phone } = req.body;
+  const isRecipient = req.body.isRecipient === true;
+  const isDefault = !isRecipient && req.body.isDefault;
 
   // Validate required fields
   if (!street || !city || !state || !postalCode || !country) {
@@ -1028,6 +1034,7 @@ export const addUserAddress = asyncHandler(async (req, res, next) => {
       postalCode,
       country,
       phone,
+      isRecipient,
       isDefault: isDefault || false,
     },
   });
@@ -1046,8 +1053,8 @@ export const addUserAddress = asyncHandler(async (req, res, next) => {
 // Update address
 export const updateUserAddress = asyncHandler(async (req, res, next) => {
   const { addressId } = req.params;
-  const { name, street, city, state, postalCode, country, phone, isDefault } =
-    req.body;
+  const { name, street, city, state, postalCode, country, phone } = req.body;
+  let { isDefault } = req.body;
 
   // Check if address exists and belongs to user
   const address = await prisma.address.findFirst({
@@ -1060,6 +1067,9 @@ export const updateUserAddress = asyncHandler(async (req, res, next) => {
   if (!address) {
     throw new ApiError(404, "Address not found");
   }
+
+  // A gift receiver's address is never the customer's own default
+  if (address.isRecipient) isDefault = undefined;
 
   // If setting as default, clear default flag from other addresses
   if (isDefault) {
@@ -1679,6 +1689,7 @@ export const getOrderDetails = asyncHandler(async (req, res, next) => {
       },
       razorpayPayment: true,
       shippingAddress: true,
+      statusEvents: { orderBy: { createdAt: "asc" } },
     },
   });
 
@@ -1759,7 +1770,7 @@ export const cancelOrder = asyncHandler(async (req, res, next) => {
   }
 
   // Check if order can be cancelled
-  if (order.status !== "PENDING" && order.status !== "PROCESSING") {
+  if (!["PENDING", "CONFIRMED", "PROCESSING"].includes(order.status)) {
     throw new ApiError(400, "This order cannot be cancelled");
   }
 

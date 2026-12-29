@@ -77,7 +77,7 @@ export default async function BlogPostPage({ params }) {
                     {category && (
                         <>
                             <span className="mx-2">/</span>
-                            <Link href={`/blog/category/${category.slug}`} className="hover:text-noir" style={{ color: "#B8976A" }}>{category.name}</Link>
+                            <Link href={`/blog/category/${category.slug}`} className="hover:text-noir" style={{ color: "#8A63C7" }}>{category.name}</Link>
                         </>
                     )}
                 </nav>

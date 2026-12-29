@@ -37,7 +37,7 @@ export default function NewsletterSubscribersPage() {
       if (activeFilter === "active") params.isActive = true;
       if (activeFilter === "inactive") params.isActive = false;
 
-      const res = await api.get("/admin/newsletter/subscribers", { params });
+      const res = await api.get("/api/admin/newsletter/subscribers", { params });
       if (res.data?.success && res.data?.data) {
         setSubscribers(res.data.data.subscribers);
         setPagination(res.data.data.pagination);
@@ -71,7 +71,7 @@ export default function NewsletterSubscribersPage() {
 
   const handleToggleStatus = async (subscriber: Subscriber) => {
     try {
-      const res = await api.patch(`/admin/newsletter/subscribers/${subscriber.id}/status`, {
+      const res = await api.patch(`/api/admin/newsletter/subscribers/${subscriber.id}/status`, {
         isActive: !subscriber.isActive,
       });
       if (res.data?.success) {
@@ -87,7 +87,7 @@ export default function NewsletterSubscribersPage() {
   const handleDelete = async (subscriber: Subscriber) => {
     if (!confirm(`Are you sure you want to remove ${subscriber.email}?`)) return;
     try {
-      const res = await api.delete(`/admin/newsletter/subscribers/${subscriber.id}`);
+      const res = await api.delete(`/api/admin/newsletter/subscribers/${subscriber.id}`);
       if (res.data?.success) {
         toast.success("Subscriber removed successfully");
         await fetchSubscribers(page, searchTerm);

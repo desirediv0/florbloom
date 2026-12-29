@@ -2,6 +2,7 @@ import { usePermission } from "@/hooks/usePermission";
 import { useState, useEffect } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { reviews, products as productsApi } from "@/api/adminService";
+import ReviewEmailSettings from "@/components/ReviewEmailSettings";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -51,11 +52,13 @@ import {
   Loader2,
   AlertTriangle,
   Plus,
+  Mail,
 } from "lucide-react";
 
 export default function ReviewsManagementPage() {
   const { canCreate, canUpdate, canDelete } = usePermission("reviews");
   const { t } = useLanguage();
+  const [emailOpen, setEmailOpen] = useState(false);
   // State for reviews data
   const [reviewsData, setReviewsData] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -441,12 +444,18 @@ export default function ReviewsManagementPage() {
               {t("reviews.description")}
             </p>
           </div>
-          {canCreate && (
-<Button onClick={() => setAddOpen(true)}>
-            <Plus className="h-4 w-4 mr-2" /> Add Review
-          </Button>
-)}
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button variant="outline" onClick={() => setEmailOpen(true)}>
+              <Mail className="h-4 w-4 mr-2" /> Review email
+            </Button>
+            {canCreate && (
+              <Button onClick={() => setAddOpen(true)}>
+                <Plus className="h-4 w-4 mr-2" /> Add Review
+              </Button>
+            )}
+          </div>
         </div>
+        {emailOpen && <ReviewEmailSettings canUpdate={canUpdate} onClose={() => setEmailOpen(false)} />}
         <div className="h-px bg-[#E5E7EB]" />
       </div>
 

@@ -13,8 +13,19 @@ export const createCartSnapshot = (cartItems) =>
     productVariantId: item.productVariantId,
     bundleCampaignId: item.bundleCampaignId,
     bundleData: item.bundleData,
+    personalisation: item.personalisation,
     quantity: item.quantity,
   }));
+
+/** A variant can be on several cart lines (one per personalisation), so stock is checked for all of them together. */
+export function assertStockForAll(normalItems) {
+  const wanted = new Map();
+  for (const { productVariant, quantity } of normalItems) {
+    const total = (wanted.get(productVariant.id) || 0) + quantity;
+    if (total > productVariant.quantity) throw new ApiError(400, `Not enough stock for ${productVariant.product.name}`);
+    wanted.set(productVariant.id, total);
+  }
+}
 
 /** Saved items in the same shape as cartItem.findMany({ include }) returns them. */
 export async function loadSnapshotItems(snapshot, db, include) {

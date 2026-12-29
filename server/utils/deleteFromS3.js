@@ -31,6 +31,8 @@ export const deleteFromS3 = async (fileUrl) => {
 
 export const getFileUrl = (filename) => {
   if (!filename) return null;
+  // Full URLs and pictures that ship with the store (/art/...) are used as they are
+  if (/^(https?:\/\/|\/)/.test(filename)) return filename;
   // Check if we have a CDN URL configured, otherwise use the direct bucket URL
   if (process.env.SPACES_CDN_URL) {
     return `${process.env.SPACES_CDN_URL}/${filename}`;

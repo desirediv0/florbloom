@@ -14,15 +14,18 @@ import { decrypt } from "../utils/encryption.js";
 import { dispatchOrderForShipping } from "../utils/shipping.js";
 import { calculateCouponDiscount, cartItemsToDiscountInput } from "../utils/couponDiscount.js";
 import { resolveOrderCoupon } from "../utils/orderCoupon.js";
-import { createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
+import { assertStockForAll, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
 import { calculateSlabPrice, buildUnitPriceFn, splitBundlePrice } from "../utils/slabPrice.js";
 import { assertMOQ } from "../utils/moq.js";
+import { describeDelivery, resolveOrderDelivery } from "../utils/delivery.js";
+import { readOrderFor } from "../utils/orderGift.js";
+import { personalisationHtml } from "../utils/personalisation.js";
 import { initiatePhonePeRefund, initiatePhonePePayment, getPhonePeStatus, mapPhonePeMethod } from "../utils/phonepe.js";
 import { stripeCreateSession, stripeGetStatus, stripeRefund, mapStripeMethod, paypalCreateOrder, paypalGetStatus, paypalRefund, toCharge } from "../utils/stripePaypal.js";
 import { initiatePaytmRefund, initiatePaytmTransaction, getPaytmTransactionStatus, verifyPaytmCallback, mapPaytmMethod, defaultWebsite } from "../utils/paytm.js";
 
 
-async function getPaymentGatewayConfig(userId = null, gateway = "RAZORPAY") {
+export async function getPaymentGatewayConfig(userId = null, gateway = "RAZORPAY") {
 
   let paymentSettings;
 
@@ -222,7 +225,11 @@ export const reconcileMissingOrders = asyncHandler(async (req, res) => {
     where: { razorpayPaymentId: { in: paymentIds } },
     select: { razorpayPaymentId: true },
   });
-  const existingIds = new Set(existing.map((e) => e.razorpayPaymentId));
+  const subscriptions = await prisma.subscription.findMany({
+    where: { razorpayPaymentId: { in: paymentIds } },
+    select: { razorpayPaymentId: true },
+  });
+  const existingIds = new Set([...existing, ...subscriptions].map((e) => e.razorpayPaymentId));
 
   const orphaned = captured
     .filter((p) => !existingIds.has(p.id))
@@ -425,6 +432,7 @@ export const checkout = asyncHandler(async (req, res) => {
     const bundleItems = cartItems.filter(
       (item) => item.cartItemType === "BUNDLE"
     );
+    assertStockForAll(normalItems);
 
     let subTotal = 0;
     // Slab price + active flash sale: the same unit price the cart shows.
@@ -494,21 +502,20 @@ export const checkout = asyncHandler(async (req, res) => {
       normalItems,
       bundleItems,
       unitPrice,
+      user: req.user,
       db: prisma,
     });
 
-    // Calculate shipping cost (same logic as paymentVerification)
-    let shippingCost = 0;
-    const shiprocketSettings = await prisma.shiprocketSettings.findFirst();
-    if (shiprocketSettings) {
-      const threshold = parseFloat(shiprocketSettings.freeShippingThreshold || 0);
-      const charge = parseFloat(shiprocketSettings.shippingCharge || 0);
-      if (threshold > 0 && subTotal >= threshold) {
-        shippingCost = 0;
-      } else {
-        shippingCost = charge;
-      }
-    }
+    // Delivery slot and charge, for the pincode of the address the order goes to
+    const deliveryAddress = await prisma.address.findFirst({
+      where: { id: String(req.body.shippingAddressId || ""), userId },
+    });
+    if (!deliveryAddress) throw new ApiError(400, "Please select a delivery address");
+    const { charge: shippingCost, fields: delivery } = await resolveOrderDelivery({
+      delivery: req.body.delivery,
+      pincode: deliveryAddress.postalCode,
+    });
+    const giftDetails = await readOrderFor({ body: req.body, userId, address: deliveryAddress });
 
     // Prepaid (online payment) discount — an admin-configured incentive to
     // pay online instead of COD. Only applies when both payment methods are
@@ -575,6 +582,8 @@ export const checkout = asyncHandler(async (req, res) => {
             billingAddress: req.body.billingAddress || null,
             orderNotes: req.body.notes || "",
             cartSnapshot,
+            delivery,
+            giftDetails,
           },
         },
       });
@@ -622,6 +631,8 @@ export const checkout = asyncHandler(async (req, res) => {
             billingAddress: req.body.billingAddress || null,
             orderNotes: req.body.notes || "",
             cartSnapshot,
+            delivery,
+            giftDetails,
           },
         },
       });
@@ -661,6 +672,8 @@ export const checkout = asyncHandler(async (req, res) => {
             billingAddress: req.body.billingAddress || null,
             orderNotes: req.body.notes || "",
             cartSnapshot,
+            delivery,
+            giftDetails,
           },
         },
       });
@@ -696,7 +709,7 @@ export const checkout = asyncHandler(async (req, res) => {
         amount: finalAmount.toFixed(2),
         mode: paymentConfig.paymentSettings.mode,
         paymentOwnerId: paymentConfig.paymentSettings.userId,
-        context: { cartSnapshot },
+        context: { cartSnapshot, delivery, giftDetails, shippingAddressId: deliveryAddress.id },
       },
     });
 
@@ -722,7 +735,7 @@ export const checkout = asyncHandler(async (req, res) => {
       errorMessage = error.message;
     }
 
-    throw new ApiError(500, errorMessage, errorDetails);
+    throw new ApiError(error instanceof ApiError ? error.statusCode : 500, errorMessage, errorDetails);
   }
 });
 
@@ -896,12 +909,8 @@ export const paymentVerification = asyncHandler(async (req, res) => {
     req.body.razorpay_payment_id || req.body.razorpayPaymentId;
   const razorpay_signature =
     req.body.razorpay_signature || req.body.razorpaySignature;
-  const {
-    shippingAddressId,
-    billingAddressSameAsShipping = true,
-    billingAddress,
-    notes,
-  } = req.body;
+  const { billingAddressSameAsShipping = true, billingAddress, notes } = req.body;
+  let { shippingAddressId } = req.body;
 
   // Validation
   if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
@@ -989,6 +998,11 @@ export const paymentVerification = asyncHandler(async (req, res) => {
       throw new ApiError(403, "This payment belongs to another account");
     }
     const cartSnapshot = checkoutRecord?.context?.cartSnapshot;
+    // Delivery slot and address were checked before the customer paid, so use exactly those.
+    // A slot that filled up in the meantime does not block an order that is already paid.
+    const delivery = checkoutRecord?.context?.delivery || {};
+    const giftDetails = checkoutRecord?.context?.giftDetails || {};
+    if (checkoutRecord?.context?.shippingAddressId) shippingAddressId = checkoutRecord.context.shippingAddressId;
 
     if (cartSnapshot) {
       // Items gone from the cart because of an order placed after this checkout started: they paid twice.
@@ -1119,19 +1133,6 @@ export const paymentVerification = asyncHandler(async (req, res) => {
         savings: actualPrice - bundlePrice,
         products,
       });
-    }
-
-    // Calculate shipping cost based on Shiprocket settings
-    const shiprocketSettings = await prisma.shiprocketSettings.findFirst();
-    if (shiprocketSettings) {
-      const threshold = parseFloat(shiprocketSettings.freeShippingThreshold || 0);
-      const charge = parseFloat(shiprocketSettings.shippingCharge || 0);
-
-      if (threshold > 0 && subTotal >= threshold) {
-        shippingCost = 0;
-      } else {
-        shippingCost = charge;
-      }
     }
 
     // Apply coupon discount if available — uses the same item-matched
@@ -1309,6 +1310,8 @@ export const paymentVerification = asyncHandler(async (req, res) => {
             ? billingAddress
             : undefined,
           notes,
+          ...delivery,
+          ...giftDetails,
           status: "PAID",
           paymentMethod: ["PHONEPE", "PAYTM", "STRIPE", "PAYPAL"].includes(paymentGateway) ? paymentGateway : "RAZORPAY",
           couponCode,
@@ -1420,6 +1423,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           originalPrice: parseFloat(variant.price),
           salePrice: variant.salePrice ? parseFloat(variant.salePrice) : null,
           paidPrice: price,
+          ...(item.personalisation && { personalisation: item.personalisation }),
         };
 
         // Create order item
@@ -1591,7 +1595,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           name: item.product.name,
           variant: item.variant.attributes.map(attr =>
             `${attr.attributeValue.attribute.name}: ${attr.attributeValue.value}`
-          ).join(", ") + (item.flashSaleName ? ` ⚡ ${item.flashSaleName} (-${item.flashSaleDiscount}%)` : ""),
+          ).join(", ") + (item.flashSaleName ? ` ⚡ ${item.flashSaleName} (-${item.flashSaleDiscount}%)` : "") + personalisationHtml(item),
           quantity: item.quantity,
           price: parseFloat(item.price).toFixed(2),
           originalPrice: item.originalPrice ? parseFloat(item.originalPrice).toFixed(2) : null,
@@ -1600,7 +1604,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
         // Send email
         await notifyCustomer({ event: "ORDER_CONFIRMED", vars: { name: user.name || "Customer", order_number: result.order.orderNumber, amount: parseFloat(result.order.total).toFixed(2) },
           email: user.email,
-          subject: `Order Confirmation - #${result.order.orderNumber}`,
+          subject: `We have received your order - #${result.order.orderNumber}`,
           html: getOrderConfirmationTemplate({
             userName: user.name || "Valued Customer",
             orderNumber: result.order.orderNumber,
@@ -1614,6 +1618,8 @@ export const paymentVerification = asyncHandler(async (req, res) => {
             couponCode: result.order.couponCode || "",
             total: parseFloat(result.order.total).toFixed(2),
             shippingAddress: shippingAddress,
+            delivery: describeDelivery(result.order),
+            order: result.order,
           }),
         });
 
@@ -1634,6 +1640,8 @@ export const paymentVerification = asyncHandler(async (req, res) => {
                 total: parseFloat(result.order.total).toFixed(2),
                 items: emailItems,
                 shippingAddress: shippingAddress,
+            delivery: describeDelivery(result.order),
+            order: result.order,
               }),
             });
             console.log(`Admin notification email sent for order ${result.order.orderNumber}`);
@@ -2138,7 +2146,7 @@ export const cancelOrder = asyncHandler(async (req, res) => {
   }
 
   // Only allow cancellation for certain statuses (allow PAID if not yet shipped)
-  const allowedStatuses = ["PENDING", "PROCESSING", "PAID"];
+  const allowedStatuses = ["PENDING", "CONFIRMED", "PROCESSING", "PAID"];
   if (!allowedStatuses.includes(order.status)) {
     throw new ApiError(400, "This order cannot be cancelled");
   }
@@ -2565,6 +2573,7 @@ export const phonePeCallback = asyncHandler(async (req, res) => {
             originalPrice: parseFloat(variant.price),
             salePrice: variant.salePrice ? parseFloat(variant.salePrice) : null,
             paidPrice: price,
+            ...(item.personalisation && { personalisation: item.personalisation }),
           };
 
           await tx.orderItem.create({
@@ -2782,6 +2791,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
       (item) => item.cartItemType === "BUNDLE"
     );
 
+    assertStockForAll(normalCartItems);
     if (!cartItems.length) {
       throw new ApiError(400, "No items in cart");
     }
@@ -2809,10 +2819,11 @@ export const createCashOrder = asyncHandler(async (req, res) => {
       throw new ApiError(404, "Shipping address not found");
     }
 
+    const giftDetails = await readOrderFor({ body: req.body, userId, address: shippingAddress, cash: true });
+
     // Calculate order totals
     let subTotal = 0;
     let tax = 0;
-    let shippingCost = 0;
     let discount = 0;
     let couponCode = null;
     let couponId = null;
@@ -2963,19 +2974,6 @@ export const createCashOrder = asyncHandler(async (req, res) => {
       });
     }
 
-    // Calculate shipping cost based on Shiprocket settings
-    const shiprocketSettings = await prisma.shiprocketSettings.findFirst();
-    if (shiprocketSettings) {
-      const threshold = parseFloat(shiprocketSettings.freeShippingThreshold || 0);
-      const charge = parseFloat(shiprocketSettings.shippingCharge || 0);
-
-      if (threshold > 0 && subTotal >= threshold) {
-        shippingCost = 0;
-      } else {
-        shippingCost = charge;
-      }
-    }
-
     // Apply coupon discount if available
     if (userCoupon && userCoupon.coupon) {
       // Validate coupon is still valid
@@ -3015,6 +3013,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
         normalItems: normalCartItems,
         bundleItems: bundleCartItems,
         unitPrice,
+        user: req.user,
         db: prisma,
       });
       if (applied.coupon) {
@@ -3034,6 +3033,14 @@ export const createCashOrder = asyncHandler(async (req, res) => {
 
     // Create order in a transaction
     const result = await prisma.$transaction(async (tx) => {
+      // Slot check and order creation happen together, so a slot can't be overbooked
+      const { charge: shippingCost, fields: delivery } = await resolveOrderDelivery({
+        delivery: req.body.delivery,
+        pincode: shippingAddress.postalCode,
+        db: tx,
+        lock: true,
+      });
+
       // 1. Create the order
       const order = await tx.order.create({
         data: {
@@ -3052,6 +3059,8 @@ export const createCashOrder = asyncHandler(async (req, res) => {
             ? billingAddress
             : undefined,
           notes,
+          ...delivery,
+          ...giftDetails,
           status: "PENDING", // COD orders start as PENDING
           couponCode,
           couponId: couponId,
@@ -3100,6 +3109,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
           originalPrice: parseFloat(variant.price),
           salePrice: variant.salePrice ? parseFloat(variant.salePrice) : null,
           paidPrice: price,
+          ...(item.personalisation && { personalisation: item.personalisation }),
         };
 
         const orderItem = await tx.orderItem.create({
@@ -3267,8 +3277,8 @@ export const createCashOrder = asyncHandler(async (req, res) => {
         const emailItems = orderItems.map((item) => ({
           name: item.product.name,
           variant: item.variant.attributes
-            .map((va) => va.attributeValue.value)
-            .join(" ") + (item.flashSaleName ? ` ⚡ ${item.flashSaleName} (-${item.flashSaleDiscount}%)` : ""),
+            .map((va) => `${va.attributeValue.attribute.name}: ${va.attributeValue.value}`)
+            .join(", ") + (item.flashSaleName ? ` ⚡ ${item.flashSaleName} (-${item.flashSaleDiscount}%)` : "") + personalisationHtml(item),
           quantity: item.quantity,
           price: parseFloat(item.price).toFixed(2),
           originalPrice: item.originalPrice ? parseFloat(item.originalPrice).toFixed(2) : null,
@@ -3276,7 +3286,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
 
         await notifyCustomer({ event: "ORDER_CONFIRMED", vars: { name: user.name || "Customer", order_number: result.order.orderNumber, amount: parseFloat(result.order.total).toFixed(2) },
           email: user.email,
-          subject: `Order Confirmation - #${result.order.orderNumber}`,
+          subject: `We have received your order - #${result.order.orderNumber}`,
           html: getOrderConfirmationTemplate({
             userName: user.name || "Valued Customer",
             orderNumber: result.order.orderNumber,
@@ -3291,6 +3301,8 @@ export const createCashOrder = asyncHandler(async (req, res) => {
             couponCode: result.order.couponCode || "",
             total: parseFloat(result.order.total).toFixed(2),
             shippingAddress: shippingAddress,
+            delivery: describeDelivery(result.order),
+            order: result.order,
           }),
         });
 
@@ -3311,6 +3323,8 @@ export const createCashOrder = asyncHandler(async (req, res) => {
                 total: parseFloat(result.order.total).toFixed(2),
                 items: emailItems,
                 shippingAddress: shippingAddress,
+            delivery: describeDelivery(result.order),
+            order: result.order,
               }),
             });
             console.log(`Admin notification email sent for COD order ${result.order.orderNumber}`);

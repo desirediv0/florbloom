@@ -1,20 +1,23 @@
 import "./globals.css";
 import Script from "next/script";
-import { Playfair_Display } from "next/font/google";
+import { Rosarivo } from "next/font/google";
 import { Navbar } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CartProvider } from "@/lib/cart-context";
+import { AddedToBagProvider } from "@/components/addons/AddedToBagPopup";
+import { DeliveryProvider } from "@/lib/delivery-context";
 import { AuthProvider } from "@/lib/auth-context";
 import { FloatingWhatsApp } from "@/components/ui/FloatingWhatsApp";
 import { AuthModal } from "@/components/ui/AuthModal";
 import { Toaster } from "sonner";
 import { getTracking } from "@/lib/tracking";
+import { hasGiftFinder } from "@/lib/server-data";
 import TrackingRouteEvents from "@/components/TrackingRouteEvents";
 
-const playfair = Playfair_Display({
+const rosarivo = Rosarivo({
   subsets: ["latin"],
   style: ["normal", "italic"],
-  weight: ["400", "500", "600", "700"],
+  weight: "400",
   variable: "--font-display",
   display: "swap",
 });
@@ -55,10 +58,10 @@ export async function generateMetadata() {
 }
 
 export default async function RootLayout({ children }) {
-  const t = await getTracking();
+  const [t, finder] = await Promise.all([getTracking(), hasGiftFinder()]);
   const gaMain = t.googleAnalyticsIds[0];
   return (
-    <html lang="en" className={playfair.variable}>
+    <html lang="en" className={rosarivo.variable}>
       <body className="antialiased">
         {/* Google Tag Manager (noscript part) */}
         {t.googleTagManagerId && (
@@ -120,14 +123,16 @@ export default async function RootLayout({ children }) {
         <TrackingRouteEvents />
         <AuthProvider>
           <CartProvider>
+          <DeliveryProvider>
+          <AddedToBagProvider>
             <Toaster
               position="top-center"
               style={{ zIndex: 999999 }}
               toastOptions={{
                 style: {
-                  background: "#111111",
+                  background: "#2A1B40",
                   color: "#FFFFFF",
-                  border: "1px solid rgba(184,151,106,0.2)",
+                  border: "1px solid rgba(138,99,199,0.2)",
                   borderRadius: "6px",
                   fontSize: "12px",
                   letterSpacing: "0.02em",
@@ -136,13 +141,15 @@ export default async function RootLayout({ children }) {
               }}
             />
             {/* <SiteFX /> */}
-            <Navbar />
+            <Navbar hasFinder={finder} />
             <main className="min-h-screen">
               {children}
             </main>
             <Footer />
             <FloatingWhatsApp />
             <AuthModal />
+          </AddedToBagProvider>
+          </DeliveryProvider>
           </CartProvider>
         </AuthProvider>
       </body>

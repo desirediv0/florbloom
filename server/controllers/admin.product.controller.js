@@ -742,7 +742,7 @@ export const createProduct = asyncHandler(async (req, res, next) => {
               : req.body.hotBrandIds
             : [],
           ourProduct: ourProduct === "true" || ourProduct === true,
-          visibility: visibility === "SECRET" ? "SECRET" : "PUBLIC",
+          visibility: ["SECRET", "ADDON"].includes(visibility) ? visibility : "PUBLIC",
           gender: ["MEN", "WOMEN", "UNISEX"].includes(gender) ? gender : "UNISEX",
           highlights,
           feelings,
@@ -1591,7 +1591,7 @@ export const updateProduct = asyncHandler(async (req, res, next) => {
                 : req.body.brandId,
           }),
           ...(visibility !== undefined && {
-            visibility: visibility === "SECRET" ? "SECRET" : "PUBLIC",
+            visibility: ["SECRET", "ADDON"].includes(visibility) ? visibility : "PUBLIC",
           }),
           ...(gender !== undefined && {
             gender: ["MEN", "WOMEN", "UNISEX"].includes(gender) ? gender : "UNISEX",

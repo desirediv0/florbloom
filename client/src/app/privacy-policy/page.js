@@ -1,140 +1,47 @@
-import { PageHero } from "@/components/ui/PageHero";
-import { Shield, Eye, Lock } from "lucide-react";
+import PolicyPage, { A, BusinessDetails, List } from "@/components/policy/PolicyPage";
 
 export const metadata = {
-    title: "Privacy Policy | Florbloom",
-    description: "Learn how Florbloom handles customer accounts, secure transactional data, and shipping compliance in accordance with standard e-commerce regulations.",
+  title: "Privacy Policy | Florbloom",
+  description: "What personal data Florbloom collects, why, who it is shared with, and how to see, correct or delete it.",
+  alternates: { canonical: "/privacy-policy" },
 };
 
-const principles = [
-    {
-        icon: Lock,
-        title: "Data Confidentiality",
-        description: "Your contact details, design selections, and order history are kept strictly confidential. We never sell or share customer data."
-    },
-    {
-        icon: Shield,
-        title: "Secure Encryption & Payments",
-        description: "All payments are processed securely with PCI-DSS compliance. We do not store your credit card or payment credentials."
-    },
-    {
-        icon: Eye,
-        title: "Transparent Crafting",
-        description: "We are transparent about our sourcing and custom creation. All designs are crafted in a clean, professional workshop environment."
-    }
+const SECTIONS = [
+  { title: "What we collect", body: <List items={[
+    <span key="1"><strong>Your details:</strong> name, email, phone number, and an account password, which we store only in scrambled form.</span>,
+    <span key="2"><strong>Order details:</strong> what you bought, delivery address, date and time slot, order notes and how you paid.</span>,
+    <span key="3"><strong>Gift details:</strong> the receiver&apos;s name, phone number and address, and your card message.</span>,
+    <span key="4"><strong>Personalisation:</strong> the text, photos and song or video links you add to a product.</span>,
+    <span key="5"><strong>What you save or send us:</strong> addresses, wishlist, birthday and anniversary reminders, reviews and their photos, and messages and enquiries.</span>,
+    <span key="6"><strong>How you use the site:</strong> the pages and products you view.</span>,
+  ]} /> },
+  { title: "Why we use it", body: <>
+    <List items={["to prepare and deliver your order, and to contact you or the receiver about it", "to run your account and send you sign-in codes and order updates", "to send the birthday and anniversary reminders you ask for", "to ask for a review after a delivery", "to answer your questions and enquiries", "to send offers if you signed up for them", "to keep the accounts and tax records the law asks for", "to prevent misuse and improve the site"]} />
+  </> },
+  { title: "When you send a gift", body: <>
+    <p>We use the receiver&apos;s details only to deliver the gift and to help if there is a problem. We do not send them offers. Please give us someone&apos;s details only if you believe they would be happy with that.</p>
+    <p>If you ask us to hide your name, we do not tell the receiver who sent the gift, unless the law requires it.</p>
+  </> },
+  { title: "Photos you upload", body: <p>We use your photos only to make your order. They are stored at a long, random web address that is not listed anywhere, but anyone who has that address could open it. We do not delete them automatically, so <A href="/contact">ask us</A> if you want yours removed after delivery. Please upload only photos you have the right to use.</p> },
+  { title: "Payments", body: <p>Online payments are handled by a payment company. Your card number, CVV and UPI PIN go to them, not to us. We only receive confirmation of the payment and its reference number.</p> },
+  { title: "Who we share it with", body: <>
+    <p>We do not sell your personal data. We share only what is needed with:</p>
+    <List items={["the people who prepare and deliver your order", "companies that run services for us, such as hosting, file storage, email, SMS and payments", "analytics and advertising services, if we use them, to understand visits to the site", "authorities, when the law requires it"]} />
+    <p>Some of these companies may store data outside India.</p>
+  </> },
+  { title: "Cookies and similar storage", body: <p>We use cookies to keep you signed in. Your browser also remembers your bag, wishlist and pincode, so they are still there when you come back. Analytics and advertising services may set their own cookies. You can delete or block cookies in your browser, but signing in will not work without them.</p> },
+  { title: "How long we keep it", body: <p>We keep your account data while you have an account. We keep order and invoice records for as long as tax and accounting law requires. We delete other data when we no longer need it, or when you ask us to and the law allows it.</p> },
+  { title: "Your choices and rights", body: <>
+    <p>You can change your details, addresses and reminders in <A href="/account">your account</A>. You can also <A href="/contact">ask us</A> to:</p>
+    <List items={["tell you what data we have about you and who we shared it with", "correct or complete it", "delete it, or close your account", "stop using it for something you agreed to earlier", "note a person who can use these rights for you if you die or cannot do so yourself"]} />
+    <p>Offer emails have an unsubscribe link. If you are not happy with our answer to a complaint, you can go to the Data Protection Board of India.</p>
+  </> },
+  { title: "Keeping it safe", body: <p>Connections to the site are encrypted, and only staff who need your data can see it. No system is perfectly safe. If a leak affects you, we will tell you and the authorities as the law requires.</p> },
+  { title: "Children", body: <p>The site is for people aged 18 and over. If you think a child has given us their data, please tell us and we will delete it.</p> },
+  { title: "Changes to this policy", body: <p>When we change this policy, we update it here with a new date. We tell account holders by email about important changes.</p> },
+  { title: "Contact and complaints", body: <BusinessDetails /> },
 ];
 
 export default function PrivacyPolicyPage() {
-    return (
-        <div className="bg-slate-50 min-h-screen font-sans">
-            <PageHero
-                title="Privacy Policy"
-                description="Our guidelines for securing customer accounts, order details, and secure payment transactions"
-                breadcrumbs={[{ label: "Privacy Policy" }]}
-                variant="default"
-                size="sm"
-            />
-
-            <section className="py-16 px-6 sm:px-8 lg:px-12">
-                <div className="max-w-4xl mx-auto">
-
-                    {/* Top core pillars */}
-                    <div className="grid md:grid-cols-3 gap-6 mb-12">
-                        {principles.map((item, index) => (
-                            <div key={index} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm flex flex-col items-center text-center">
-                                <div className="w-12 h-12 bg-green-50 text-[#003E29] rounded-xl flex items-center justify-center mb-4">
-                                    <item.icon className="h-5.5 w-5.5" />
-                                </div>
-                                <h3 className="font-display text-slate-900 text-sm mb-2">{item.title}</h3>
-                                <p className="text-slate-500 text-[11px] leading-relaxed">{item.description}</p>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Policy Details */}
-                    <div className="bg-white rounded-3xl p-8 md:p-12 border border-[#E5E7EB] shadow-sm space-y-10">
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                Introduction &amp; Regulatory Compliance
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                Florbloom (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;) is committed to protecting your privacy and personal account information. This Privacy Policy details how we collect, use, and safeguard your personal details, custom orders, and payment data in compliance with the **Information Technology Act, 2000** and other applicable consumer protection regulations in India.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#D4AF37] rounded-full" />
-                                Collection of Customer &amp; User Information
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                When you access Florbloom or request a customized order, we collect necessary data to process orders safely:
-                            </p>
-                            <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
-                                <li><strong>Identity &amp; Demographics:</strong> Full name, telephone numbers, shipping coordinates, billing addresses, and active email contacts.</li>
-                                <li><strong>Order Details:</strong> Your product choices and any customization details you give us.</li>
-                                <li><strong>Technical Identifiers:</strong> Log analytics, secure session tokens, cookies, and IP addresses to maintain shopping sessions and prevent fraud.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                Secure Payment Gateway &amp; Financial Data Protection
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                To ensure the highest level of security for your financial transactions, we integrate secure payment processing:
-                            </p>
-                            <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
-                                <li>All online transactions are encrypted using industry-standard **256-bit SSL certificates**.</li>
-                                <li>Payment information (such as credit/debit card numbers, UPI PINs, net banking credentials) is processed directly on secure PCI-DSS compliant servers.</li>
-                                <li>**Florbloom does not store, capture, or have access to** your sensitive financial credentials.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#D4AF37] rounded-full" />
-                                Usage of Customer Data
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                Collected data is processed to fulfil your orders and support you:
-                            </p>
-                            <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
-                                <li>To prepare your order, including any customization you asked for.</li>
-                                <li>To share shipping logs (recipient name, address, phone number) with verified courier firms (e.g., Blue Dart, Delhivery) for delivery.</li>
-                                <li>To dispatch order status notifications, payment receipts, or shipment tracking via WhatsApp and email.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                Cookies and Session Tokens
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed">
-                                Our platform utilizes simple security cookies and storage variables to remember your product cart items, keep you logged into your secure profile dashboard, and analyze browser usage patterns. You can choose to disable cookies through your browser settings, but please note that some essential parts of the shop system may not work correctly as a result.
-                            </p>
-                        </div>
-
-                        <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6">
-                            <div>
-                                <p className="text-sm font-semibold text-slate-800">Have privacy concerns or data requests?</p>
-                                <p className="text-xs text-slate-500 mt-0.5">Contact our support desk for direct assistance.</p>
-                            </div>
-                            <a
-                                href="mailto:admin@yourdomain.com"
-                                className="text-xs text-[#003E29] bg-green-50 px-4 py-2.5 rounded-xl border border-green-100 hover:bg-green-100 transition-colors"
-                            >
-                                admin@yourdomain.com
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+  return <PolicyPage href="/privacy-policy" title="Privacy Policy" intro="What we know about you and the people you send gifts to, why we need it, and how to have it corrected or deleted." sections={SECTIONS} />;
 }

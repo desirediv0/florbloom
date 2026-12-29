@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { fetchApi, formatCurrency, formatDate } from "@/lib/utils";
+import { orderStatusLabel, orderStatusStyle, useLiveOrders } from "@/lib/order-status";
 import {
   IconPackage,
   IconLoader2,
@@ -14,15 +15,6 @@ import {
   IconShoppingBag,
   IconArrowRight,
 } from "@tabler/icons-react";
-
-const statusStyles = {
-  PENDING: "bg-blue-50 text-blue-700 border-blue-200",
-  PROCESSING: "bg-blue-50 text-blue-800 border-blue-200",
-  SHIPPED: "bg-indigo-50 text-indigo-700 border-indigo-200",
-  DELIVERED: "bg-green-50 text-green-700 border-green-200",
-  CANCELLED: "bg-red-50 text-red-700 border-red-200",
-  REFUNDED: "bg-purple-50 text-purple-700 border-purple-200",
-};
 
 export default function OrdersPage() {
   const { isAuthenticated } = useAuth();
@@ -50,6 +42,13 @@ export default function OrdersPage() {
     fetchOrders();
   }, [isAuthenticated, page]);
 
+  useLiveOrders(orders.map((o) => o.status), async () => {
+    try {
+      const response = await fetchApi(`/payment/orders?page=${page}&limit=10`, { credentials: "include" });
+      setOrders(response.data.orders || []);
+    } catch {} // keeps the list as it is; the next refresh tries again
+  });
+
   const changePage = (newPage) => {
     if (newPage < 1 || newPage > pagination.pages) return;
     router.push(`/account/orders?page=${newPage}`);
@@ -74,12 +73,12 @@ export default function OrdersPage() {
               <p className="text-[12px] text-white/40 font-light mt-1">
                 {formatDate(orders[0].date)} &middot; {orders[0].items.length} {orders[0].items.length === 1 ? "item" : "items"} &middot; {formatCurrency(orders[0].total)}
               </p>
-              <span className={`inline-block mt-2 px-3 py-1 text-[9px] uppercase tracking-[0.2em] font-medium border ${statusStyles[orders[0].status] || "bg-gray-50 text-gray-700 border-gray-200"}`}>
-                {orders[0].status}
+              <span className={`inline-block mt-2 px-3 py-1 text-[13px] font-medium border ${orderStatusStyle(orders[0].status)}`}>
+                {orderStatusLabel(orders[0].status)}
               </span>
             </div>
             <button onClick={() => router.push(`/account/orders/${orders[0].id}`)}
-              className="px-6 h-10 bg-gold text-noir text-[11px] uppercase tracking-[0.15em] font-medium flex items-center gap-2 hover:bg-ivory transition-all duration-500">
+              className="px-6 h-10 bg-gold text-white text-[11px] uppercase tracking-[0.15em] font-medium flex items-center gap-2 hover:bg-ivory transition-all duration-500">
               <IconEye className="h-3.5 w-3.5" stroke={1.5} /> View Details
             </button>
           </div>
@@ -126,8 +125,8 @@ export default function OrdersPage() {
                     </td>
                     <td className="px-6 py-4 text-[13px] text-stone font-light">{formatDate(order.date)}</td>
                     <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 text-[9px] uppercase tracking-[0.15em] font-medium border ${statusStyles[order.status] || "bg-gray-50 text-gray-700 border-gray-200"}`}>
-                        {order.status}
+                      <span className={`px-2.5 py-1 text-[13px] whitespace-nowrap font-medium border ${orderStatusStyle(order.status)}`}>
+                        {orderStatusLabel(order.status)}
                       </span>
                     </td>
                     <td className="px-6 py-4">

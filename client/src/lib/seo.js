@@ -24,7 +24,7 @@ export const truncate = (text = "", max = 160) => {
 
 export const absoluteImage = (image) => {
     if (!image) return null;
-    if (image.startsWith("http")) return image;
+    if (/^(https?:)?\//.test(image)) return image;
     return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
 };
 

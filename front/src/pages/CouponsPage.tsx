@@ -10,6 +10,7 @@ import MultiSelectCombo from "@/components/MultiSelectCombo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import {
@@ -24,6 +25,7 @@ import {
   Calendar,
   CheckCircle,
   XCircle,
+  Users,
   IndianRupee,
   UserPlus,
   X,
@@ -40,6 +42,7 @@ interface CouponItem {
   discountValue?: number;
   minOrderAmount?: number;
   maxUses?: number;
+  emails?: string[];
   couponPartners?: Array<{ partner: { id: string; name?: string }; commission?: number | null }>;
   isActive?: boolean;
   startDate?: string;
@@ -375,6 +378,15 @@ function CouponsList() {
                     })()}
                   </div>
 
+                  {!!coupon.emails?.length && (
+                    <div className="flex items-center gap-2 text-sm text-[#4B5563]">
+                      <Users className="h-4 w-4 shrink-0 text-[#9CA3AF]" />
+                      <span className="truncate" title={coupon.emails.join(", ")}>
+                        Only for {coupon.emails.length === 1 ? coupon.emails[0] : `${coupon.emails.length} customers`}
+                      </span>
+                    </div>
+                  )}
+
                   {/* Partner */}
                   {coupon.couponPartners && coupon.couponPartners.length > 0 && (
                     <div className="flex items-center gap-2">
@@ -452,6 +464,7 @@ function CouponForm({
     endDate: "",
     isActive: true,
   });
+  const [emails, setEmails] = useState("");
   const [selectedPartners, setSelectedPartners] = useState<
     Array<{ partnerId: string; commission: string }>
   >([]);
@@ -623,6 +636,8 @@ function CouponForm({
               endDate: formatDateForInput(couponData?.endDate),
               isActive: couponData?.isActive ?? true,
             });
+
+            setEmails((couponData?.emails || []).join("\n"));
 
             // Set selected partners (handle both array and object with 'partners' key)
             let couponPartnersArr: Array<{ partner: { id: string }; commission?: number | null }> = [];
@@ -951,8 +966,9 @@ function CouponForm({
         discountValue: parseFloat(formData.discountValue),
         minOrderAmount: formData.minOrderAmount
           ? parseFloat(formData.minOrderAmount)
-          : undefined,
-        maxUses: formData.maxUses ? parseInt(formData.maxUses) : undefined,
+          : null,
+        maxUses: formData.maxUses ? parseInt(formData.maxUses) : null,
+        emails,
         partners: selectedPartners.length > 0
           ? selectedPartners.map(p => ({
             partnerId: p.partnerId,
@@ -1251,6 +1267,28 @@ function CouponForm({
                 />
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Who can use it */}
+        <Card className="bg-[#FFFFFF] border-[#E5E7EB] shadow-[0_1px_2px_rgba(0,0,0,0.04)] rounded-xl">
+          <CardHeader className="px-6 pt-6 pb-4">
+            <CardTitle className="text-lg font-semibold text-[#1F2937]">Who can use it</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2 px-6 pb-6">
+            <Label htmlFor="emails" className="text-sm font-medium text-[#4B5563]">Only these customers</Label>
+            <Textarea
+              id="emails"
+              rows={4}
+              value={emails}
+              onChange={(e) => setEmails(e.target.value)}
+              placeholder={"One email per line"}
+              aria-describedby="emails-help"
+            />
+            <p id="emails-help" className="text-sm text-[#6B7280]">
+              Leave empty for everyone. Each customer listed here can use the coupon once, and sees it in their account under Gift Vouchers.
+              Guests are checked by the email they enter at checkout.
+            </p>
           </CardContent>
         </Card>
 

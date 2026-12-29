@@ -130,7 +130,7 @@ function HeroSection({ quiz, onStart }) {
         >
           Discover Your
           <br />
-          <span className="italic" style={{ color: "#B8976A" }}>
+          <span className="italic" style={{ color: "#8A63C7" }}>
             Perfect Match
           </span>
         </motion.h1>
@@ -146,7 +146,7 @@ function HeroSection({ quiz, onStart }) {
         <motion.div variants={fadeIn}>
           <button
             onClick={onStart}
-            className="group relative inline-flex items-center gap-3 px-10 py-4 text-[11px] uppercase tracking-[0.2em] font-semibold text-noir bg-gold hover:bg-gold-light transition-all duration-500 rounded-[6px] overflow-hidden"
+            className="group relative inline-flex items-center gap-3 px-10 py-4 text-[11px] uppercase tracking-[0.2em] font-semibold text-white bg-gold hover:bg-gold-dark transition-all duration-500 rounded-[6px] overflow-hidden"
           >
             <span className="relative z-10">Begin Your Journey</span>
             <IconArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" stroke={1.5} />
@@ -344,7 +344,7 @@ function ProductCard({ product, index }) {
       transition={{ delay: index * 0.15, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       className="group w-full max-w-sm sm:max-w-none mx-auto"
     >
-      <div className="bg-white border border-[#E8DAFA] hover:border-[#B8976A] rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between h-full">
+      <div className="bg-white border border-[#E8DAFA] hover:border-[#8A63C7] rounded-3xl overflow-hidden shadow-lg hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-500 flex flex-col justify-between h-full">
         {/* Image & Badges */}
         <div className="relative aspect-square bg-[#FAF5FF] overflow-hidden">
           {product.image ? (
@@ -361,7 +361,7 @@ function ProductCard({ product, index }) {
 
           {/* Match Badge */}
           {product.isSecretLocked && (
-            <div className="absolute top-4 right-4 px-3 py-1.5 bg-[#B8976A] text-white shadow-md rounded-full">
+            <div className="absolute top-4 right-4 px-3 py-1.5 bg-[#8A63C7] text-white shadow-md rounded-full">
               <span className="text-[10px] uppercase tracking-widest font-bold flex items-center gap-1">
                 <IconLock className="h-3 w-3" stroke={2} />
                 Secret
@@ -413,7 +413,7 @@ function ProductCard({ product, index }) {
             {product.isSecretLocked ? (
               <Link
                 href="/secret-collection"
-                className="w-full flex items-center justify-center gap-2 py-3 bg-[#B8976A] text-white text-xs uppercase tracking-wider font-semibold rounded-xl hover:bg-[#A38155] transition-all duration-300 shadow"
+                className="w-full flex items-center justify-center gap-2 py-3 bg-[#8A63C7] text-white text-xs uppercase tracking-wider font-semibold rounded-xl hover:bg-[#A38155] transition-all duration-300 shadow"
               >
                 <IconLock className="h-4 w-4" stroke={1.5} />
                 Unlock Collection
@@ -433,9 +433,9 @@ function ProductCard({ product, index }) {
                   className="flex-1 flex items-center justify-center gap-1.5 py-3 px-3 bg-[#4A2478] hover:bg-[#38195E] text-white text-xs font-bold uppercase tracking-wider rounded-xl transition-all duration-300 shadow-md whitespace-nowrap"
                 >
                   {adding ? (
-                    <IconLoader2 className="h-4 w-4 animate-spin text-[#EAD5AB] shrink-0" />
+                    <IconLoader2 className="h-4 w-4 animate-spin text-[#D9C7F5] shrink-0" />
                   ) : (
-                    <IconShoppingBag className="h-4 w-4 text-[#EAD5AB] shrink-0" />
+                    <IconShoppingBag className="h-4 w-4 text-[#D9C7F5] shrink-0" />
                   )}
                   {adding ? "Adding..." : "Add to Cart"}
                 </button>
@@ -464,8 +464,8 @@ function ResultsSection({ results, onRestart }) {
       <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
         {/* Header */}
         <motion.div className="text-center mb-12 space-y-3" variants={fadeIn}>
-          <span className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#B8976A]/40 bg-white/90 rounded-full text-[#7048A0] text-xs uppercase tracking-[0.25em] font-semibold shadow-sm">
-            <IconSparkles className="w-4 h-4 text-[#B8976A]" />
+          <span className="inline-flex items-center gap-2 px-4 py-1.5 border border-[#8A63C7]/40 bg-white/90 rounded-full text-[#7048A0] text-xs uppercase tracking-[0.25em] font-semibold shadow-sm">
+            <IconSparkles className="w-4 h-4 text-[#8A63C7]" />
             Personalized Match
           </span>
           <h1 className="font-serif text-4xl sm:text-5xl text-[#240E42] font-medium">
@@ -529,7 +529,7 @@ function ResultsSection({ results, onRestart }) {
             className="flex items-center gap-2 px-8 py-4 text-xs uppercase tracking-[0.15em] font-semibold text-white bg-[#4A2478] hover:bg-[#38195E] transition-all duration-300 rounded-full shadow-xl"
           >
             Browse All Products
-            <IconArrowRight className="h-4 w-4 text-[#EAD5AB]" stroke={1.5} />
+            <IconArrowRight className="h-4 w-4 text-[#D9C7F5]" stroke={1.5} />
           </Link>
         </motion.div>
       </div>

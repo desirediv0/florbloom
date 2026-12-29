@@ -7,6 +7,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCart } from "@/lib/cart-context";
+import { formatDeliveryDate, useDelivery } from "@/lib/delivery-context";
+import PersonalisationRows from "@/components/personalise/PersonalisationRows";
+import BagAddOns from "@/components/addons/BagAddOns";
+import GreetingCard from "@/components/addons/GreetingCard";
 import CheckoutRecommendations from "@/components/sections/CheckoutRecommendations";
 
 import {
@@ -27,7 +31,7 @@ import { toast } from "sonner";
 
 const getImageUrl = (image) => {
     if (!image) return "/placeholder.jpg";
-    if (image.startsWith("http") || image.startsWith("/")) return image;
+    if (/^(https?:)?\//.test(image) || image.startsWith("/")) return image;
     return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
 };
 
@@ -77,7 +81,7 @@ const CartItem = React.memo(
         const sku = item.variant?.sku;
 
         return (
-            <div className={`p-4 sm:p-6 transition-all duration-200 border-b border-black/5 last:border-0 ${!item.isValid ? "bg-red-50/50" : "hover:bg-black/[0.01]"}`}>
+            <div className={`p-4 sm:p-6 transition-all duration-200 border-b border-black/5 last:border-0 ${item.isValid === false ? "bg-red-50/50" : "hover:bg-black/[0.01]"}`}>
                 <div className="flex gap-4 sm:gap-5">
                     {/* Image */}
                     <Link href={productSlug} className="flex-shrink-0">
@@ -148,6 +152,8 @@ const CartItem = React.memo(
                                     <p className="text-[11px] text-black/40 font-medium">{variantName}</p>
                                 </div>
                             )}
+
+                            <PersonalisationRows rows={item.personalisation} className="mt-1.5" />
 
                             {!isBundle && sku && (
                                 <p className="text-[10px] text-black/30 font-medium mt-0.5 font-mono">SKU: {sku}</p>
@@ -400,7 +406,12 @@ export default function CartPage() {
         toast.success("Coupon removed");
     }, [removeCoupon]);
 
-    const totals = useMemo(() => getCartTotals(), [getCartTotals]);
+    const { chosen: deliverySlot } = useDelivery();
+    const totals = useMemo(() => {
+        const base = getCartTotals();
+        const shipping = deliverySlot?.charge || 0;
+        return { ...base, shipping, total: base.total - base.shipping + shipping };
+    }, [getCartTotals, deliverySlot]);
 
     // Total units in the bag (sums quantity per line), not just the number of
     // distinct line items — so "2x Flamingo" counts as 2, not 1.
@@ -531,6 +542,9 @@ export default function CartPage() {
                             </div>
                         </div>
 
+                        <BagAddOns />
+                        <GreetingCard />
+
                         {/* Recommended products */}
                         <CheckoutRecommendations title="You May Also Like" />
                     </div>
@@ -556,6 +570,7 @@ export default function CartPage() {
                                                             ? `${coupon.discountValue}% off`
                                                             : `₹${coupon.discountValue} off`}
                                                     </p>
+                                                    {coupon.checkEmail && <p className="mt-1 text-[13px] text-green-800">Works only with the email it was given to. We check it at checkout.</p>}
                                                 </div>
                                             </div>
                                             <button
@@ -571,10 +586,10 @@ export default function CartPage() {
                                             <form onSubmit={handleApplyCoupon} className="flex gap-2">
                                                 <input
                                                     type="text"
-                                                    placeholder="Coupon code"
+                                                    placeholder="Coupon code" aria-label="Coupon code"
                                                     value={couponCode}
                                                     onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                                                    className="flex-1 border border-black/10 text-[11px] font-medium tracking-wider px-3 py-2.5 rounded-md bg-black/[0.01] focus:outline-none focus:border-black/30 transition-colors placeholder:text-black/20"
+                                                    className="flex-1 border border-black/10 text-[14px] px-3 py-2.5 rounded-md bg-black/[0.01] focus:outline-none focus:border-black/30 transition-colors placeholder:text-black/60"
                                                 />
                                                 <button
                                                     type="submit"
@@ -585,7 +600,7 @@ export default function CartPage() {
                                                 </button>
                                             </form>
                                             {couponError && (
-                                                <div className="mt-2 flex items-start gap-1.5 text-red-500 text-[10px] font-medium">
+                                                <div className="mt-2 flex items-start gap-1.5 text-red-600 text-[13px]">
                                                     <AlertCircle className="h-3 w-3 flex-shrink-0 mt-0.5" />
                                                     <p>{couponError}</p>
                                                 </div>
@@ -614,18 +629,17 @@ export default function CartPage() {
                                 )}
 
                                 <div className="flex justify-between">
-                                    <span className="text-black/40 uppercase tracking-wider">Shipping</span>
-                                    {totals.shipping > 0 ? (
-                                        <span className="font-medium text-black">{formatCurrency(totals.shipping)}</span>
+                                    <span className="text-black/40 uppercase tracking-wider">Delivery</span>
+                                    {deliverySlot ? (
+                                        <span className="text-right font-medium text-black">
+                                            {deliverySlot.charge > 0 ? formatCurrency(deliverySlot.charge) : "Free"}
+                                        </span>
                                     ) : (
-                                        <span className="font-medium text-green-600 uppercase tracking-widest text-[10px]">Free</span>
+                                        <span className="text-black/60">Choose slot at checkout</span>
                                     )}
                                 </div>
-
-                                {totals.shipping > 0 && cart.freeShippingThreshold > 0 && (
-                                    <div className="text-[10px] text-black/50 bg-black/[0.02] p-2.5 rounded-md text-center">
-                                        Add <strong className="text-black/70">{formatCurrency(cart.freeShippingThreshold - totals.subtotal)}</strong> more for free shipping
-                                    </div>
+                                {deliverySlot && (
+                                    <p className="text-black/60">{formatDeliveryDate(deliverySlot.date)}, {deliverySlot.slotLabel}</p>
                                 )}
                             </div>
 
@@ -656,7 +670,7 @@ export default function CartPage() {
                             </button>
 
                             <p className="text-[9px] text-black/20 text-center mt-3">
-                                Shipping & taxes calculated at checkout
+                                One delivery slot for your whole order
                             </p>
                         </div>
                     </div>

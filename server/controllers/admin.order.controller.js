@@ -11,6 +11,7 @@ import { cancelDelhiveryShipment, getDelhiverySettings } from "../utils/delhiver
 import { dispatchOrderForShipping } from "../utils/shipping.js";
 import sendEmail from "../utils/sendEmail.js";
 import { queueReviewRequest, sendReviewRequestForOrder } from "../utils/reviewRequest.js";
+import { canMoveTo, sendOrderStatusEmail } from "../utils/orderStatus.js";
 import { getOrderCancelledTemplate, getAdminOrderCancelledTemplate, getOrderConfirmationTemplate, getAdminNewOrderTemplate } from "../email/temp/EmailTemplate.js";
 import archiver from "archiver";
 import { streamInvoicePdf, buildInvoiceBuffer, getCompanyInvoiceSettings } from "../utils/invoice.js";
@@ -325,6 +326,7 @@ export const getOrderById = asyncHandler(async (req, res, next) => {
         },
       },
       shippingAddress: true,
+      statusEvents: { orderBy: { createdAt: "asc" } },
       coupon: {
         select: {
           id: true,
@@ -592,7 +594,7 @@ export const updateInvoiceSettings = asyncHandler(async (req, res) => {
 // Update order status
 export const updateOrderStatus = asyncHandler(async (req, res, next) => {
   const { orderId } = req.params;
-  const { status, notes } = req.body;
+  const { status, notes, notifyCustomer: emailCustomer = true } = req.body;
 
   if (!status) {
     throw new ApiError(400, "Status is required");
@@ -603,6 +605,7 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
     where: { id: orderId },
     include: {
       razorpayPayment: true,
+      tracking: true,
     },
   });
 
@@ -611,7 +614,7 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
   }
 
   // Validate status transition
-  if (!isValidStatusTransition(order.status, status)) {
+  if (!canMoveTo(order.status, status)) {
     throw new ApiError(
       400,
       `Cannot transition from ${order.status} to ${status}`
@@ -622,11 +625,8 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
   const updatedOrder = await prisma.$transaction(async (tx) => {
     let orderData = {
       status,
-      notes: notes
-        ? order.notes
-          ? `${order.notes}\n${notes}`
-          : notes
-        : order.notes,
+      // `order.notes` is the customer's own note, so an admin's reason is never added to it
+      statusEvents: { create: { status } },
     };
 
     // If cancelling, record cancellation details
@@ -704,13 +704,13 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
             },
           },
         });
-      } else {
-        // Create new tracking
+      } else if (req.body.trackingNumber) {
+        // Own delivery has no tracking number: only a real one gets a tracking record
         await tx.tracking.create({
           data: {
             orderId,
-            trackingNumber: req.body.trackingNumber || `SHP${Date.now()}`,
-            carrier: req.body.carrier || "Default Carrier",
+            trackingNumber: req.body.trackingNumber,
+            carrier: req.body.carrier || "Courier",
             status: "SHIPPED",
             shippedAt: new Date(),
             updates: {
@@ -877,8 +877,9 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
     }
 
     // Update the order
+    // Only from the status we checked, so a double click cannot run (or email) twice
     const updatedOrder = await tx.order.update({
-      where: { id: orderId },
+      where: { id: orderId, status: order.status },
       data: orderData,
       include: {
         tracking: true,
@@ -944,6 +945,9 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
     }
 
     return updatedOrder;
+  }).catch((error) => {
+    if (error.code === "P2025") throw new ApiError(409, "This order was just updated. Please refresh the page.");
+    throw error;
   });
 
   queueQuickBooksSync(orderId);
@@ -1009,15 +1013,14 @@ export const updateOrderStatus = asyncHandler(async (req, res, next) => {
     }
   }
 
-  // Delivered: email the customer a link to review what they received
-  if (status === "DELIVERED") queueReviewRequest(orderId);
+  const customerEmail = emailCustomer === false ? "off" : await sendOrderStatusEmail(orderId, order.status, status);
 
   res
     .status(200)
     .json(
       new ApiResponsive(
         200,
-        { order: updatedOrder },
+        { order: updatedOrder, customerEmail },
         "Order status updated successfully"
       )
     );
@@ -1724,7 +1727,7 @@ export const recoverOrphanedPayment = asyncHandler(async (req, res, next) => {
     if (user.email) {
       await notifyCustomer({ event: "ORDER_CONFIRMED", vars: { name: user.name || "Customer", order_number: result.order.orderNumber, amount: parseFloat(result.order.total).toFixed(2) },
         email: user.email,
-        subject: `Order Confirmation - #${result.order.orderNumber}`,
+        subject: `We have received your order - #${result.order.orderNumber}`,
         html: getOrderConfirmationTemplate({
           userName: user.name || "Valued Customer",
           orderNumber: result.order.orderNumber,
@@ -2126,24 +2129,6 @@ export const getOrderStats = asyncHandler(async (req, res, next) => {
     )
   );
 });
-
-// Helper function to check if a status transition is valid
-function isValidStatusTransition(currentStatus, newStatus) {
-  // Define allowed transitions
-  const allowedTransitions = {
-    PENDING: ["PROCESSING", "PAID", "CANCELLED"],
-    PROCESSING: ["PAID", "CANCELLED", "SHIPPED"],
-    PAID: ["PROCESSING", "SHIPPED", "CANCELLED", "REFUNDED"],
-    SHIPPED: ["DELIVERED", "CANCELLED", "PROCESSING"],
-    DELIVERED: ["REFUNDED"],
-    // Allow reactivation of cancelled orders back into the fulfilment flow
-    CANCELLED: ["PROCESSING", "PAID", "PENDING", "REFUNDED"],
-    REFUNDED: [],
-  };
-
-  // Check if the transition is allowed
-  return allowedTransitions[currentStatus]?.includes(newStatus) ?? false;
-}
 
 // Helper: re-reserve stock when a cancelled order is reactivated
 async function handleInventoryReserve(tx, orderId, adminId) {

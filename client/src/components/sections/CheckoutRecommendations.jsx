@@ -10,7 +10,7 @@ import { IconPlus, IconCheck } from "@tabler/icons-react";
 const getImageUrl = (img) => {
   if (!img) return "/placeholder.jpg";
   if (typeof img !== "string") return "/placeholder.jpg";
-  if (img.startsWith("http://") || img.startsWith("https://")) return img;
+  if (/^(https?:)?\//.test(img)) return img;
   const clean = img.startsWith("/") ? img.slice(1) : img;
   return `https://desirediv-storage.blr1.digitaloceanspaces.com/${clean}`;
 };

@@ -16,13 +16,13 @@ import {
 // Map: keyword → { icon component, color }
 export const PHARMA_ICON_MAP = [
   { keys: ["hair", "accessories", "headband", "clip"], Icon: Crown, color: "#A958A4" },
-  { keys: ["diy", "kit", "craft"], Icon: Wrench, color: "#00AEEF" },
+  { keys: ["diy", "kit", "craft"], Icon: Wrench, color: "#9770CF" },
   { keys: ["necklace", "pendant", "chain"], Icon: Gem, color: "#A958A4" },
-  { keys: ["earrings", "jhumka", "studs"], Icon: Sparkles, color: "#00AEEF" },
+  { keys: ["earrings", "jhumka", "studs"], Icon: Sparkles, color: "#9770CF" },
   { keys: ["ring", "bands"], Icon: Heart, color: "#A958A4" },
-  { keys: ["bracelets", "bangles"], Icon: Gift, color: "#00AEEF" },
+  { keys: ["bracelets", "bangles"], Icon: Gift, color: "#9770CF" },
   { keys: ["custom", "bespoke", "founder"], Icon: Award, color: "#A958A4" },
-  { keys: ["box", "gift", "packaging"], Icon: Package, color: "#00AEEF" },
+  { keys: ["box", "gift", "packaging"], Icon: Package, color: "#9770CF" },
 ];
 
 export function getPharmaIcon(name = "", slug = "") {

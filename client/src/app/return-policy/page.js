@@ -1,263 +1,45 @@
-import Link from "next/link";
-import { RefreshCw, Video, ShieldAlert, Mail } from "lucide-react";
+import PolicyPage, { A, BusinessDetails, List } from "@/components/policy/PolicyPage";
 
 export const metadata = {
-    title: "Returns & Refund Policy | Florbloom",
-    description: "Review Florbloom's Returns & Refund Policy, mandatory unboxing video guidelines, replacement terms, and refund eligibility.",
+  title: "Refund & Cancellation Policy | Florbloom",
+  description: "How to cancel a Florbloom order, what to do if something arrives damaged, wrong or late, and how refunds are paid.",
+  alternates: { canonical: "/return-policy" },
 };
 
-const returnSteps = [
-    {
-        step: 1,
-        title: "Mandatory Unboxing Video",
-        description: "Record continuous unboxing video starting before opening shipping box."
-    },
-    {
-        step: 2,
-        title: "Report Within 24 Hours",
-        description: "Submit video and order details to customercare@yourdomain.com."
-    },
-    {
-        step: 3,
-        title: "Quality Review",
-        description: "Our team inspects defect, transit damage, or wrong item claim."
-    },
-    {
-        step: 4,
-        title: "Replacement / Resolution",
-        description: "Approved replacement or eligible resolution dispatched promptly."
-    }
+const SECTIONS = [
+  { title: "Cancelling an order", body: <>
+    <List items={[
+      <span key="1"><strong>Cash on Delivery orders:</strong> you can cancel under <A href="/account/orders">My Orders</A> until the order is out for delivery.</span>,
+      <span key="2"><strong>Orders paid online:</strong> please <A href="/contact">contact us</A> with your order number. If we have not started preparing the order, you get a full refund.</span>,
+    ]} />
+    <p>Once we have started a paid order, the flowers are cut, the cake is baked or your name is printed, so we may not be able to cancel it or refund it in full. Please cancel as early as you can.</p>
+    <p>If we have to cancel your order, for example because an item is not available, you get a full refund of anything you paid.</p>
+  </> },
+  { title: "Flower subscriptions", body: <>
+    <p>To move a delivery, <A href="/contact">contact us</A> at least 2 days before it. You can also end a subscription early. We then refund the deliveries still to come, at the price you paid for each. A delivery less than 2 days away can no longer be refunded.</p>
+  </> },
+  { title: "If something is wrong", body: <>
+    <p>Tell us within 24 hours of delivery if your order:</p>
+    <List items={["arrived damaged, or the flowers or cake were not fresh", "is not what you ordered, or something is missing", "has a mistake in the personalisation that was not in what you sent us", "arrived after the time slot you chose, for reasons within our control"]} />
+    <p><A href="/contact">Contact us</A> with your order number and clear photos of the item and its packaging. We will offer a replacement, or a refund for the part that went wrong. The choice depends on the problem and on what we can still deliver in time.</p>
+  </> },
+  { title: "What we cannot take back", body: <>
+    <p>Flowers, cakes, chocolates and plants do not keep, and personalised gifts are made only for you. We cannot take these back because you changed your mind. This does not affect your rights when something is damaged, wrong or late.</p>
+    <p>We also cannot refund an order when:</p>
+    <List items={["the address or phone number we were given was wrong, or nobody could receive it", "the receiver refused the gift", "the problem comes from how it was kept after delivery, such as flowers without water", "the text, photo or link you sent had a mistake in it"]} />
+  </> },
+  { title: "Small differences", body: <p>Flowers are natural, so colour, size and shape vary a little from the photos. If a flower is out of season, we may use a similar one of the same or higher value and keep the overall look. We contact you first if the change is a big one.</p> },
+  { title: "How refunds are paid", body: <>
+    <List items={[
+      <span key="3"><strong>Paid online:</strong> back to the same card, UPI or account you paid with.</span>,
+      <span key="4"><strong>Paid in cash:</strong> to a UPI ID or bank account in the name of the person who ordered.</span>,
+    ]} />
+    <p>We send the refund within 5 to 7 working days of agreeing it with you. Your bank may need a few more days to show it.</p>
+    <p>If you used a voucher and the whole order is cancelled, you can use the voucher again while it is still valid.</p>
+  </> },
+  { title: "Contact and complaints", body: <BusinessDetails /> },
 ];
 
-export default function ReturnPolicyPage() {
-    return (
-        <div className="min-h-screen" style={{ background: "#4A2478" }}>
-
-            {/* ── Banner Header ── */}
-            <section
-                className="relative py-14 md:py-18 overflow-hidden border-b border-white/10"
-                style={{ background: "linear-gradient(135deg, #240E42 0%, #4A2478 60%, #6533A3 100%)" }}
-            >
-                <div className="relative z-10 max-w-5xl mx-auto px-6 text-white">
-                    <div className="flex items-center gap-2 text-xs text-white/60 mb-4">
-                        <Link href="/" className="hover:text-white transition-colors">Home</Link>
-                        <span>/</span>
-                        <span className="text-white/80 font-medium">Returns &amp; Refund Policy</span>
-                    </div>
-                    <h1 className="text-3xl md:text-5xl font-serif text-white font-medium tracking-tight mb-2">
-                        Returns &amp; Refund Policy
-                    </h1>
-                </div>
-            </section>
-
-            {/* ── Policy Content ── */}
-            <section className="py-12 md:py-16 px-6 font-sans">
-                <div className="max-w-4xl mx-auto space-y-8">
-
-                    {/* Return Workflow Grid */}
-                    <div className="bg-white rounded-3xl p-8 border border-white/20 shadow-2xl">
-                        <h2 className="font-serif text-xl md:text-2xl text-[#240E42] mb-6 text-center flex items-center justify-center gap-2 font-bold">
-                            <RefreshCw className="w-5 h-5 text-[#4A2478]" /> Replacement &amp; Claim Steps
-                        </h2>
-                        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {returnSteps.map((item) => (
-                                <div key={item.step} className="text-center relative">
-                                    <div className="w-10 h-10 bg-[#FAF5FF] text-[#4A2478] border border-[#E8DAFA] rounded-full flex items-center justify-center mx-auto mb-3 font-serif font-bold text-base">
-                                        {item.step}
-                                    </div>
-                                    <h3 className="text-[#240E42] text-xs font-bold mb-1">{item.title}</h3>
-                                    <p className="text-black/60 text-[11px] leading-relaxed">{item.description}</p>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-
-                    {/* Policy Prose Body */}
-                    <div className="bg-white rounded-3xl p-8 md:p-14 shadow-2xl space-y-8 text-black/80">
-
-                        <div className="border-b border-black/10 pb-6">
-                            <p className="text-sm md:text-base leading-relaxed text-black/75">
-                                At <strong className="text-[#4A2478]">Florbloom</strong>, every order is prepared with care. To keep things fair and clear for everyone, we follow a strict Returns &amp; Replacement Policy.
-                            </p>
-                        </div>
-
-                        {/* Returns */}
-                        <div className="space-y-3">
-                            <h2 className="text-lg md:text-xl font-serif font-bold text-[#240E42]">
-                                Returns
-                            </h2>
-                            <p className="text-sm font-semibold text-red-600 bg-red-50 p-3 rounded-xl border border-red-100">
-                                For hygiene, safety, and quality assurance reasons, products are non-returnable unless stated below.
-                            </p>
-                            <p className="text-xs text-black/70 font-medium">We do not accept returns for:</p>
-                            <ul className="grid sm:grid-cols-2 gap-2 text-xs text-black/75 bg-black/[0.02] p-4 rounded-2xl border border-black/5">
-                                <li>• Change of mind</li>
-                                <li>• Personal preference</li>
-                                <li>• Incorrect product selection by customer</li>
-                                <li>• Opened or used items</li>
-                                <li>• Customized or made-to-order products</li>
-                                <li>• Gift purchases</li>
-                                <li>• Sale, promotional, or clearance items</li>
-                            </ul>
-                            <p className="text-xs text-black/60 italic">
-                                We encourage customers to carefully read product descriptions before placing an order.
-                            </p>
-                        </div>
-
-                        {/* Replacements */}
-                        <div className="space-y-3 pt-4 border-t border-black/5">
-                            <h2 className="text-lg md:text-xl font-serif font-bold text-[#240E42]">
-                                Replacements
-                            </h2>
-                            <p className="text-sm text-black/70">We offer replacements only under the following circumstances:</p>
-                            <ul className="space-y-1 text-xs text-black/75 list-disc pl-5 font-medium">
-                                <li>The product was damaged during transit.</li>
-                                <li>The wrong product was delivered.</li>
-                                <li>The product was received with a manufacturing defect.</li>
-                            </ul>
-                            <div className="p-3 bg-amber-50 border border-amber-200/60 rounded-xl text-xs text-amber-900 font-semibold">
-                                Replacement requests must be submitted within 24 hours of delivery. Requests received after this period may not be eligible for replacement.
-                            </div>
-                        </div>
-
-                        {/* Mandatory Unboxing Video */}
-                        <div className="space-y-3 pt-4 border-t border-black/5 p-5 bg-[#FAF5FF] border border-[#E8DAFA] rounded-2xl">
-                            <h2 className="text-lg font-serif font-bold text-[#4A2478] flex items-center gap-2">
-                                <Video className="w-5 h-5 text-[#4A2478]" />
-                                Mandatory Unboxing Video
-                            </h2>
-                            <p className="text-xs text-black/80 font-medium leading-relaxed">
-                                To process any damage, missing item, or incorrect product claim, a continuous, uninterrupted unboxing video is mandatory.
-                            </p>
-                            <p className="text-xs text-[#4A2478] font-bold">The video must:</p>
-                            <ul className="space-y-1.5 text-xs text-black/70 list-disc pl-5">
-                                <li>Begin before opening the outer shipping package.</li>
-                                <li>Clearly show the sealed shipping package from all sides.</li>
-                                <li>Continue without any cuts or pauses until the entire package and its contents are fully unpacked.</li>
-                                <li>Clearly display the damaged, defective, or incorrect item, if applicable.</li>
-                            </ul>
-                            <p className="text-xs text-red-600 font-bold pt-1">
-                                Photos alone are not sufficient for claim verification. Claims submitted without the required unboxing video will not be eligible for replacement or refund.
-                            </p>
-                        </div>
-
-                        {/* Damaged During Transit & Incorrect Product */}
-                        <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-black/5">
-                            <div className="space-y-2">
-                                <h3 className="font-serif font-bold text-[#240E42] text-base">Damaged During Transit</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    If your order arrives damaged:
-                                </p>
-                                <ul className="space-y-1 text-[11px] text-black/75 list-disc pl-4">
-                                    <li>Record and save the complete unboxing video.</li>
-                                    <li>Contact us within 24 hours of delivery.</li>
-                                    <li>Share order number, unboxing video, and photos of damaged product.</li>
-                                </ul>
-                            </div>
-                            <div className="space-y-2">
-                                <h3 className="font-serif font-bold text-[#240E42] text-base">Incorrect Product Received</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    If you receive a product different from what you ordered:
-                                </p>
-                                <ul className="space-y-1 text-[11px] text-black/75 list-disc pl-4">
-                                    <li>Notify us within 24 hours of delivery.</li>
-                                    <li>Share the required unboxing video and order details.</li>
-                                    <li>Once verified, we will arrange the correct replacement.</li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        {/* Manufacturing Defects */}
-                        <div className="space-y-2 pt-4 border-t border-black/5">
-                            <h2 className="text-lg md:text-xl font-serif font-bold text-[#240E42]">
-                                Manufacturing Defects
-                            </h2>
-                            <p className="text-xs text-black/70 leading-relaxed">
-                                If you believe your product has a genuine manufacturing defect, please contact us within 24 hours of delivery. Each case will be individually reviewed before approving a replacement.
-                            </p>
-                            <p className="text-[11px] text-black/50 italic">
-                                Slight color differences, or minor cosmetic imperfections associated with handcrafted products shall not be considered manufacturing defects.
-                            </p>
-                        </div>
-
-                        {/* Customized & Made-to-Order Products */}
-                        <div className="space-y-2 pt-4 border-t border-black/5">
-                            <h2 className="text-lg md:text-xl font-serif font-bold text-[#240E42]">
-                                Customized &amp; Made-to-Order Products
-                            </h2>
-                            <p className="text-xs text-black/70 leading-relaxed">
-                                Customized or personalized products are created specifically for each customer. Therefore, they are <strong>Non-returnable, Non-exchangeable, and Non-refundable</strong>, except where the product has been damaged during transit or an incorrect product has been delivered.
-                            </p>
-                        </div>
-
-                        {/* Refunds & Exchange Policy */}
-                        <div className="grid md:grid-cols-2 gap-6 pt-4 border-t border-black/5">
-                            <div className="space-y-2">
-                                <h3 className="font-serif font-bold text-[#240E42] text-base">Refunds</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    Refunds are generally not offered. Approved refunds in exceptional circumstances (unfulfillable product, unavailable replacement, pre-dispatch cancellation) will be processed to original payment method within <strong>7–10 business days</strong>.
-                                </p>
-                            </div>
-                            <div className="space-y-2">
-                                <h3 className="font-serif font-bold text-[#240E42] text-base">Exchange Policy</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    We do not offer exchanges based on personal preference, personal expectations, or ordering wrong items. Exchanges are only provided when an approved replacement request has been verified.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Cancellation Policy & Quality Variations */}
-                        <div className="space-y-3 pt-4 border-t border-black/5">
-                            <div>
-                                <h3 className="font-serif font-bold text-[#240E42] text-base mb-1">Cancellation Policy</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    Orders may be cancelled only before they enter production or dispatch. Customized orders cannot be cancelled once work has begun.
-                                </p>
-                            </div>
-                            <div>
-                                <h3 className="font-serif font-bold text-[#240E42] text-base mb-1">Quality Variations</h3>
-                                <p className="text-xs text-black/70 leading-relaxed">
-                                    Slight variations in colour, finish or texture may occur between products and photos. These variations do not affect product quality and are not considered defects.
-                                </p>
-                            </div>
-                        </div>
-
-                        {/* Fraudulent Claims */}
-                        <div className="space-y-2 pt-4 border-t border-black/5 p-4 bg-red-50/60 border border-red-100 rounded-2xl">
-                            <h3 className="font-serif font-bold text-red-900 text-sm flex items-center gap-1.5">
-                                <ShieldAlert className="w-4 h-4 text-red-600" />
-                                Fraudulent Claims
-                            </h3>
-                            <p className="text-xs text-red-800 leading-relaxed">
-                                Florbloom reserves the right to reject any claim that appears fraudulent, misleading, incomplete, or unsupported by the required evidence. Repeated misuse of the Returns &amp; Replacement Policy may result in refusal of future service.
-                            </p>
-                        </div>
-
-                        {/* Contact Us */}
-                        <div className="pt-6 border-t-2 border-[#4A2478]/20 bg-[#FAF5FF] p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-                            <div>
-                                <h3 className="font-serif font-bold text-[#240E42] text-base mb-1 flex items-center gap-2">
-                                    <Mail className="w-4 h-4 text-[#4A2478]" />
-                                    Contact Us
-                                </h3>
-                                <p className="text-xs text-black/70">
-                                    For any replacement or order-related assistance, please contact our customer support team.
-                                </p>
-                                <p className="text-xs font-medium text-black/80 mt-1">
-                                    Email: <a href="mailto:customercare@yourdomain.com" className="text-[#4A2478] underline">customercare@yourdomain.com</a>
-                                </p>
-                            </div>
-                            <a
-                                href="mailto:customercare@yourdomain.com"
-                                className="px-6 py-3 bg-[#4A2478] text-white text-xs uppercase tracking-widest font-semibold rounded-xl hover:bg-[#38195E] transition-all text-center shrink-0 shadow-md"
-                            >
-                                Email Support
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+export default function RefundPolicyPage() {
+  return <PolicyPage href="/return-policy" title="Refund & Cancellation Policy" intro="Fresh flowers and cakes cannot be sent back like other shopping, so here is what we do when plans change or something goes wrong." sections={SECTIONS} />;
 }

@@ -1,4 +1,5 @@
 import { assertCouponDates } from "../utils/couponDates.js";
+import { assertCouponCustomer } from "../utils/couponCustomer.js";
 import { prisma } from "../config/db.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponsive } from "../utils/ApiResponsive.js";
@@ -329,10 +330,26 @@ export const verifyCoupon = asyncHandler(async (req, res) => {
 
   assertCouponDates(coupon);
 
+  // A guest has no email yet: they are told now, and checked at checkout once they enter it
+  const forChosenCustomers = coupon.emails.length > 0;
+  if (forChosenCustomers && req.user) await assertCouponCustomer(coupon, req.user, prisma);
+
   // Compute applicable subtotal and discount via the shared helper — the exact
   // same function the payment controller uses when actually charging the
   // customer, so the amount shown here always matches what gets charged.
   const hasCartItems = Array.isArray(cartItems) && cartItems.length > 0;
+  // A guest's bag does not know the categories and brand of its products
+  if (hasCartItems) {
+    const products = await prisma.product.findMany({
+      where: { id: { in: cartItems.map((i) => i.productId).filter((id) => typeof id === "string") } },
+      select: { id: true, brandId: true, categories: { select: { categoryId: true } } },
+    });
+    const byId = new Map(products.map((p) => [p.id, p]));
+    for (const item of cartItems) {
+      const product = byId.get(item.productId);
+      if (product) Object.assign(item, { brandId: product.brandId, categoryIds: product.categories.map((c) => c.categoryId) });
+    }
+  }
   const { applicableSubtotal, matchedItemCount, hasTargets, discountAmount } =
     calculateCouponDiscount(
       coupon,
@@ -366,6 +383,7 @@ export const verifyCoupon = asyncHandler(async (req, res) => {
           discountAmount: discountAmount.toFixed(2),
           applicableSubtotal: applicableSubtotal.toFixed(2),
           matchedItems: matchedItemCount,
+          checkEmail: forChosenCustomers && !req.user,
           finalAmount: (parseFloat(cartTotal || 0) - discountAmount).toFixed(2),
         },
       },
@@ -394,6 +412,7 @@ export const applyCoupon = asyncHandler(async (req, res) => {
   }
 
   assertCouponDates(coupon);
+  await assertCouponCustomer(coupon, req.user, prisma);
 
   // Check if maximum uses exceeded
   if (coupon.maxUses && (coupon.usedCount || 0) >= coupon.maxUses) {

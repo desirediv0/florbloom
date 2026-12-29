@@ -121,8 +121,7 @@ export const addToGuestCart = async (productVariantId, quantity = 1, variantHint
                 productSlug: v.productSlug || v.product?.slug || v.slug || "product",
                 variantName:
                     v.variantName ||
-                    `${v.flavor?.name || ""} ${v.weight?.display || ""}`.trim() ||
-                    "Standard Bottling",
+                    `${v.flavor?.name || ""} ${v.weight?.display || ""}`.trim(),
                 price,
                 originalPrice: price,
                 moq,
@@ -139,12 +138,24 @@ export const addToGuestCart = async (productVariantId, quantity = 1, variantHint
                 sku: v.sku,
                 flavor: v.flavor,
                 weight: v.weight,
+                // Same field as the signed-in bag, plus the choices the server needs after sign-in
+                personalisation: v.personalisation?.rows || null,
+                personalisationChoices: v.personalisation?.choices || null,
             };
 
             const cart = getGuestCart();
             const idx = cart.items.findIndex(
-                (i) => i.productVariantId === newItem.productVariantId
+                (i) =>
+                    i.productVariantId === newItem.productVariantId &&
+                    // Each personalisation gets its own line
+                    JSON.stringify(i.personalisation || null) === JSON.stringify(newItem.personalisation)
             );
+            const inCart = cart.items
+                .filter((i) => i.productVariantId === newItem.productVariantId)
+                .reduce((sum, i) => sum + i.quantity, 0);
+            if (stock !== null && stock < inCart + quantity) {
+                throw new Error(`Only ${stock} left in stock`);
+            }
             if (idx !== -1) {
                 const existing = cart.items[idx];
                 // refresh MOQ / slabs from the latest product data, then re-price
@@ -192,7 +203,7 @@ export const addToGuestCart = async (productVariantId, quantity = 1, variantHint
                 productId: customObj.productId || customObj.id || vId,
                 productName: customObj.name || customObj.productName || customObj.title || "Product",
                 productSlug: customObj.slug || customObj.productSlug || "product",
-                variantName: customObj.variantName || customObj.variants?.[0]?.name || "Standard Bottling",
+                variantName: customObj.variantName || customObj.variants?.[0]?.name || "",
                 price: itemPrice,
                 quantity: quantity,
                 subtotal: (itemPrice * quantity).toFixed(2),
@@ -262,7 +273,7 @@ export const addToGuestCart = async (productVariantId, quantity = 1, variantHint
 
         // Check if item already exists in cart
         const existingItemIndex = currentCart.items.findIndex(
-            (item) => item.productVariantId === newItem.productVariantId
+            (item) => item.productVariantId === newItem.productVariantId && !item.personalisation
         );
 
         if (existingItemIndex !== -1) {
@@ -386,6 +397,7 @@ export const mergeGuestCartWithUserCart = async () => {
                 let payload = {
                     productVariantId: guestItem.productVariantId,
                     quantity: quantity,
+                    personalisation: guestItem.personalisationChoices || undefined,
                 };
 
                 if (guestItem.isBundle && guestItem.bundleCampaignId) {

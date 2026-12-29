@@ -10,14 +10,38 @@ import sendEmail from "./sendEmail.js";
 // What can be sent. `vars` are the placeholders an SMS template may use (##name## style on MSG91).
 export const EVENTS = {
   ORDER_CONFIRMED: {
-    label: "Order confirmed",
+    label: "Order placed",
     description: "Sent right after an order is placed (online payment or cash on delivery).",
     vars: ["name", "order_number", "amount"],
-    sample: "Hi ##name##, your order ##order_number## of Rs ##amount## is confirmed. Thank you for shopping with us.",
+    sample: "Hi ##name##, your order ##order_number## of Rs ##amount## has been received. Thank you for shopping with us.",
+  },
+  ORDER_ACCEPTED: {
+    label: "Order confirmed",
+    description: "Sent when you mark the order Confirmed.",
+    vars: ["name", "order_number"],
+    sample: "Hi ##name##, your order ##order_number## is confirmed.",
+  },
+  ORDER_PREPARING: {
+    label: "Order being prepared",
+    description: "Sent when you mark the order Preparing.",
+    vars: ["name", "order_number"],
+    sample: "Hi ##name##, your order ##order_number## is being prepared.",
+  },
+  ORDER_OUT_FOR_DELIVERY: {
+    label: "Out for delivery",
+    description: "Sent when you mark the order Out for Delivery.",
+    vars: ["name", "order_number"],
+    sample: "Hi ##name##, your order ##order_number## is out for delivery.",
+  },
+  ORDER_DELIVERED: {
+    label: "Order delivered",
+    description: "Sent when you mark the order Delivered. It also has the review links, unless you chose another time for them on the Reviews page.",
+    vars: ["name", "order_number"],
+    sample: "Hi ##name##, your order ##order_number## has been delivered. Thank you for shopping with us.",
   },
   ORDER_SHIPPED: {
-    label: "Order shipped",
-    description: "Sent when the order is handed to the courier, with the tracking number.",
+    label: "Shipped by courier",
+    description: "Only used with a courier company: sent with the tracking number.",
     vars: ["name", "order_number", "courier", "tracking_number"],
     sample: "Hi ##name##, your order ##order_number## has been shipped via ##courier##. Tracking no: ##tracking_number##.",
   },
@@ -38,6 +62,18 @@ export const EVENTS = {
     description: "Asks the customer for a review after the order is delivered.",
     vars: ["name", "order_number"],
     sample: "Hi ##name##, how was your order ##order_number##? Please share a quick review on our website.",
+  },
+  SUBSCRIPTION: {
+    label: "Flower subscription",
+    description: "Sent when a subscription is paid, a delivery is moved, or the subscription is cancelled.",
+    vars: ["name", "subscription_number"],
+    sample: "Hi ##name##, there is news about your flower subscription ##subscription_number##. Please see My Account on our website.",
+  },
+  OCCASION_REMINDER: {
+    label: "Birthday & anniversary reminder",
+    description: "Sent before a date the customer saved under My Reminders in their account.",
+    vars: ["name", "occasion", "date"],
+    sample: "Hi ##name##, ##occasion## is on ##date##. Order a gift in time on our website.",
   },
 };
 
@@ -114,7 +150,9 @@ async function findPhone({ phone, email, vars }) {
   if (phone) return phone;
   try {
     if (vars?.order_number) {
-      const o = await prisma.order.findUnique({ where: { orderNumber: String(vars.order_number) }, select: { shippingAddress: { select: { phone: true } }, user: { select: { phone: true } } } });
+      const o = await prisma.order.findUnique({ where: { orderNumber: String(vars.order_number) }, select: { orderFor: true, senderPhone: true, shippingAddress: { select: { phone: true } }, user: { select: { phone: true } } } });
+      // The address on a gift belongs to the receiver: messages about the order go to the sender only
+      if (o?.orderFor === "GIFT") return o.senderPhone || o.user?.phone || null;
       if (o?.shippingAddress?.phone) return o.shippingAddress.phone;
       if (o?.user?.phone) return o.user.phone;
     }

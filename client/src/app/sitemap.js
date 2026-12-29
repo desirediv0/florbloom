@@ -19,9 +19,13 @@ export default async function sitemap() {
     const entries = [
         { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
         { url: `${SITE_URL}/categories`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+        { url: `${SITE_URL}/flower-subscription`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+        { url: `${SITE_URL}/birthday-wedding-decor`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+        { url: `${SITE_URL}/corporate-gifting`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
         { url: `${SITE_URL}/about`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
         { url: `${SITE_URL}/contact`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
         { url: `${SITE_URL}/faqs`, lastModified: now, changeFrequency: "monthly", priority: 0.4 },
+        ...["shipping-policy", "return-policy", "privacy-policy", "terms"].map((p) => ({ url: `${SITE_URL}/${p}`, lastModified: now, changeFrequency: "yearly", priority: 0.3 })),
         { url: `${SITE_URL}/blog`, lastModified: now, changeFrequency: "daily", priority: 0.7 },
     ];
 

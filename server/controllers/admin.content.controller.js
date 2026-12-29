@@ -825,6 +825,11 @@ const getContactSubmissions = asyncHandler(async (req, res) => {
     if (status) {
       where.status = status;
     }
+    if (req.query.form) where.form = String(req.query.form);
+    const search = String(req.query.search || "").trim();
+    if (search) {
+      where.OR = ["name", "email", "phone", "subject", "message"].map((field) => ({ [field]: { contains: search, mode: "insensitive" } }));
+    }
 
     // Get total count for pagination
     const totalSubmissions = await prisma.contactSubmission.count({ where });

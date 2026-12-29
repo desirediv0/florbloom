@@ -160,7 +160,7 @@ const TestimonialCarousel = () => {
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5 mb-0.5">
                       <p className="  text-gray-900 leading-none">{t.name}</p>
-                      {t.verified && <CheckCircle2 className="w-3.5 h-3.5 text-[#D4AF37] fill-[#D4AF37]/10" />}
+                      {t.verified && <CheckCircle2 className="w-3.5 h-3.5 text-[#8A63C7] fill-[#8A63C7]/10" />}
                     </div>
                     <p className="text-xs text-gray-400 font-medium">
                       {t.role} · {t.city}

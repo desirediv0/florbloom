@@ -536,7 +536,7 @@ export const orders = {
   getOrderById: (orderId: string) => {
     return api.get(`/api/admin/orders/${orderId}`);
   },
-  updateOrderStatus: (orderId: string, data: { status: string }) => {
+  updateOrderStatus: (orderId: string, data: { status: string; notifyCustomer?: boolean }) => {
     return api.patch(`/api/admin/orders/${orderId}/status`, data);
   },
   getCouriersForOrder: (orderId: string) => {
@@ -673,8 +673,9 @@ export const coupons = {
     description?: string;
     discountType: "PERCENTAGE" | "FIXED_AMOUNT";
     discountValue: number;
-    minOrderAmount?: number;
-    maxUses?: number;
+    minOrderAmount?: number | null;
+    maxUses?: number | null;
+    emails?: string;
     startDate: string;
     endDate?: string;
     isActive?: boolean;
@@ -689,8 +690,9 @@ export const coupons = {
       description?: string;
       discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
       discountValue?: number;
-      minOrderAmount?: number;
-      maxUses?: number;
+      minOrderAmount?: number | null;
+      maxUses?: number | null;
+      emails?: string;
       startDate?: string;
       endDate?: string;
       isActive?: boolean;
@@ -731,6 +733,8 @@ export const partners = {
 
 // Reviews Management
 export const reviews = {
+  getReviewEmail: () => api.get("/api/admin/review-email"),
+  saveReviewEmail: (data: { timing: string; delayDays: number; subject: string; message: string }) => api.put("/api/admin/review-email", data),
   getReviews: (
     params: {
       page?: number;
@@ -1624,6 +1628,61 @@ export const checkoutRecommendations = {
   set: (productIds: string[]) => {
     return api.put("/api/admin/checkout-recommendations", { productIds });
   },
+};
+
+// ==================== Add-ons ====================
+export const addOns = {
+  get: () => api.get("/api/admin/add-ons"),
+  /** Each of these products ends up with exactly these add-ons, in this order */
+  set: (productIds: string[], addOnIds: string[]) => api.put("/api/admin/add-ons", { productIds, addOnIds }),
+};
+
+// ==================== Badges ====================
+export const badges = {
+  get: () => api.get("/api/admin/badges"),
+  create: (data: { text: string; bgColor: string; textColor: string }) => api.post("/api/admin/badges", data),
+  update: (id: string, data: { text: string; bgColor: string; textColor: string }) => api.patch(`/api/admin/badges/${id}`, data),
+  remove: (id: string) => api.delete(`/api/admin/badges/${id}`),
+  assign: (productIds: string[], badgeIds: string[]) => api.put("/api/admin/badges/products", { productIds, badgeIds }),
+};
+
+// ==================== Popular searches ====================
+export const popularSearches = {
+  get: () => api.get("/api/admin/popular-searches"),
+  set: (searches: string[]) => api.put("/api/admin/popular-searches", { searches }),
+};
+
+// ==================== Personalisation ====================
+export const personalisation = {
+  get: () => api.get("/api/admin/personalisation"),
+  set: (productIds: string[], settings: unknown) => api.put("/api/admin/personalisation", { productIds, settings }),
+};
+
+// ==================== Delivery ====================
+export const delivery = {
+  get: () => api.get("/api/admin/delivery"),
+  addPincodes: (data: any) => api.post("/api/admin/delivery/pincodes", data),
+  updatePincode: (id: string, data: any) => api.patch(`/api/admin/delivery/pincodes/${id}`, data),
+  deletePincode: (id: string) => api.delete(`/api/admin/delivery/pincodes/${id}`),
+  updateMethod: (id: string, data: any) => api.patch(`/api/admin/delivery/methods/${id}`, data),
+  addSlot: (data: any) => api.post("/api/admin/delivery/slots", data),
+  updateSlot: (id: string, data: any) => api.patch(`/api/admin/delivery/slots/${id}`, data),
+  deleteSlot: (id: string) => api.delete(`/api/admin/delivery/slots/${id}`),
+  setLimit: (data: any) => api.post("/api/admin/delivery/limits", data),
+  deleteLimit: (id: string) => api.delete(`/api/admin/delivery/limits/${id}`),
+};
+
+const MULTIPART = { headers: { "Content-Type": "multipart/form-data" } };
+export const subscriptions = {
+  list: (params: any) => api.get("/api/admin/subscriptions", { params }),
+  setup: () => api.get("/api/admin/subscriptions/setup"),
+  schedule: (params: any) => api.get("/api/admin/subscriptions/schedule", { params }),
+  saveSettings: (data: any) => api.put("/api/admin/subscriptions/settings", data),
+  addPlan: (data: FormData) => api.post("/api/admin/subscriptions/plans", data, MULTIPART),
+  savePlan: (id: string, data: FormData) => api.patch(`/api/admin/subscriptions/plans/${id}`, data, MULTIPART),
+  deletePlan: (id: string) => api.delete(`/api/admin/subscriptions/plans/${id}`),
+  setVisit: (id: string, data: any) => api.patch(`/api/admin/subscriptions/visits/${id}`, data),
+  cancel: (id: string, note: string) => api.patch(`/api/admin/subscriptions/${id}/cancel`, { note }),
 };
 
 // ==================== Email Marketing Services ====================

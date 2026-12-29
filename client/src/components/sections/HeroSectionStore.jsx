@@ -295,7 +295,7 @@ export default function HeroSectionStore() {
               >
                 <button
                   onClick={() => router.push(current.link || "/products")}
-                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-1.5 sm:py-2 bg-gold text-noir text-[10px] sm:text-[12px] font-medium tracking-[0.08em] uppercase rounded-[4px] sm:rounded-[6px] hover:bg-gold-light transition-all duration-300 active:scale-[0.98]"
+                  className="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3 sm:px-6 py-1.5 sm:py-2 bg-gold text-white text-[10px] sm:text-[12px] font-medium tracking-[0.08em] uppercase rounded-[4px] sm:rounded-[6px] hover:bg-gold-dark transition-all duration-300 active:scale-[0.98]"
                   style={{ height: isMobile ? "32px" : "48px" }}
                 >
                   Explore

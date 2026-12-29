@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { lookOf } from "@/lib/storefront";
 import Image from "next/image";
 import { fetchApi } from "@/lib/utils";
 import { AlertCircle, ChevronDown, ChevronLeft, Grid, List, Package } from "lucide-react";
@@ -10,7 +11,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 
 const getImageUrl = (image) => {
     if (!image) return "/placeholder.jpg";
-    if (image.startsWith("http")) return image;
+    if (/^(https?:)?\//.test(image)) return image;
     return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
 };
 
@@ -96,7 +97,7 @@ export default function CategoryPage() {
     if (loading && !category) {
         return (
             <div className="min-h-screen" style={{ background: "#F7FAFC" }}>
-                <div className="py-12 md:py-14" style={{ background: "linear-gradient(135deg, #111111, #1A1A1A)" }}>
+                <div className="py-12 md:py-14" style={{ background: "linear-gradient(135deg, #2A1B40, #35234F)" }}>
                     <div className="max-w-7xl mx-auto px-6 animate-pulse">
                         <div className="h-3 bg-white/10 rounded w-1/4 mb-4" />
                         <div className="h-9 bg-white/15 rounded w-1/2 mb-3" />
@@ -122,71 +123,39 @@ export default function CategoryPage() {
                     </div>
                     <h2 className="text-xl   text-gray-900 mb-2">Category Not Found</h2>
                     <p className="text-gray-500 mb-6">{error}</p>
-                    <Link href="/categories" className="inline-flex items-center px-5 py-2.5 text-white rounded-xl font-semibold hover:opacity-90 transition-all border border-[#D4AF37]/20" style={{ background: "#111111" }}>
-                        <ChevronLeft className="w-4 h-4 mr-1 text-[#D4AF37]" /> Back to Categories
+                    <Link href="/categories" className="inline-flex items-center px-5 py-2.5 text-white rounded-xl font-semibold hover:opacity-90 transition-all border border-[#8A63C7]/20" style={{ background: "#2A1B40" }}>
+                        <ChevronLeft className="w-4 h-4 mr-1 text-[#8A63C7]" /> Back to Categories
                     </Link>
                 </div>
             </div>
         );
     }
 
+    const look = lookOf({ slug, image: category?.image ? getImageUrl(category.image) : null });
+
     return (
         <div className="min-h-screen" style={{ background: "#F7FAFC" }}>
             {/* Hero — full-width banner using the category image as background */}
-            <section
-                className="relative overflow-hidden flex items-end"
-                style={{
-                    minHeight: "clamp(320px, 42vw, 460px)",
-                    background: "linear-gradient(135deg, #111111 0%, #1A1A1A 60%, #222222 100%)",
-                }}
-            >
-                {/* Background image */}
-                {category?.image && (
-                    <Image
-                        src={getImageUrl(category.image)}
-                        alt={category.name || "Collection"}
-                        fill
-                        priority
-                        sizes="100vw"
-                        className="object-cover"
-                    />
+            <section className={`relative overflow-hidden ${look.tint}`}>
+                {look.isPhoto && (
+                    <>
+                        <Image src={look.src} alt="" fill priority sizes="100vw" className="object-cover" />
+                        <div className="absolute inset-0 bg-gradient-to-r from-bloom-ink/85 to-bloom-ink/25" />
+                    </>
                 )}
-
-                {/* Overlays for text legibility */}
-                <div
-                    className="absolute inset-0 pointer-events-none"
-                    style={{
-                        background:
-                            "linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.35) 100%)",
-                    }}
-                />
-                <div className="absolute -top-20 right-0 w-72 h-72 rounded-full opacity-10 pointer-events-none" style={{ background: "radial-gradient(circle, #D4AF37, transparent 70%)" }} />
-
-                <div className="relative z-10 w-full max-w-7xl mx-auto px-6 pb-8 md:pb-12 pt-24">
-                    {/* Breadcrumb */}
-                    <div className="flex items-center text-xs text-white/60 mb-5 gap-2 font-sans">
-                        <Link href="/" className="hover:text-white transition-colors">Home</Link>
-                        <span>/</span>
-                        <Link href="/categories" className="hover:text-white transition-colors">Categories</Link>
-                        <span>/</span>
-                        <span className="text-white/85">{category?.name}</span>
+                <div className={`relative mx-auto flex min-h-[190px] max-w-7xl items-center px-6 py-8 md:min-h-[260px] ${look.isPhoto ? "text-white" : "text-bloom-ink"}`}>
+                    <div className="relative z-10 max-w-[62%] md:max-w-[56%]">
+                        <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-2 text-[14px] opacity-80">
+                            <Link href="/" className="hover:underline">Home</Link>
+                            <span aria-hidden="true">/</span>
+                            <span>{category?.name}</span>
+                        </nav>
+                        <h1 className="font-display text-[38px] leading-tight md:text-[56px]">{category?.name}</h1>
+                        {category?.description && <p className="mt-2 text-[15px] leading-relaxed opacity-85 md:text-[17px]">{category.description}</p>}
                     </div>
-
-                    <div className="font-sans">
-                        <div
-                            className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-3 border uppercase tracking-wider"
-                            style={{ background: "rgba(212,175,55,0.18)", borderColor: "rgba(212,175,55,0.35)", color: "#D4AF37" }}
-                        >
-                            <Package className="w-3 h-3" />
-                            {pagination.total} Products
-                        </div>
-                        <h1 className="text-3xl md:text-5xl font-display text-white mb-2 drop-shadow-sm">
-                            {category?.name}
-                        </h1>
-                        {category?.description && (
-                            <p className="text-white/75 max-w-2xl text-sm md:text-base leading-relaxed drop-shadow-sm">{category.description}</p>
-                        )}
-                    </div>
+                    {!look.isPhoto && (
+                        <Image src={look.src} alt="" width={420} height={420} priority className="absolute -bottom-10 right-2 w-[190px] md:-bottom-16 md:right-10 md:w-[330px]" />
+                    )}
                 </div>
             </section>
 
@@ -242,11 +211,11 @@ export default function CategoryPage() {
                 ) : products.length === 0 ? (
                     <div className="text-center py-16">
                         <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: "rgba(0,94,184,0.08)" }}>
-                            <Package className="w-8 h-8" style={{ color: "#005EB8" }} />
+                            <Package className="w-8 h-8" style={{ color: "#6B46A8" }} />
                         </div>
                         <h2 className="text-xl   mb-2" style={{ color: "#0A2540" }}>No Products Found</h2>
                         <p className="text-gray-500 mb-6">This category doesn&apos;t have any products yet.</p>
-                        <Link href="/products" className="inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold hover:opacity-90 transition-colors border border-[#D4AF37]/30" style={{ background: "#111111" }}>
+                        <Link href="/products" className="inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold hover:opacity-90 transition-colors border border-[#8A63C7]/30" style={{ background: "#2A1B40" }}>
                             Browse All Collections
                         </Link>
                     </div>

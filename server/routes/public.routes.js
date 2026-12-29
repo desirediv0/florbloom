@@ -30,6 +30,12 @@ import { getPublishedBanners } from "../controllers/admin.banner.controller.js";
 import { getActiveFlashSales, getActiveProductSections } from "../controllers/public.controller.js";
 import { getActiveVideoReels } from "../controllers/admin.video-reel.controller.js";
 import { getPublicCheckoutRecommendations } from "../controllers/checkout-recommendation.controller.js";
+import { getProductMarks } from "../controllers/badge.controller.js";
+import { getPopularSearches, getSearchSuggestions } from "../controllers/search.controller.js";
+import { uploadPersonalPhoto, receivePhoto } from "../controllers/personalisation.controller.js";
+import { getPublicAddOns } from "../controllers/addon.controller.js";
+import { deliveryOptions, requestPincode } from "../controllers/delivery.controller.js";
+import { otpRateLimiter, photoRateLimiter } from "../middlewares/rateLimiter.js";
 import { verifyJWTToken, requireSecretAccess } from "../middlewares/auth.middleware.js";
 
 const router = express.Router();
@@ -90,6 +96,13 @@ router.get("/checkout-recommendations", getPublicCheckoutRecommendations);
 
 // Video Reels (Watch and Buy)
 router.get("/video-reels", getActiveVideoReels);
+router.get("/add-ons", getPublicAddOns);
+router.get("/product-marks", getProductMarks);
+router.get("/popular-searches", getPopularSearches);
+router.get("/search-suggestions", getSearchSuggestions);
+router.post("/personalisation/photo", photoRateLimiter, receivePhoto, uploadPersonalPhoto);
+router.get("/delivery/options", deliveryOptions);
+router.post("/delivery/notify", otpRateLimiter, requestPincode);
 
 // Debug endpoint to check DB contents
 router.get("/debug-products", async (req, res) => {

@@ -1149,16 +1149,17 @@
       "clear": "Clear Filters"
     },
     "status": {
-      "pending": "Pending",
-      "processing": "Processing",
-      "shipped": "Shipped",
+      "pending": "New",
+      "processing": "Preparing",
+      "shipped": "Out for Delivery",
       "delivered": "Delivered",
       "cancelled": "Cancelled",
       "refunded": "Refunded",
       "placed": "Order Placed",
       "paid": "Paid",
       "return_approved": "Return Approved",
-      "return_completed": "Return Completed"
+      "return_completed": "Return Completed",
+      "confirmed": "Confirmed"
     },
     "list": {
       "no_orders": "No orders found",
@@ -1208,15 +1209,16 @@
     "actions": {
       "view_details": "View Order Details",
       "update_status": "Update Order Status",
-      "mark_processing": "Mark as Processing",
-      "mark_shipped": "Mark as Shipped",
-      "mark_delivered": "Mark as Delivered",
+      "mark_processing": "Start preparing",
+      "mark_shipped": "Mark out for delivery",
+      "mark_delivered": "Mark as delivered",
       "mark_paid": "Mark Paid",
       "cancel": "Cancel Order",
       "reactivate": "Activate Order",
       "load_error": "Failed to load orders",
       "status_update_success": "Order status updated to {status}",
-      "status_update_error": "Failed to update order status"
+      "status_update_error": "Failed to update order status",
+      "mark_confirmed": "Confirm order"
     }
   },
   "return_requests": {

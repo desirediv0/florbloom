@@ -34,20 +34,20 @@ export default function WhyUsPage() {
   return (
     <div className="min-h-screen bg-[#070707] text-[#F3F4F6]">
       {/* ── Hero Section ── */}
-      <section className="relative py-24 md:py-32 overflow-hidden border-b border-[#1A1A1A]">
+      <section className="relative py-24 md:py-32 overflow-hidden border-b border-[#35234F]">
         {/* Gradients */}
         <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] rounded-full bg-[#B8976A]/5 blur-[120px]" />
-          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full bg-[#B8976A]/3 blur-[120px]" />
+          <div className="absolute top-0 right-1/4 w-[500px] h-[500px] rounded-full bg-[#8A63C7]/5 blur-[120px]" />
+          <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full bg-[#8A63C7]/3 blur-[120px]" />
         </div>
 
         <div className="relative z-10 max-w-5xl mx-auto px-6 text-center">
-          <span className="text-[11px] uppercase tracking-[0.3em] text-[#B8976A] font-semibold mb-4 block">
+          <span className="text-[11px] uppercase tracking-[0.3em] text-[#8A63C7] font-semibold mb-4 block">
             The Florbloom Difference
           </span>
           <h1 className="font-display text-4xl md:text-6xl text-white mb-6 leading-tight font-medium">
             The Art of <br />
-            <span className="italic font-light text-[#B8976A]">Quiet Luxury</span>
+            <span className="italic font-light text-[#8A63C7]">Quiet Luxury</span>
           </h1>
           <p className="text-[#9CA3AF] text-base md:text-lg max-w-2xl mx-auto font-light leading-relaxed">
             Florbloom stands for quality products, honest service and packaging made with care.
@@ -56,12 +56,12 @@ export default function WhyUsPage() {
       </section>
 
       {/* ── Stats Bar ── */}
-      <section className="bg-[#0C0C0C] border-b border-[#1A1A1A]">
+      <section className="bg-[#0C0C0C] border-b border-[#35234F]">
         <div className="max-w-6xl mx-auto px-6 py-12">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
             {STATS.map((stat, i) => (
               <div key={i} className="space-y-1">
-                <p className="font-display text-3xl md:text-4xl font-light text-[#B8976A]">
+                <p className="font-display text-3xl md:text-4xl font-light text-[#8A63C7]">
                   {stat.value}
                 </p>
                 <p className="text-[11px] uppercase tracking-wider text-[#6B7280]">
@@ -89,10 +89,10 @@ export default function WhyUsPage() {
             {REASONS.map((reason, i) => (
               <div
                 key={i}
-                className="group bg-[#0C0C0C] rounded-xl p-8 border border-[#1A1A1A] transition-all duration-300 hover:border-[#B8976A]/40 hover:bg-[#121212] hover:-translate-y-1"
+                className="group bg-[#0C0C0C] rounded-xl p-8 border border-[#35234F] transition-all duration-300 hover:border-[#8A63C7]/40 hover:bg-[#121212] hover:-translate-y-1"
               >
-                <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-6 bg-[#1A1A1A] transition-all duration-300 group-hover:bg-[#B8976A]/10">
-                  <reason.icon className="h-5 w-5 text-[#B8976A] transition-transform duration-300 group-hover:scale-110" />
+                <div className="w-12 h-12 rounded-lg flex items-center justify-center mb-6 bg-[#35234F] transition-all duration-300 group-hover:bg-[#8A63C7]/10">
+                  <reason.icon className="h-5 w-5 text-[#8A63C7] transition-transform duration-300 group-hover:scale-110" />
                 </div>
                 <h3 className="font-display text-lg text-white mb-3 font-medium">
                   {reason.title}
@@ -107,7 +107,7 @@ export default function WhyUsPage() {
       </section>
 
       {/* ── Comparison Table Section ── */}
-      <section className="py-20 bg-[#0C0C0C] border-y border-[#1A1A1A]">
+      <section className="py-20 bg-[#0C0C0C] border-y border-[#35234F]">
         <div className="max-w-4xl mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="font-display text-2xl md:text-3xl text-white font-medium mb-3">
@@ -116,16 +116,16 @@ export default function WhyUsPage() {
             <p className="text-xs text-[#6B7280]">How we deliver true value and quality</p>
           </div>
 
-          <div className="overflow-x-auto border border-[#1A1A1A] rounded-xl">
+          <div className="overflow-x-auto border border-[#35234F] rounded-xl">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
-                <tr className="border-b border-[#1A1A1A] bg-[#121212]">
+                <tr className="border-b border-[#35234F] bg-[#121212]">
                   <th className="p-4 font-semibold text-white">What You Get</th>
-                  <th className="p-4 font-semibold text-[#B8976A]">Florbloom</th>
+                  <th className="p-4 font-semibold text-[#8A63C7]">Florbloom</th>
                   <th className="p-4 font-semibold text-stone-500">Other Stores</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#1A1A1A]">
+              <tbody className="divide-y divide-[#35234F]">
                 <tr>
                   <td className="p-4 font-medium text-white">Quality</td>
                   <td className="p-4 text-[#E5E7EB] font-light">Checked before dispatch</td>
@@ -153,7 +153,7 @@ export default function WhyUsPage() {
       </section>
 
       {/* ── Premium CTA ── */}
-      <section className="py-24 bg-[#090909] border-t border-[#1A1A1A]">
+      <section className="py-24 bg-[#090909] border-t border-[#35234F]">
         <div className="max-w-4xl mx-auto px-6 text-center relative overflow-hidden">
           <div className="relative z-10 space-y-6">
             <h2 className="font-display text-3xl md:text-4xl text-white font-medium">
@@ -165,13 +165,13 @@ export default function WhyUsPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
               <Link
                 href="/products"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-noir bg-[#B8976A] hover:bg-[#c9a77a] transition-all duration-300 rounded-md"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-noir bg-[#8A63C7] hover:bg-[#c9a77a] transition-all duration-300 rounded-md"
               >
                 Explore Collection <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/product-finder"
-                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#B8976A] border border-[#B8976A]/40 hover:border-[#B8976A] hover:bg-[#B8976A]/5 transition-all duration-300 rounded-md"
+                className="inline-flex items-center justify-center gap-2 px-8 py-3.5 text-xs font-semibold uppercase tracking-wider text-[#8A63C7] border border-[#8A63C7]/40 hover:border-[#8A63C7] hover:bg-[#8A63C7]/5 transition-all duration-300 rounded-md"
               >
                 Try the Product Finder
               </Link>

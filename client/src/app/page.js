@@ -1,47 +1,44 @@
-import HeroSectionStore from "@/components/sections/HeroSectionStore";
-import CategoryGrid from "@/components/sections/CategoryGrid";
-import WatchAndBuySection from "@/components/sections/WatchAndBuySection";
-import NewArrivals from "@/components/sections/NewArrivals";
-import ProductFinderSection from "@/components/sections/ProductFinderSection";
-import FeaturedProducts from "@/components/sections/FeaturedProducts";
-import TrustBadgesSection from "@/components/sections/TrustBadgesSection";
-import HomeFAQSection from "@/components/sections/HomeFAQSection";
-import JoinTheCultSection from "@/components/sections/JoinTheCultSection";
+import CategoryStrip from "@/components/home/CategoryStrip";
+import DeliveryTimes from "@/components/home/DeliveryTimes";
+import Faq from "@/components/home/Faq";
+import Favourites from "@/components/home/Favourites";
+import GiftsFor from "@/components/home/GiftsFor";
+import HeroCarousel from "@/components/home/HeroCarousel";
+import LuxeBand from "@/components/home/LuxeBand";
+import MoreWays from "@/components/home/MoreWays";
+import Occasions from "@/components/home/Occasions";
+import VideoStories from "@/components/home/VideoStories";
+import { splitCategories } from "@/lib/storefront";
+import { hasGiftFinder, loadPublic } from "@/lib/server-data";
 
 export const metadata = {
-  title: "FLORBLOOM — Online Store",
-  description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
+  title: "FLORBLOOM — Flowers, Cakes & Gifts in Delhi and Gurugram",
+  description: "Flowers, cakes, plants and personalised gifts with same-day, midnight and fixed-time delivery in Delhi and Gurugram.",
 };
 
-export default function Home() {
+export default async function Home() {
+  const [categoryData, bannerData, productData, reelData, finder] = await Promise.all([
+    loadPublic("/public/categories-with-subcategories"),
+    loadPublic("/public/banners"),
+    loadPublic("/public/products?featured=true&limit=40"),
+    loadPublic("/public/video-reels"),
+    hasGiftFinder(),
+  ]);
+  const { shop, occasions, people } = splitCategories(categoryData?.categories);
+
   return (
-    <main>
-      {/* 1. Banner */}
-      <HeroSectionStore />
-
-      {/* 2. Product Finder */}
-      <ProductFinderSection />
-
-      {/* 3. Shop By Collection */}
-      <CategoryGrid />
-
-      {/* 4. Watch & Buy */}
-      <WatchAndBuySection />
-
-      {/* 5. New Arrivals */}
-      <NewArrivals />
-
-      {/* 6. Featured Products */}
-      <FeaturedProducts />
-
-      {/* 7. The Florbloom Promise */}
-      <TrustBadgesSection />
-
-      {/* 8. FAQ */}
-      <HomeFAQSection />
-
-      {/* 9. Join The Cult / Footer precedes */}
-      <JoinTheCultSection />
-    </main>
+    <div className="bg-white">
+      <h1 className="sr-only">Florbloom: flowers, cakes and gifts delivered in Delhi and Gurugram</h1>
+      <CategoryStrip categories={shop} />
+      <HeroCarousel banners={(bannerData?.banners || []).filter((b) => b.desktopImage || b.mobileImage)} />
+      <Occasions occasions={occasions} />
+      <Favourites products={productData?.products || []} categories={shop} />
+      <DeliveryTimes />
+      <GiftsFor people={people} />
+      <LuxeBand />
+      <VideoStories stories={reelData?.reels || []} />
+      <MoreWays hasFinder={finder} />
+      <Faq />
+    </div>
   );
 }

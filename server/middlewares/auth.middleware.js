@@ -58,6 +58,12 @@ export const verifyJWTToken = asyncHandler(async (req, res, next) => {
   }
 });
 
+/** Sets req.user when the customer is signed in, and lets everyone else through */
+export const readUser = (req, res, next) =>
+  req.cookies?.accessToken || req.headers?.authorization
+    ? verifyJWTToken(req, res, () => next()) // an expired sign-in counts as a guest
+    : next();
+
 // Admin authentication middleware
 export const isAdmin = asyncHandler(async (req, res, next) => {
   try {

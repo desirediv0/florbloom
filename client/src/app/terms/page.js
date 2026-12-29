@@ -1,149 +1,38 @@
-import Link from "next/link";
-import { PageHero } from "@/components/ui/PageHero";
-import { Gavel, ShieldCheck, CreditCard } from "lucide-react";
+import PolicyPage, { A, BusinessDetails, List } from "@/components/policy/PolicyPage";
 
 export const metadata = {
-    title: "Terms & Conditions | Florbloom",
-    description: "Read Florbloom's Terms of Use, customised order policies, and secure purchasing agreements in compliance with Razorpay standards.",
+  title: "Terms & Conditions | Florbloom",
+  description: "The terms for ordering flowers, cakes, plants and personalised gifts from Florbloom.",
+  alternates: { canonical: "/terms" },
 };
 
-const provisions = [
-    {
-        icon: Gavel,
-        title: "Product Information",
-        description: "We describe and photograph every product as accurately as we can. Small variations may occur."
-    },
-    {
-        icon: ShieldCheck,
-        title: "Customized Orders",
-        description: "We need all your choices and details confirmed before starting work on a customized order."
-    },
-    {
-        icon: CreditCard,
-        title: "Secure Payment Routing",
-        description: "All payments are securely processed through PCI-DSS compliant infrastructure with no storage of sensitive credentials."
-    }
+const SECTIONS = [
+  { title: "Using the site", body: <p>You must be 18 or older to order. Please give correct details, keep your password and sign-in codes to yourself, and tell us if someone else has used your account.</p> },
+  { title: "Orders", body: <>
+    <p>When you place an order, we send you an email to say we have received it. The order is accepted when we confirm it. We may refuse or cancel an order, for example if an item is not available, the address is outside our area, the price was clearly wrong, or we suspect misuse. You then get back anything you paid.</p>
+  </> },
+  { title: "Prices and payment", body: <>
+    <p>Prices are in Indian rupees. The delivery charge and any discount are shown before you place the order. A price change does not affect orders you have already placed.</p>
+    <p>The ways to pay are shown at checkout. For Cash on Delivery, please keep the amount ready. Gifts sent to someone else must be paid online, so the receiver is never asked for money.</p>
+  </> },
+  { title: "Products and photos", body: <p>Flowers, cakes and handmade items differ a little from their photos. We may replace a flower that is out of season with a similar one of the same or higher value, and we contact you first if the change is a big one. Vases, stands and props in photos are included only if the description says so.</p> },
+  { title: "Allergies and care", body: <p>Cakes and chocolates may contain or have touched milk, nuts, wheat, soy or egg, including eggless cakes. Some flowers and plants are harmful if eaten, so keep them away from children and pets. Please ask us before ordering if someone has an allergy.</p> },
+  { title: "Personalised gifts and card messages", body: <>
+    <p>We print text as you type it, so please check the spelling. By sending us text, photos or links, you confirm that you may use them and you allow us to use them to make your order.</p>
+    <p>We may refuse anything that is illegal, hateful, threatening or sexual, or that uses someone&apos;s photo without permission. You may send a gift without showing your name, but not to trouble or frighten someone.</p>
+  </> },
+  { title: "Delivery, cancellation and refunds", body: <p>These are covered in our <A href="/shipping-policy">Delivery Policy</A> and <A href="/return-policy">Refund &amp; Cancellation Policy</A>, which are part of these terms.</p> },
+  { title: "Vouchers and offers", body: <List items={["Each code has its own rules, such as a minimum order or an end date.", "A voucher given to your email address is for you only and works once.", "Vouchers cannot be exchanged for cash.", "We may withdraw a code that is misused."]} /> },
+  { title: "Reviews", body: <p>Reviews must be your own honest opinion of something you received. We may decide not to show reviews that are abusive, false or not about the product. By posting a review, you allow us to show it with your name and photos on our site.</p> },
+  { title: "Flower subscriptions", body: <p>You pay for all deliveries at the start, and delivery is included in the price. A subscription ends with its last delivery and does not renew by itself. Our florists choose the flowers for each delivery. Moving a delivery and stopping early are covered in our <A href="/return-policy#flower-subscriptions">Refund &amp; Cancellation Policy</A>.</p> },
+  { title: "Corporate orders and event decor", body: <p>Sending an enquiry does not book anything. The price, date and payment terms are the ones we agree with you in writing.</p> },
+  { title: "Our content", body: <p>The Florbloom name, logo, designs, photos and text belong to us or to people who allow us to use them. Please do not copy them for business use without asking.</p> },
+  { title: "Our responsibility", body: <p>If something goes wrong with an order, we put it right as described in our refund policy. As far as the law allows, we are not responsible for more than the amount you paid for that order, or for problems caused by things we cannot control, such as extreme weather, strikes or road closures. Nothing here takes away the rights you have as a consumer.</p> },
+  { title: "Law and disputes", body: <p>Indian law applies to these terms. Please contact us first, so we can try to solve the problem. If that does not work, the courts in Delhi can decide, and you can always go to the consumer commission for your area.</p> },
+  { title: "Changes to these terms", body: <p>We may update these terms. The version on this page on the day you order applies to that order.</p> },
+  { title: "Contact and complaints", body: <BusinessDetails /> },
 ];
 
 export default function TermsPage() {
-    return (
-        <div className="bg-slate-50 min-h-screen font-sans">
-            <PageHero
-                title="Terms & Conditions"
-                description="User agreement, customized orders, payments and product information"
-                breadcrumbs={[{ label: "Terms & Conditions" }]}
-                variant="default"
-                size="sm"
-            />
-
-            <section className="py-16 px-6 sm:px-8 lg:px-12">
-                <div className="max-w-4xl mx-auto">
-
-                    {/* Key terms grid */}
-                    <div className="grid md:grid-cols-3 gap-6 mb-12">
-                        {provisions.map((item, index) => (
-                            <div key={index} className="bg-white rounded-2xl p-6 border border-[#E5E7EB] shadow-sm flex flex-col items-center text-center">
-                                <div className="w-12 h-12 bg-green-50 text-[#003E29] rounded-xl flex items-center justify-center mb-4">
-                                    <item.icon className="h-5.5 w-5.5" />
-                                </div>
-                                <h3 className="font-display text-slate-900 text-sm mb-2">{item.title}</h3>
-                                <p className="text-slate-500 text-[11px] leading-relaxed">{item.description}</p>
-                            </div>
-                        ))}
-                    </div>
-
-                    {/* Terms Details */}
-                    <div className="bg-white rounded-3xl p-8 md:p-12 border border-[#E5E7EB] shadow-sm space-y-10">
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                User Agreement & Acceptance
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed">
-                                By visiting Florbloom, registering an account, purchasing items, submitting queries, or confirming customized orders, you explicitly accept these Terms and Conditions. These terms govern your use of the website and constitute a binding legal agreement between you and Florbloom. If you do not agree to these terms, please do not use the platform.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#D4AF37] rounded-full" />
-                                Customized Orders
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                For all customized or personalized orders:
-                            </p>
-                            <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
-                                <li>All custom details must be confirmed by the buyer.</li>
-                                <li>Once work on a customized order begins, it cannot be changed or cancelled.</li>
-                                <li>We reserve the right to cancel and refund any order if the required materials are unavailable.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                Payments, Fees & Secure Processing
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed mb-3">
-                                Online transactions on Florbloom are processed using secure payment gateway infrastructure:
-                            </p>
-                            <ul className="space-y-2 pl-5 list-disc text-xs md:text-sm text-slate-600">
-                                <li>We accept major Credit Cards, Debit Cards, Net Banking, UPI, and authorized Wallets.</li>
-                                <li>All payments are billed in Indian Rupees (INR). You agree to pay the complete price listed at checkout, including any shipping fees.</li>
-                                <li>In the event of payment failure or technical error, the transaction may be rolled back, and any debited amount will be refunded directly within 5–7 business days.</li>
-                            </ul>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#D4AF37] rounded-full" />
-                                Product Returns &amp; Refund Policy
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed">
-                                Please refer to our{" "}
-                                <Link href="/return-policy" className="text-[#4A2478] font-semibold underline hover:text-[#38195E]">
-                                    Returns and Refund policy
-                                </Link>.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#003E29] rounded-full" />
-                                Product Disclaimer
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed">
-                                Product information and images on Florbloom are for reference. Actual colours and finishes may vary slightly.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h2 className="font-display text-xl text-slate-900 mb-4 pb-2 border-b border-slate-100 flex items-center gap-2">
-                                <span className="w-1.5 h-5 bg-[#D4AF37] rounded-full" />
-                                Governing Law & Jurisdiction
-                            </h2>
-                            <p className="text-slate-600 text-sm leading-relaxed">
-                                These Terms and Conditions and any transactions executed on this platform shall be governed by and construed in accordance with the laws of India. Any disputes arising out of or in connection with these terms shall be subject to the exclusive jurisdiction of the courts in Your City, India.
-                            </p>
-                        </div>
-
-                        <div className="pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-6">
-                            <div>
-                                <p className="text-sm   text-slate-800">Have questions about our terms?</p>
-                                <p className="text-xs text-slate-500 mt-0.5">Our support desk is active daily to resolve your queries.</p>
-                            </div>
-                            <a
-                                href="mailto:admin@yourdomain.com"
-                                className="text-xs   text-[#003E29] bg-green-50 px-4 py-2.5 rounded-xl border border-green-100 hover:bg-green-100 transition-colors"
-                            >
-                                admin@yourdomain.com
-                            </a>
-                        </div>
-
-                    </div>
-                </div>
-            </section>
-        </div>
-    );
+  return <PolicyPage href="/terms" title="Terms & Conditions" intro="These terms apply when you use this site or order from Florbloom." sections={SECTIONS} />;
 }

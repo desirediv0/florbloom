@@ -21,7 +21,7 @@ export function BlogCard({ post }) {
             </Link>
             <div className="mt-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.2em] text-stone">
                 {category && (
-                    <Link href={`/blog/category/${category.slug}`} className="font-medium hover:text-noir" style={{ color: "#B8976A" }}>
+                    <Link href={`/blog/category/${category.slug}`} className="font-medium hover:text-noir" style={{ color: "#8A63C7" }}>
                         {category.name}
                     </Link>
                 )}
@@ -41,7 +41,7 @@ export function BlogCard({ post }) {
 export function BlogHeader({ eyebrow = "The Journal", title, description }) {
     return (
         <header className="mx-auto max-w-3xl px-4 pb-10 pt-14 text-center sm:pt-20">
-            <p className="text-[10px] uppercase tracking-[0.35em]" style={{ color: "#B8976A" }}>{eyebrow}</p>
+            <p className="text-[10px] uppercase tracking-[0.35em]" style={{ color: "#8A63C7" }}>{eyebrow}</p>
             <h1 className="mt-3 font-display text-3xl text-noir sm:text-5xl">{title}</h1>
             {description && <p className="mx-auto mt-4 max-w-2xl text-[15px] font-light leading-relaxed text-stone">{description}</p>}
         </header>

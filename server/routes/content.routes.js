@@ -10,6 +10,8 @@ import {
   getContactInfo,
 } from "../controllers/content.controller.js";
 
+import { enquiryRateLimiter } from "../middlewares/rateLimiter.js";
+
 const router = Router();
 
 // Blog routes for public access
@@ -25,7 +27,7 @@ router.get("/pages/shipping", getShippingPolicy);
 router.get("/faqs", getFaqs);
 
 // Contact routes
-router.post("/contact", submitContactForm);
+router.post("/contact", enquiryRateLimiter, submitContactForm);
 router.get("/contact-info", getContactInfo);
 
 export default router;

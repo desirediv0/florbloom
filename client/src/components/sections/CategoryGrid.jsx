@@ -54,7 +54,7 @@ const HeroCategoryCard = ({ category }) => {
           <div className="flex items-center gap-2 mb-4">
             <span
               className="inline-block px-3 py-1.5 text-[9px] uppercase tracking-[0.25em] font-medium"
-              style={{ backgroundColor: "rgba(184,151,106,0.9)", color: "#fff", borderRadius: "3px" }}
+              style={{ backgroundColor: "rgba(138,99,199,0.9)", color: "#fff", borderRadius: "3px" }}
             >
               {productCount > 0 ? `${productCount} ${productCount === 1 ? "piece" : "pieces"}` : "Explore"}
             </span>
@@ -129,7 +129,7 @@ const SmallCategoryCard = ({ category, index }) => {
           <div className="flex items-center gap-2 mb-2.5">
             <span
               className="inline-block px-2.5 py-1 text-[8px] uppercase tracking-[0.2em] font-medium"
-              style={{ backgroundColor: "rgba(184,151,106,0.85)", color: "#fff", borderRadius: "3px" }}
+              style={{ backgroundColor: "rgba(138,99,199,0.85)", color: "#fff", borderRadius: "3px" }}
             >
               {productCount > 0 ? `${productCount} pieces` : "Explore"}
             </span>

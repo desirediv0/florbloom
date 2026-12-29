@@ -32,6 +32,7 @@ import {
   IconRefresh
 } from "@tabler/icons-react";
 import { toast } from "sonner";
+import { fetchApi } from "@/lib/utils";
 import Reveal from "@/components/ui/Reveal";
 
 export default function CorporateGiftingPage() {
@@ -42,18 +43,31 @@ export default function CorporateGiftingPage() {
     email: "",
     phone: "",
     quantity: "50-100",
+    budget: "",
+    requiredDate: "",
     message: ""
   });
   const [submitted, setSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   const scrollToForm = () => {
     formRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setSubmitted(true);
-    toast.success("Thank you! Our Corporate Gifting Concierge will reach out to you shortly.");
+    setSending(true);
+    setError("");
+    try {
+      await fetchApi("/content/contact", { method: "POST", body: JSON.stringify({ ...formData, form: "corporate" }) });
+      setSubmitted(true);
+      toast.success("Thank you! We have received your request.");
+    } catch (err) {
+      setError(err.message || "Your request could not be sent. Please try again.");
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -69,7 +83,7 @@ export default function CorporateGiftingPage() {
         />
         <div
           className="absolute -bottom-32 -right-32 w-[32rem] h-[32rem] rounded-full blur-3xl opacity-50 pointer-events-none"
-          style={{ background: "radial-gradient(circle, rgba(184, 151, 106, 0.25) 0%, transparent 70%)" }}
+          style={{ background: "radial-gradient(circle, rgba(138,99,199, 0.25) 0%, transparent 70%)" }}
         />
 
         <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-16 w-full relative z-10">
@@ -78,8 +92,8 @@ export default function CorporateGiftingPage() {
             {/* Left Column Content */}
             <div className="lg:col-span-7 space-y-7 text-center lg:text-left">
               <Reveal>
-                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#B8976A]/40 bg-white/80 backdrop-blur-md text-[#5B308C] text-xs font-semibold uppercase tracking-[0.25em] shadow-sm">
-                  <IconSparkles className="w-3.5 h-3.5 text-[#B8976A]" />
+                <div className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full border border-[#8A63C7]/40 bg-white/80 backdrop-blur-md text-[#5B308C] text-xs font-semibold uppercase tracking-[0.25em] shadow-sm">
+                  <IconSparkles className="w-3.5 h-3.5 text-[#8A63C7]" />
                   Corporate Gifting
                 </div>
               </Reveal>
@@ -94,11 +108,11 @@ export default function CorporateGiftingPage() {
               {/* Thin Gold Divider & Subheading */}
               <Reveal delay={0.15}>
                 <div className="flex items-center justify-center lg:justify-start gap-4">
-                  <span className="h-px w-12 bg-[#B8976A]" />
+                  <span className="h-px w-12 bg-[#8A63C7]" />
                   <h2 className="text-xs sm:text-sm uppercase tracking-[0.3em] font-bold text-[#7E52BC]">
                     Thoughtful Gifts for Teams and Clients
                   </h2>
-                  <span className="h-px w-12 bg-[#B8976A] hidden sm:block" />
+                  <span className="h-px w-12 bg-[#8A63C7] hidden sm:block" />
                 </div>
               </Reveal>
 
@@ -113,7 +127,7 @@ export default function CorporateGiftingPage() {
                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-2">
                   {["Custom Branding", "Bulk Orders", "Dedicated Support"].map((badge, idx) => (
                     <span key={idx} className="inline-flex items-center gap-1.5 px-3 py-1 bg-white/90 border border-[#E0D0F5] text-[#7048A0] text-[11px] font-semibold uppercase tracking-wider rounded-full shadow-2xs">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#B8976A]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#8A63C7]" />
                       {badge}
                     </span>
                   ))}
@@ -131,7 +145,7 @@ export default function CorporateGiftingPage() {
                   ].map((chip) => (
                     <span
                       key={chip}
-                      className="px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#D9C8F5] text-[#4A267A] text-[11px] font-semibold tracking-wider rounded-full shadow-sm hover:border-[#B8976A] hover:bg-white transition-all duration-300"
+                      className="px-4 py-2 bg-white/80 backdrop-blur-sm border border-[#D9C8F5] text-[#4A267A] text-[11px] font-semibold tracking-wider rounded-full shadow-sm hover:border-[#8A63C7] hover:bg-white transition-all duration-300"
                     >
                       {chip}
                     </span>
@@ -147,7 +161,7 @@ export default function CorporateGiftingPage() {
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-3 px-8 py-4 bg-[#4A2478] hover:bg-[#38195E] text-white text-xs uppercase tracking-[0.2em] font-medium rounded-full shadow-xl shadow-[#4A2478]/25 hover:shadow-2xl transition-all duration-300 group"
                   >
                     Explore Corporate Gifting
-                    <IconArrowRight className="w-4 h-4 text-[#EAD5AB] group-hover:translate-x-1 transition-transform" />
+                    <IconArrowRight className="w-4 h-4 text-[#D9C7F5] group-hover:translate-x-1 transition-transform" />
                   </button>
                 </div>
               </Reveal>
@@ -171,7 +185,7 @@ export default function CorporateGiftingPage() {
 
                     {/* Bottom floating badge */}
                     <div className="absolute bottom-3 left-3 right-3 p-3 rounded-xl bg-white/90 backdrop-blur-md border border-white/80 shadow-lg text-center z-10">
-                      <span className="text-[10px] uppercase tracking-[0.25em] text-[#B8976A] font-bold block mb-0.5">
+                      <span className="text-[10px] uppercase tracking-[0.25em] text-[#8A63C7] font-bold block mb-0.5">
                         Custom Branding
                       </span>
                       <p className="font-serif text-xs sm:text-sm text-[#240E42] font-semibold">
@@ -194,13 +208,13 @@ export default function CorporateGiftingPage() {
 
           <Reveal>
             <div className="text-center mb-16 space-y-3">
-              <span className="text-xs uppercase tracking-[0.35em] text-[#B8976A] font-bold block">
+              <span className="text-xs uppercase tracking-[0.35em] text-[#8A63C7] font-bold block">
                 About Florbloom
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
                 OUR STORY
               </h2>
-              <div className="w-16 h-px bg-[#B8976A] mx-auto" />
+              <div className="w-16 h-px bg-[#8A63C7] mx-auto" />
             </div>
           </Reveal>
 
@@ -259,11 +273,11 @@ export default function CorporateGiftingPage() {
               </Reveal>
 
               <Reveal delay={0.2}>
-                <div className="p-6 rounded-2xl bg-white border border-[#B8976A]/40 shadow-sm text-center space-y-2">
+                <div className="p-6 rounded-2xl bg-white border border-[#8A63C7]/40 shadow-sm text-center space-y-2">
                   <p className="font-serif text-xs sm:text-sm italic text-[#3C1D68] leading-relaxed">
                     &quot;When you choose Florbloom, you don&apos;t just choose a gift. You choose thought, care and quality.&quot;
                   </p>
-                  <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#B8976A] block">
+                  <span className="text-[10px] uppercase tracking-[0.2em] font-bold text-[#8A63C7] block">
                     LET&apos;S MAKE GIFTING MEANINGFUL
                   </span>
                 </div>
@@ -279,7 +293,7 @@ export default function CorporateGiftingPage() {
 
           <Reveal>
             <div className="text-center space-y-3">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#B8976A] font-bold block">
+              <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-bold block">
                 OUR UNIQUE SELLING PROPOSITION
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
@@ -288,7 +302,7 @@ export default function CorporateGiftingPage() {
               <p className="text-sm sm:text-base text-[#5C457A] max-w-xl mx-auto font-light">
                 GIFTS THAT REPRESENT YOUR BRAND, YOUR VALUES & YOUR STORY.
               </p>
-              <div className="w-16 h-px bg-[#B8976A] mx-auto mt-4" />
+              <div className="w-16 h-px bg-[#8A63C7] mx-auto mt-4" />
             </div>
           </Reveal>
 
@@ -329,7 +343,7 @@ export default function CorporateGiftingPage() {
               const Icon = item.icon;
               return (
                 <Reveal key={item.title} delay={idx * 0.07}>
-                  <div className="bg-white/90 backdrop-blur-sm p-8 rounded-3xl border border-[#E7DAFA] shadow-sm hover:shadow-xl hover:border-[#B8976A] transition-all duration-500 h-full flex flex-col justify-between group">
+                  <div className="bg-white/90 backdrop-blur-sm p-8 rounded-3xl border border-[#E7DAFA] shadow-sm hover:shadow-xl hover:border-[#8A63C7] transition-all duration-500 h-full flex flex-col justify-between group">
                     <div>
                       <div className="w-12 h-12 rounded-2xl bg-[#F3EAFC] text-[#5B308C] flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-[#4A2478] group-hover:text-white transition-all duration-300">
                         <Icon className="w-6 h-6" />
@@ -361,7 +375,7 @@ export default function CorporateGiftingPage() {
                 </div>
                 <div className="px-3">
                   <span className="text-xs font-bold uppercase text-[#3C1D68] block">PAN-INDIA DELIVERY</span>
-                  <p className="text-[11px] text-[#634E7D] mt-1 font-light">Safe, timely and reliable shipping across India.</p>
+                  <p className="text-[11px] text-[#634E7D] mt-1 font-light">Delivered by us in Delhi and Gurugram.</p>
                 </div>
                 <div className="px-3">
                   <span className="text-xs font-bold uppercase text-[#3C1D68] block">QUALITY ASSURANCE</span>
@@ -391,7 +405,7 @@ export default function CorporateGiftingPage() {
 
           <Reveal>
             <div className="text-center space-y-3">
-              <span className="text-xs uppercase tracking-[0.35em] text-[#B8976A] font-bold block">
+              <span className="text-xs uppercase tracking-[0.35em] text-[#8A63C7] font-bold block">
                 From Brief to Delivery
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
@@ -400,7 +414,7 @@ export default function CorporateGiftingPage() {
               <p className="text-sm text-[#5C457A] font-light">
                 A seamless journey from idea to unforgettable corporate gifting.
               </p>
-              <div className="w-16 h-px bg-[#B8976A] mx-auto mt-4" />
+              <div className="w-16 h-px bg-[#8A63C7] mx-auto mt-4" />
             </div>
           </Reveal>
 
@@ -442,7 +456,7 @@ export default function CorporateGiftingPage() {
                     <ul className="space-y-2 pt-2">
                       {step.points.map((pt, pIdx) => (
                         <li key={pIdx} className="flex items-start gap-2 text-xs text-[#5C4D73] font-light">
-                          <IconCircleCheck className="w-3.5 h-3.5 text-[#B8976A] shrink-0 mt-0.5" />
+                          <IconCircleCheck className="w-3.5 h-3.5 text-[#8A63C7] shrink-0 mt-0.5" />
                           <span>{pt}</span>
                         </li>
                       ))}
@@ -464,7 +478,7 @@ export default function CorporateGiftingPage() {
 
           <Reveal>
             <div className="text-center space-y-3">
-              <span className="text-xs uppercase tracking-[0.35em] text-[#B8976A] font-bold block">
+              <span className="text-xs uppercase tracking-[0.35em] text-[#8A63C7] font-bold block">
                 Choose Your Gift Format
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl md:text-5xl text-[#240E42]">
@@ -473,7 +487,7 @@ export default function CorporateGiftingPage() {
               <p className="text-sm text-[#5C457A] font-light">
                 Pick the option that suits your occasion. We can adjust the contents to your budget.
               </p>
-              <div className="w-16 h-px bg-[#B8976A] mx-auto mt-4" />
+              <div className="w-16 h-px bg-[#8A63C7] mx-auto mt-4" />
             </div>
           </Reveal>
 
@@ -508,8 +522,8 @@ export default function CorporateGiftingPage() {
 
 
             <Reveal delay={0.2}>
-              <div className="bg-gradient-to-b from-white to-[#F8F2FF] p-8 rounded-3xl border-2 border-[#B8976A] shadow-lg relative space-y-6 h-full flex flex-col justify-between">
-                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#B8976A] text-white text-[10px] uppercase tracking-widest px-4 py-1 rounded-full font-bold shadow">
+              <div className="bg-gradient-to-b from-white to-[#F8F2FF] p-8 rounded-3xl border-2 border-[#8A63C7] shadow-lg relative space-y-6 h-full flex flex-col justify-between">
+                <span className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#8A63C7] text-white text-[10px] uppercase tracking-widest px-4 py-1 rounded-full font-bold shadow">
                   Most Preferred Choice
                 </span>
                 <div className="space-y-4 pt-2">
@@ -591,7 +605,7 @@ export default function CorporateGiftingPage() {
         <div className="max-w-4xl mx-auto px-5 sm:px-8">
           <div className="bg-white rounded-3xl p-8 sm:p-14 border border-[#E0D0FA] shadow-2xl">
             <div className="text-center mb-10 space-y-3">
-              <span className="text-xs uppercase tracking-[0.3em] text-[#B8976A] font-bold block">
+              <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-bold block">
                 Corporate Relations Concierge
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#240E42]">
@@ -609,17 +623,18 @@ export default function CorporateGiftingPage() {
                 </div>
                 <h3 className="font-serif text-2xl text-[#240E42]">Inquiry Received</h3>
                 <p className="text-sm text-[#5C4D73] max-w-md mx-auto">
-                  Thank you for connecting with Florbloom. Our corporate gifting manager will reach out within 24 hours.
+                  Thank you for connecting with Florbloom. We have received your request and will contact you soon.
                 </p>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Full Name *</label>
+                    <label htmlFor="corp-name" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Full Name *</label>
                     <input
                       type="text"
                       required
+                      id="corp-name"
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                       className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
@@ -627,10 +642,11 @@ export default function CorporateGiftingPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Company Name *</label>
+                    <label htmlFor="corp-company" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Company Name *</label>
                     <input
                       type="text"
                       required
+                      id="corp-company"
                       value={formData.company}
                       onChange={(e) => setFormData({ ...formData, company: e.target.value })}
                       className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
@@ -641,10 +657,11 @@ export default function CorporateGiftingPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Corporate Email *</label>
+                    <label htmlFor="corp-email" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Corporate Email *</label>
                     <input
                       type="email"
                       required
+                      id="corp-email"
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                       className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
@@ -652,10 +669,11 @@ export default function CorporateGiftingPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Phone Number *</label>
+                    <label htmlFor="corp-phone" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Phone Number *</label>
                     <input
                       type="tel"
                       required
+                      id="corp-phone"
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
@@ -666,8 +684,9 @@ export default function CorporateGiftingPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                   <div>
-                    <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Estimated Quantity</label>
+                    <label htmlFor="corp-quantity" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Estimated Quantity</label>
                     <select
+                      id="corp-quantity"
                       value={formData.quantity}
                       onChange={(e) => setFormData({ ...formData, quantity: e.target.value })}
                       className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
@@ -678,25 +697,51 @@ export default function CorporateGiftingPage() {
                       <option value="1000+">1000+ Enterprise Units</option>
                     </select>
                   </div>
+                  <div>
+                    <label htmlFor="corp-budget" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Budget</label>
+                    <input
+                      type="text"
+                      id="corp-budget"
+                      maxLength={150}
+                      value={formData.budget}
+                      onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                      className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
+                      placeholder="For example ₹50,000 in total"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="corp-requiredDate" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Required Date</label>
+                    <input
+                      type="date"
+                      id="corp-requiredDate"
+                      min={new Date().toLocaleDateString("en-CA")}
+                      value={formData.requiredDate}
+                      onChange={(e) => setFormData({ ...formData, requiredDate: e.target.value })}
+                      className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
+                    />
+                  </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs uppercase tracking-wider text-[#3C1D68] font-bold mb-2">Requirement Notes</label>
+                  <label htmlFor="corp-message" className="block text-[13px] text-[#3C1D68] font-semibold mb-2">Requirement Notes</label>
                   <textarea
                     rows={4}
-                    value={formData.message}
+                    id="corp-message"
+                      value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                     className="w-full px-4 py-3.5 border border-[#E2D2FA] rounded-xl text-sm text-[#241738] focus:outline-none focus:border-[#5B308C] bg-[#FAF8FC]"
                     placeholder="Occasion, branding requirements, target delivery dates..."
                   />
                 </div>
 
+                {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
                 <button
                   type="submit"
-                  className="w-full py-4 bg-[#4A2478] hover:bg-[#38195E] text-white text-xs uppercase tracking-[0.2em] font-semibold rounded-xl transition-colors shadow-lg flex items-center justify-center gap-2"
+                  disabled={sending}
+                  className="disabled:opacity-60 w-full py-4 bg-[#4A2478] hover:bg-[#38195E] text-white text-xs uppercase tracking-[0.2em] font-semibold rounded-xl transition-colors shadow-lg flex items-center justify-center gap-2"
                 >
-                  Submit Quotation Request
-                  <IconSend className="w-4 h-4 text-[#EAD5AB]" />
+                  {sending ? "Sending..." : "Submit Quotation Request"}
+                  <IconSend className="w-4 h-4 text-[#D9C7F5]" />
                 </button>
               </form>
             )}
@@ -710,7 +755,7 @@ export default function CorporateGiftingPage() {
         <div className="max-w-5xl mx-auto px-5 text-center space-y-6 relative z-10">
           <Image src="/logo.png" alt="FLORBLOOM" width={140} height={45} className="h-10 w-auto brightness-0 invert mx-auto opacity-90" />
 
-          <h2 className="font-serif text-3xl sm:text-4xl text-[#EAD5AB] tracking-wide">
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#D9C7F5] tracking-wide">
             UNTIL WE MEET AGAIN.
           </h2>
 
@@ -718,19 +763,19 @@ export default function CorporateGiftingPage() {
             Thank you for considering us for your next gift.
           </p>
 
-          <div className="w-16 h-px bg-[#B8976A] mx-auto my-6" />
+          <div className="w-16 h-px bg-[#8A63C7] mx-auto my-6" />
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-xs text-[#EAD5AB] tracking-widest font-semibold pt-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-8 text-xs text-[#D9C7F5] tracking-widest font-semibold pt-4">
             <a href="tel:7678336268" className="flex items-center gap-2 hover:text-white transition-colors">
-              <IconPhone className="w-4 h-4 text-[#B8976A]" />
+              <IconPhone className="w-4 h-4 text-[#8A63C7]" />
               7678336268
             </a>
             <a href="https://www.yourdomain.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-white transition-colors">
-              <IconWorld className="w-4 h-4 text-[#B8976A]" />
+              <IconWorld className="w-4 h-4 text-[#8A63C7]" />
               www.yourdomain.com
             </a>
             <a href="mailto:admin@yourdomain.com" className="flex items-center gap-2 hover:text-white transition-colors">
-              <IconMail className="w-4 h-4 text-[#B8976A]" />
+              <IconMail className="w-4 h-4 text-[#8A63C7]" />
               admin@yourdomain.com
             </a>
           </div>

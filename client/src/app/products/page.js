@@ -19,7 +19,7 @@ import Link from "next/link";
 
 function ProductCardSkeleton() {
   return (
-    <div className="bg-white overflow-hidden animate-pulse" style={{ border: "1px solid #EAEAEA", borderRadius: "8px" }}>
+    <div className="bg-white overflow-hidden animate-pulse" style={{ border: "1px solid #E8E1F2", borderRadius: "8px" }}>
       <div className="aspect-[3/4] bg-ivory-deep" />
       <div className="p-5 space-y-3 flex flex-col items-center">
         <div className="h-2.5 bg-ivory-deep w-16" />
@@ -33,17 +33,17 @@ function ProductCardSkeleton() {
 
 function FilterSection({ title, isOpen, onToggle, children }) {
   return (
-    <div className="py-5" style={{ borderBottom: "1px solid #EAEAEA" }}>
+    <div className="py-5" style={{ borderBottom: "1px solid #E8E1F2" }}>
       <button
         onClick={onToggle}
         className="flex items-center justify-between w-full text-left group"
       >
-        <span className="text-[10px] uppercase tracking-[0.25em] font-medium group-hover:text-gold-dark transition-colors" style={{ color: "#111111" }}>
+        <span className="text-[10px] uppercase tracking-[0.25em] font-medium group-hover:text-gold-dark transition-colors" style={{ color: "#2A1B40" }}>
           {title}
         </span>
         <span
           className="text-lg font-light transition-transform duration-300"
-          style={{ color: "#666666", transform: isOpen ? "rotate(45deg)" : "rotate(0deg)" }}
+          style={{ color: "#655C73", transform: isOpen ? "rotate(45deg)" : "rotate(0deg)" }}
         >
           +
         </span>
@@ -72,7 +72,6 @@ function ProductsContent() {
   const productType = searchParams.get("productType") || "";
   const colorId = searchParams.get("color") || "";
   const sizeId = searchParams.get("size") || "";
-  const genderParam = searchParams.get("gender") || "";
   const minPrice = searchParams.get("minPrice") || "";
   const maxPrice = searchParams.get("maxPrice") || "";
   const sortParam = searchParams.get("sort") || "createdAt";
@@ -93,7 +92,7 @@ function ProductsContent() {
   const [selectedColors, setSelectedColors] = useState(colorId ? [colorId] : []);
   const [selectedSizes, setSelectedSizes] = useState(sizeId ? [sizeId] : []);
   const [selectedAttributes, setSelectedAttributes] = useState({});
-  const [openSections, setOpenSections] = useState({ categories: true, gender: true, price: true, color: true, size: true });
+  const [openSections, setOpenSections] = useState({ categories: true, price: true, color: true, size: true });
 
   const [priceRange, setPriceRange] = useState({ min: minPrice || 0, max: maxPrice || 1000 });
   const [searchInput, setSearchInput] = useState(searchQuery);
@@ -101,10 +100,17 @@ function ProductsContent() {
 
   const [filters, setFilters] = useState({
     search: searchQuery, category: categorySlug, productType,
-    color: colorId, size: sizeId, gender: genderParam,
+    color: colorId, size: sizeId,
     minPrice, maxPrice,
     sort: sortParam, order: orderParam,
   });
+
+  // A new search from the header while this page is already open
+  useEffect(() => {
+    setFilters((f) => (f.search === searchQuery ? f : { ...f, search: searchQuery }));
+    setPagination((p) => ({ ...p, page: pageParam }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchQuery]);
 
   useEffect(() => { setSearchInput(filters.search || ""); }, [filters.search]);
 
@@ -148,7 +154,6 @@ function ProductsContent() {
           });
           if (filters.search) q.append("search", filters.search);
           if (filters.category) q.append("category", filters.category);
-          if (filters.gender) q.append("gender", filters.gender);
           if (filters.minPrice) q.append("minPrice", filters.minPrice);
           if (filters.maxPrice) q.append("maxPrice", filters.maxPrice);
 
@@ -181,7 +186,7 @@ function ProductsContent() {
         pairs.push(`${encodeURIComponent(k)}=${encodeURIComponent(String(v)).replace(/%20/g, "+")}`);
     };
     add("search", f.search); add("category", f.category); add("productType", f.productType);
-    add("color", f.color); add("size", f.size); add("gender", f.gender);
+    add("color", f.color); add("size", f.size);
     add("minPrice", f.minPrice); add("maxPrice", f.maxPrice);
     if (f.sort !== "createdAt" || f.order !== "desc") { add("sort", f.sort); add("order", f.order); }
     if (f.page > 1) add("page", f.page);
@@ -205,7 +210,7 @@ function ProductsContent() {
   };
 
   const clearFilters = () => {
-    const cf = { search: "", category: "", productType: "", color: "", size: "", gender: "", minPrice: "", maxPrice: "", sort: "createdAt", order: "desc" };
+    const cf = { search: "", category: "", productType: "", color: "", size: "", minPrice: "", maxPrice: "", sort: "createdAt", order: "desc" };
     setFilters(cf); setSelectedColors([]); setSelectedSizes([]); setSelectedAttributes({});
     setPriceRange({ min: 0, max: 1000 });
     updateURL(cf); setPagination((p) => ({ ...p, page: 1 }));
@@ -237,7 +242,6 @@ function ProductsContent() {
     filters.search, filters.category, filters.productType,
     selectedColors.length > 0, selectedSizes.length > 0,
     filters.minPrice, filters.maxPrice,
-    filters.gender,
   ].filter(Boolean).length;
 
   const getColsClass = () => {
@@ -251,9 +255,9 @@ function ProductsContent() {
   const SidebarContent = () => (
     <div className="space-y-0">
       {/* Search */}
-      <div className="pb-5" style={{ borderBottom: "1px solid #EAEAEA" }}>
+      <div className="pb-5" style={{ borderBottom: "1px solid #E8E1F2" }}>
         <div className="relative">
-          <IconSearch className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "#B8976A" }} stroke={1.5} />
+          <IconSearch className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-4" style={{ color: "#8A63C7" }} stroke={1.5} />
           <input
             type="text"
             placeholder="Search products..."
@@ -261,7 +265,7 @@ function ProductsContent() {
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && handleFilterChange("search", searchInput)}
             className="w-full h-10 pl-7 pr-4 text-[13px] bg-transparent focus:outline-none transition-colors placeholder:text-stone"
-            style={{ borderBottom: "1px solid rgba(17,17,17,0.12)" }}
+            style={{ borderBottom: "1px solid rgba(42,27,64,0.12)" }}
           />
         </div>
       </div>
@@ -278,8 +282,8 @@ function ProductsContent() {
                 onClick={() => handleFilterChange("category", filters.category === cat.slug ? "" : cat.slug)}
                 className="text-[12px] tracking-wide flex items-center justify-between w-full py-2.5 px-3 transition-all duration-300"
                 style={{
-                  color: filters.category === cat.slug ? "#B8976A" : "#666666",
-                  backgroundColor: filters.category === cat.slug ? "rgba(184,151,106,0.06)" : "transparent",
+                  color: filters.category === cat.slug ? "#8A63C7" : "#655C73",
+                  backgroundColor: filters.category === cat.slug ? "rgba(138,99,199,0.06)" : "transparent",
                   borderRadius: "6px",
                 }}
               >
@@ -291,37 +295,6 @@ function ProductsContent() {
             </li>
           ))}
         </ul>
-      </FilterSection>
-
-      <FilterSection
-        title="Gender"
-        isOpen={!!openSections.gender}
-        onToggle={() => setOpenSections((p) => ({ ...p, gender: !p.gender }))}
-      >
-        <div className="flex flex-wrap gap-2">
-          {[
-            { value: "MEN", label: "Men" },
-            { value: "WOMEN", label: "Women" },
-            { value: "UNISEX", label: "Unisex" },
-          ].map(({ value, label }) => {
-            const active = filters.gender === value;
-            return (
-              <button
-                key={value}
-                onClick={() => handleFilterChange("gender", active ? "" : value)}
-                className="px-4 py-2 text-[11px] tracking-[0.08em] transition-all duration-300 font-light"
-                style={{
-                  border: active ? "1px solid #111111" : "1px solid #EAEAEA",
-                  backgroundColor: active ? "#111111" : "transparent",
-                  color: active ? "#fff" : "#666666",
-                  borderRadius: "6px",
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
       </FilterSection>
 
       <FilterSection
@@ -337,10 +310,10 @@ function ProductsContent() {
             value={priceRange.max}
             onChange={(e) => setPriceRange({ ...priceRange, max: parseInt(e.target.value) })}
             className="w-full cursor-pointer"
-            style={{ accentColor: "#B8976A", height: "2px" }}
+            style={{ accentColor: "#8A63C7", height: "2px" }}
           />
           <div className="flex items-center justify-between">
-            <span className="text-[12px] tracking-wide font-light" style={{ color: "#666666" }}>₹{priceRange.min} — ₹{priceRange.max}</span>
+            <span className="text-[12px] tracking-wide font-light" style={{ color: "#655C73" }}>₹{priceRange.min} — ₹{priceRange.max}</span>
             <button
               onClick={() => {
                 handleFilterChange("minPrice", String(priceRange.min));
@@ -348,7 +321,7 @@ function ProductsContent() {
               }}
               className="px-5 py-2 text-[10px] uppercase tracking-[0.2em] font-medium transition-colors duration-300"
               style={{
-                backgroundColor: "#111111",
+                backgroundColor: "#2A1B40",
                 color: "#fff",
                 borderRadius: "6px",
               }}
@@ -376,9 +349,9 @@ function ProductsContent() {
                   style={{
                     backgroundColor: c.hexCode || "#fff",
                     borderRadius: "50%",
-                    border: active ? "2px solid #B8976A" : "1px solid #EAEAEA",
+                    border: active ? "2px solid #8A63C7" : "1px solid #E8E1F2",
                     transform: active ? "scale(1.1)" : "scale(1)",
-                    boxShadow: active ? "0 0 0 3px rgba(184,151,106,0.15)" : "none",
+                    boxShadow: active ? "0 0 0 3px rgba(138,99,199,0.15)" : "none",
                   }}
                   title={c.name}
                   aria-label={c.name}
@@ -404,9 +377,9 @@ function ProductsContent() {
                   onClick={() => handleAttrChange("Size", s.id)}
                   className="min-w-[44px] px-3 py-2 text-[11px] tracking-[0.08em] transition-all duration-300 font-light"
                   style={{
-                    border: active ? "1px solid #111111" : "1px solid #EAEAEA",
-                    backgroundColor: active ? "#111111" : "transparent",
-                    color: active ? "#fff" : "#666666",
+                    border: active ? "1px solid #2A1B40" : "1px solid #E8E1F2",
+                    backgroundColor: active ? "#2A1B40" : "transparent",
+                    color: active ? "#fff" : "#655C73",
                     borderRadius: "6px",
                   }}
                 >
@@ -424,24 +397,24 @@ function ProductsContent() {
     <div className="min-h-screen bg-white">
 
       {/* Shop Header */}
-      <div className="bg-white" style={{ borderBottom: "1px solid #EAEAEA" }}>
+      <div className="bg-white" style={{ borderBottom: "1px solid #E8E1F2" }}>
         <div className="max-w-7xl mx-auto px-5 md:px-8 lg:px-10 py-12 md:py-16 lg:py-20">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] mb-5" style={{ color: "#666666" }}>
+              <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.25em] mb-5" style={{ color: "#655C73" }}>
                 <Link href="/" className="hover:text-gold-dark transition-colors">Home</Link>
-                <span style={{ color: "#B8976A" }}>·</span>
-                <span style={{ color: "#111111" }}>Shop</span>
+                <span style={{ color: "#8A63C7" }}>·</span>
+                <span style={{ color: "#2A1B40" }}>Shop</span>
               </div>
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[52px] tracking-tight leading-[1.08]" style={{ color: "#111111" }}>
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-[52px] tracking-tight leading-[1.08]" style={{ color: "#2A1B40" }}>
                 {filters.search ? (
-                  <>Results for <em className="italic" style={{ color: "#B8976A" }}>&ldquo;{filters.search}&rdquo;</em></>
+                  <>Results for <em className="italic" style={{ color: "#8A63C7" }}>&ldquo;{filters.search}&rdquo;</em></>
                 ) : (
-                  <>The <em className="italic" style={{ color: "#B8976A" }}>Collection</em></>
+                  <>The <em className="italic" style={{ color: "#8A63C7" }}>Collection</em></>
                 )}
               </h1>
               {pagination.total > 0 && (
-                <p className="text-[11px] uppercase tracking-[0.2em] mt-4 font-light" style={{ color: "#666666" }}>
+                <p className="text-[11px] uppercase tracking-[0.2em] mt-4 font-light" style={{ color: "#655C73" }}>
                   {pagination.total} {pagination.total === 1 ? "piece" : "pieces"}
                 </p>
               )}
@@ -453,13 +426,13 @@ function ProductsContent() {
               className="lg:hidden flex items-center gap-2.5 self-start transition-all duration-300"
               style={{
                 padding: "12px 24px",
-                border: "1px solid rgba(17,17,17,0.2)",
+                border: "1px solid rgba(42,27,64,0.2)",
                 borderRadius: "8px",
                 fontSize: "10px",
                 uppercase: true,
                 letterSpacing: "0.2em",
                 fontWeight: 500,
-                color: "#111111",
+                color: "#2A1B40",
               }}
             >
               <IconAdjustments className="h-4 w-4" stroke={1.5} />
@@ -467,7 +440,7 @@ function ProductsContent() {
               {activeCount > 0 && (
                 <span
                   className="w-5 h-5 flex items-center justify-center text-[10px] font-bold"
-                  style={{ backgroundColor: "#B8976A", color: "#fff", borderRadius: "50%" }}
+                  style={{ backgroundColor: "#8A63C7", color: "#fff", borderRadius: "50%" }}
                 >
                   {activeCount}
                 </span>
@@ -483,15 +456,15 @@ function ProductsContent() {
           {/* Desktop Sidebar */}
           <aside className="hidden lg:block lg:col-span-3">
             <div className="sticky top-28">
-              <div className="flex items-center justify-between mb-6 pb-4" style={{ borderBottom: "1px solid #111111" }}>
-                <h3 className="text-[10px] uppercase tracking-[0.3em] font-medium" style={{ color: "#111111" }}>
+              <div className="flex items-center justify-between mb-6 pb-4" style={{ borderBottom: "1px solid #2A1B40" }}>
+                <h3 className="text-[10px] uppercase tracking-[0.3em] font-medium" style={{ color: "#2A1B40" }}>
                   Refine
                 </h3>
                 {activeCount > 0 && (
                   <button
                     onClick={clearFilters}
                     className="text-[9px] uppercase tracking-[0.15em] font-medium hover:underline transition-colors"
-                    style={{ color: "#B8976A" }}
+                    style={{ color: "#8A63C7" }}
                   >
                     Clear All
                   </button>
@@ -517,9 +490,9 @@ function ProductsContent() {
                   onClick={() => handleFilterChange("productType", filters.productType === type ? "" : type)}
                   className="px-5 py-2.5 text-[10px] uppercase tracking-[0.18em] font-medium transition-all duration-300"
                   style={{
-                    border: filters.productType === type ? "1px solid #111111" : "1px solid #EAEAEA",
-                    backgroundColor: filters.productType === type ? "#111111" : "transparent",
-                    color: filters.productType === type ? "#fff" : "#666666",
+                    border: filters.productType === type ? "1px solid #2A1B40" : "1px solid #E8E1F2",
+                    backgroundColor: filters.productType === type ? "#2A1B40" : "transparent",
+                    color: filters.productType === type ? "#fff" : "#655C73",
                     borderRadius: "8px",
                   }}
                 >
@@ -542,8 +515,8 @@ function ProductsContent() {
             </div>
 
             {/* Controls Bar */}
-            <div className="flex items-center justify-between gap-4 pb-5 mb-8" style={{ borderBottom: "1px solid #EAEAEA" }}>
-              <span className="text-[11px] uppercase tracking-[0.18em] font-light" style={{ color: "#666666" }}>
+            <div className="flex items-center justify-between gap-4 pb-5 mb-8" style={{ borderBottom: "1px solid #E8E1F2" }}>
+              <span className="text-[11px] uppercase tracking-[0.18em] font-light" style={{ color: "#655C73" }}>
                 {loading ? (
                   <span className="h-4 bg-ivory-deep animate-pulse w-24 inline-block" style={{ borderRadius: "4px" }} />
                 ) : (
@@ -553,15 +526,15 @@ function ProductsContent() {
 
               <div className="flex items-center gap-4">
                 {/* View Toggle */}
-                <div className="hidden md:flex items-center" style={{ border: "1px solid #EAEAEA", borderRadius: "6px", overflow: "hidden" }}>
+                <div className="hidden md:flex items-center" style={{ border: "1px solid #E8E1F2", borderRadius: "6px", overflow: "hidden" }}>
                   {[2, 3, 4].map((c) => (
                     <button
                       key={c}
                       onClick={() => { setViewMode("grid"); setViewCols(c); }}
                       className="w-9 h-9 flex items-center justify-center text-[11px] font-medium transition-all"
                       style={{
-                        backgroundColor: viewMode === "grid" && viewCols === c ? "#111111" : "transparent",
-                        color: viewMode === "grid" && viewCols === c ? "#fff" : "#666666",
+                        backgroundColor: viewMode === "grid" && viewCols === c ? "#2A1B40" : "transparent",
+                        color: viewMode === "grid" && viewCols === c ? "#fff" : "#655C73",
                       }}
                       aria-label={`${c} columns`}
                     >
@@ -576,9 +549,9 @@ function ProductsContent() {
                   className="text-[11px] uppercase tracking-[0.12em] bg-transparent focus:outline-none cursor-pointer font-light"
                   style={{
                     padding: "10px 14px",
-                    border: "1px solid #EAEAEA",
+                    border: "1px solid #E8E1F2",
                     borderRadius: "6px",
-                    color: "#111111",
+                    color: "#2A1B40",
                   }}
                 >
                   <option value="default">Latest</option>
@@ -596,14 +569,14 @@ function ProductsContent() {
                 {[...Array(8)].map((_, i) => <ProductCardSkeleton key={i} />)}
               </div>
             ) : products.length === 0 ? (
-              <div className="text-center py-24" style={{ backgroundColor: "#FAFAFA", border: "1px solid #EAEAEA", borderRadius: "8px" }}>
-                <span className="font-display italic text-5xl block mb-6" style={{ color: "rgba(17,17,17,0.1)" }}>Nothing here…</span>
-                <h3 className="font-display text-2xl mb-3" style={{ color: "#111111" }}>No pieces found</h3>
-                <p className="text-[14px] mb-8 font-light" style={{ color: "#666666" }}>Try adjusting your filters or search terms.</p>
+              <div className="text-center py-24" style={{ backgroundColor: "#FAF8FD", border: "1px solid #E8E1F2", borderRadius: "8px" }}>
+                <span className="font-display italic text-5xl block mb-6" style={{ color: "rgba(42,27,64,0.1)" }}>Nothing here…</span>
+                <h3 className="font-display text-2xl mb-3" style={{ color: "#2A1B40" }}>No pieces found</h3>
+                <p className="text-[14px] mb-8 font-light" style={{ color: "#655C73" }}>Try adjusting your filters or search terms.</p>
                 <button
                   onClick={clearFilters}
                   className="inline-flex items-center gap-2 px-7 py-3.5 text-[11px] uppercase tracking-[0.15em] font-medium transition-colors duration-300"
-                  style={{ backgroundColor: "#111111", color: "#fff", borderRadius: "8px" }}
+                  style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "8px" }}
                 >
                   Reset Filters
                 </button>
@@ -624,12 +597,12 @@ function ProductsContent() {
                   disabled={pagination.page === 1 || loading}
                   className="w-11 h-11 flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed"
                   style={{
-                    border: "1px solid #EAEAEA",
+                    border: "1px solid #E8E1F2",
                     borderRadius: "8px",
-                    color: "#666666",
+                    color: "#655C73",
                   }}
-                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.borderColor = "#111111"; e.currentTarget.style.color = "#111111"; } }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#EAEAEA"; e.currentTarget.style.color = "#666666"; }}
+                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.borderColor = "#2A1B40"; e.currentTarget.style.color = "#2A1B40"; } }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#E8E1F2"; e.currentTarget.style.color = "#655C73"; }}
                   aria-label="Previous page"
                 >
                   <IconChevronLeft className="h-4 w-4" stroke={1.5} />
@@ -646,9 +619,9 @@ function ProductsContent() {
                       onClick={() => handlePageChange(p)}
                       className="w-11 h-11 text-[12px] font-medium flex items-center justify-center transition-all duration-300"
                       style={{
-                        border: p === pagination.page ? "none" : "1px solid #EAEAEA",
-                        backgroundColor: p === pagination.page ? "#111111" : "transparent",
-                        color: p === pagination.page ? "#fff" : "#666666",
+                        border: p === pagination.page ? "none" : "1px solid #E8E1F2",
+                        backgroundColor: p === pagination.page ? "#2A1B40" : "transparent",
+                        color: p === pagination.page ? "#fff" : "#655C73",
                         borderRadius: "8px",
                       }}
                     >
@@ -661,12 +634,12 @@ function ProductsContent() {
                   disabled={pagination.page === pagination.pages || loading}
                   className="w-11 h-11 flex items-center justify-center transition-all duration-300 disabled:opacity-30 disabled:cursor-not-allowed"
                   style={{
-                    border: "1px solid #EAEAEA",
+                    border: "1px solid #E8E1F2",
                     borderRadius: "8px",
-                    color: "#666666",
+                    color: "#655C73",
                   }}
-                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.borderColor = "#111111"; e.currentTarget.style.color = "#111111"; } }}
-                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#EAEAEA"; e.currentTarget.style.color = "#666666"; }}
+                  onMouseEnter={(e) => { if (!e.currentTarget.disabled) { e.currentTarget.style.borderColor = "#2A1B40"; e.currentTarget.style.color = "#2A1B40"; } }}
+                  onMouseLeave={(e) => { e.currentTarget.style.borderColor = "#E8E1F2"; e.currentTarget.style.color = "#655C73"; }}
                   aria-label="Next page"
                 >
                   <IconChevronRight className="h-4 w-4" stroke={1.5} />
@@ -682,34 +655,34 @@ function ProductsContent() {
         <div className="fixed inset-0 z-[60] lg:hidden">
           <div
             className="absolute inset-0"
-            style={{ backgroundColor: "rgba(17,17,17,0.6)", backdropFilter: "blur(4px)" }}
+            style={{ backgroundColor: "rgba(42,27,64,0.6)", backdropFilter: "blur(4px)" }}
             onClick={() => setDrawerOpen(false)}
           />
           <div
             className="absolute right-0 top-0 bottom-0 w-[85%] max-w-[360px] bg-white shadow-2xl flex flex-col"
             style={{ borderTopLeftRadius: "16px", borderBottomLeftRadius: "16px" }}
           >
-            <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: "1px solid #EAEAEA" }}>
-              <h3 className="text-[10px] uppercase tracking-[0.3em] font-medium" style={{ color: "#111111" }}>Refine</h3>
+            <div className="flex items-center justify-between px-6 py-5" style={{ borderBottom: "1px solid #E8E1F2" }}>
+              <h3 className="text-[10px] uppercase tracking-[0.3em] font-medium" style={{ color: "#2A1B40" }}>Refine</h3>
               <button
                 onClick={() => setDrawerOpen(false)}
                 className="w-10 h-10 flex items-center justify-center transition-colors"
                 style={{ borderRadius: "8px" }}
                 aria-label="Close filters"
               >
-                <IconX className="h-5 w-5" style={{ color: "#666666" }} stroke={1.5} />
+                <IconX className="h-5 w-5" style={{ color: "#655C73" }} stroke={1.5} />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-4" data-lenis-prevent>
               <SidebarContent />
             </div>
-            <div className="p-5" style={{ borderTop: "1px solid #EAEAEA" }}>
+            <div className="p-5" style={{ borderTop: "1px solid #E8E1F2" }}>
               <button
                 onClick={() => setDrawerOpen(false)}
                 className="w-full text-[11px] uppercase tracking-[0.2em] font-medium transition-colors duration-300"
                 style={{
                   height: "52px",
-                  backgroundColor: "#111111",
+                  backgroundColor: "#2A1B40",
                   color: "#fff",
                   borderRadius: "8px",
                 }}
@@ -727,8 +700,8 @@ function ProductsContent() {
 export default function ProductsPage() {
   return (
     <div className="min-h-screen bg-white">
-      <ClientOnly fallback={<div className="p-8 text-center animate-pulse text-[11px] uppercase tracking-[0.3em]" style={{ color: "#666666" }}>Loading shop…</div>}>
-        <Suspense fallback={<div className="p-8 text-center animate-pulse text-[11px] uppercase tracking-[0.3em]" style={{ color: "#666666" }}>Loading shop…</div>}>
+      <ClientOnly fallback={<div className="p-8 text-center animate-pulse text-[11px] uppercase tracking-[0.3em]" style={{ color: "#655C73" }}>Loading shop…</div>}>
+        <Suspense fallback={<div className="p-8 text-center animate-pulse text-[11px] uppercase tracking-[0.3em]" style={{ color: "#655C73" }}>Loading shop…</div>}>
           <ProductsContent />
         </Suspense>
       </ClientOnly>

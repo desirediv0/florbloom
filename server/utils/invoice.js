@@ -97,13 +97,19 @@ function drawInvoice(doc, order, companySettings) {
     // Bill-to
     doc.fontSize(11).font("Helvetica-Bold").text("Bill To");
     doc.fontSize(10).font("Helvetica");
-    doc.text(order.shippingAddress?.name || order.user?.name || "Customer");
+    // A gift is billed to the sender, not to the person receiving it
+    const isGift = order.orderFor === "GIFT";
+    doc.text((isGift ? order.senderName : order.shippingAddress?.name) || order.user?.name || "Customer");
     if (order.user?.email) doc.text(order.user.email);
-    if (order.shippingAddress?.phone || order.user?.phone) {
-        doc.text(order.shippingAddress?.phone || order.user?.phone);
-    }
+    const billPhone = (isGift ? order.senderPhone : order.shippingAddress?.phone) || order.user?.phone;
+    if (billPhone) doc.text(billPhone);
     if (order.shippingAddress) {
         const addr = order.shippingAddress;
+        if (isGift) {
+            doc.moveDown(0.6);
+            doc.fontSize(11).font("Helvetica-Bold").text("Deliver To");
+            doc.fontSize(10).font("Helvetica").text(addr.name || "");
+        }
         doc.text(
             [addr.street, addr.city, addr.state, addr.postalCode, addr.country]
                 .filter(Boolean)

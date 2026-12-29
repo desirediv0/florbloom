@@ -33,6 +33,12 @@ import UserManagementPage from "./pages/UserManagementPage";
 import AnalyticsDashboard from "@/pages/AnalyticsDashboard";
 import BrandsPage from "./pages/BrandsPage";
 import ProductSectionsPage from "./pages/ProductSections";
+import DeliveryPage from "./pages/DeliveryPage";
+import SubscriptionsPage from "./pages/SubscriptionsPage";
+import AddOnsPage from "./pages/AddOnsPage";
+import BadgesPage from "./pages/BadgesPage";
+import PersonalisationPage from "./pages/PersonalisationPage";
+import PopularSearchesPage from "./pages/PopularSearchesPage";
 import CheckoutRecommendationsPage from "./pages/CheckoutRecommendationsPage";
 import BannersPage from "./pages/BannersPage";
 import VideoReelsPage from "./pages/VideoReelsPage";
@@ -826,7 +832,25 @@ const App = () => {
               path="contact-management"
               element={
                 <ProtectedRoute resource={Resource.CONTACT} action={Action.READ}>
-                  <ContactManagementPage />
+                  <ContactManagementPage key="contact" form="contact" />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="corporate-enquiries"
+              element={
+                <ProtectedRoute resource={Resource.CONTACT} action={Action.READ}>
+                  <ContactManagementPage key="corporate" form="corporate" />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="decor-enquiries"
+              element={
+                <ProtectedRoute resource={Resource.CONTACT} action={Action.READ}>
+                  <ContactManagementPage key="decor" form="decor" />
                 </ProtectedRoute>
               }
             />
@@ -848,6 +872,75 @@ const App = () => {
                   action={Action.UPDATE}
                 >
                   <ProductSectionsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="subscriptions"
+              element={
+                <ProtectedRoute resource={Resource.ORDERS} action={Action.READ}>
+                  <SubscriptionsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="delivery"
+              element={
+                <ProtectedRoute
+                  resource={Resource.DELIVERY}
+                  action={Action.READ}
+                >
+                  <DeliveryPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="add-ons"
+              element={
+                <ProtectedRoute
+                  resource={Resource.PRODUCTS}
+                  action={Action.READ}
+                >
+                  <AddOnsPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="badges"
+              element={
+                <ProtectedRoute
+                  resource={Resource.PRODUCTS}
+                  action={Action.READ}
+                >
+                  <BadgesPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="personalisation"
+              element={
+                <ProtectedRoute
+                  resource={Resource.PRODUCTS}
+                  action={Action.READ}
+                >
+                  <PersonalisationPage />
+                </ProtectedRoute>
+              }
+            />
+
+            <Route
+              path="popular-searches"
+              element={
+                <ProtectedRoute
+                  resource={Resource.PRODUCTS}
+                  action={Action.READ}
+                >
+                  <PopularSearchesPage />
                 </ProtectedRoute>
               }
             />

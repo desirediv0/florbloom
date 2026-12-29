@@ -11,6 +11,9 @@ import {
   IconRefresh,
   IconMapPin,
   IconHeart,
+  IconTicket,
+  IconBell,
+  IconCalendarHeart,
   IconLoader2,
   IconChevronRight,
 } from "@tabler/icons-react";
@@ -21,6 +24,9 @@ const iconMap = {
   RotateCcw: IconRefresh,
   MapPin: IconMapPin,
   Heart: IconHeart,
+  Ticket: IconTicket,
+  Bell: IconBell,
+  Calendar: IconCalendarHeart,
 };
 
 export default function AccountLayout({ children }) {
@@ -45,8 +51,11 @@ export default function AccountLayout({ children }) {
   const navItems = [
     { path: "/account", label: "Profile", icon: "User" },
     { path: "/account/orders", label: "Orders", icon: "Package" },
+    { path: "/account/subscriptions", label: "Subscriptions", icon: "Calendar" },
     { path: "/account/returns", label: "Returns", icon: "RotateCcw" },
     { path: "/account/addresses", label: "Addresses", icon: "MapPin" },
+    { path: "/account/reminders", label: "My Reminders", icon: "Bell" },
+    { path: "/account/vouchers", label: "Gift Vouchers", icon: "Ticket" },
     { path: "/wishlist", label: "Wishlist", icon: "Heart" },
   ];
 

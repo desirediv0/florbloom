@@ -79,7 +79,7 @@ function SecretAccessContent() {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-center">
-          <div className="w-12 h-12 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+          <div className="w-12 h-12 border-2 border-[#8A63C7] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
           <p className="text-gray-400">Verifying your invitation...</p>
         </div>
       </div>
@@ -91,10 +91,10 @@ function SecretAccessContent() {
       <div className="min-h-screen bg-black flex items-center justify-center px-4">
         <div className="max-w-md w-full text-center">
           <h1 className="text-3xl font-bold text-white mb-4">
-            Secret <span className="text-[#D4AF37]">Collection</span>
+            Secret <span className="text-[#8A63C7]">Collection</span>
           </h1>
           <p className="text-gray-400 mb-8">No invitation token provided. Please use the link from your email.</p>
-          <Link href="/secret-collection" className="inline-block px-8 py-3 bg-[#D4AF37] text-black font-bold rounded-lg hover:bg-[#B8860B] transition-colors">
+          <Link href="/secret-collection" className="inline-block px-8 py-3 bg-[#8A63C7] text-black font-bold rounded-lg hover:bg-[#6B46A8] transition-colors">
             Browse Collection
           </Link>
         </div>
@@ -113,7 +113,7 @@ function SecretAccessContent() {
           </div>
           <h1 className="text-3xl font-bold text-white mb-4">Invitation Invalid</h1>
           <p className="text-gray-400 mb-8">{errorMsg}</p>
-          <Link href="/secret-collection" className="inline-block px-8 py-3 bg-[#D4AF37] text-black font-bold rounded-lg hover:bg-[#B8860B] transition-colors">
+          <Link href="/secret-collection" className="inline-block px-8 py-3 bg-[#8A63C7] text-black font-bold rounded-lg hover:bg-[#6B46A8] transition-colors">
             Browse Collection
           </Link>
         </div>
@@ -126,15 +126,15 @@ function SecretAccessContent() {
       <div className="min-h-screen bg-black flex items-center justify-center px-4">
         <div className="max-w-md w-full text-center">
           <div className="w-20 h-20 rounded-full bg-green-900/30 flex items-center justify-center mx-auto mb-6">
-            <svg className="w-10 h-10 text-[#D4AF37]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="w-10 h-10 text-[#8A63C7]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
           <h1 className="text-3xl font-bold text-white mb-4">
-            Welcome to the <span className="text-[#D4AF37]">Secret Collection</span>
+            Welcome to the <span className="text-[#8A63C7]">Secret Collection</span>
           </h1>
           <p className="text-gray-400 mb-8">Your access has been activated. Redirecting you now...</p>
-          <div className="w-12 h-12 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto" />
+          <div className="w-12 h-12 border-2 border-[#8A63C7] border-t-transparent rounded-full animate-spin mx-auto" />
         </div>
       </div>
     );
@@ -144,13 +144,13 @@ function SecretAccessContent() {
     <div className="min-h-screen bg-black flex items-center justify-center px-4">
       <div className="max-w-md w-full">
         <div className="text-center mb-8">
-          <div className="w-20 h-20 rounded-full bg-[#D4AF37]/10 flex items-center justify-center mx-auto mb-6 border border-[#D4AF37]/30">
-            <svg className="w-10 h-10 text-[#D4AF37]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <div className="w-20 h-20 rounded-full bg-[#8A63C7]/10 flex items-center justify-center mx-auto mb-6 border border-[#8A63C7]/30">
+            <svg className="w-10 h-10 text-[#8A63C7]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
           <h1 className="text-3xl font-bold text-white mb-2">
-            Secret <span className="text-[#D4AF37]">Collection</span>
+            Secret <span className="text-[#8A63C7]">Collection</span>
           </h1>
           <p className="text-gray-400">Exclusive access invitation</p>
         </div>
@@ -160,7 +160,7 @@ function SecretAccessContent() {
             <div className="mb-6 space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Access Code</span>
-                <span className="text-[#D4AF37] font-mono font-bold">{tokenData.displayCode}</span>
+                <span className="text-[#8A63C7] font-mono font-bold">{tokenData.displayCode}</span>
               </div>
               {tokenData.orderNumber && (
                 <div className="flex justify-between text-sm">
@@ -182,7 +182,7 @@ function SecretAccessContent() {
               <p className="text-gray-400 text-sm text-center mb-4">You need to sign in to activate this invitation.</p>
               <Link
                 href={`/auth?redirect=/secret-access?token=${token}`}
-                className="block w-full py-3 bg-[#D4AF37] text-black font-bold rounded-lg text-center hover:bg-[#B8860B] transition-colors"
+                className="block w-full py-3 bg-[#8A63C7] text-black font-bold rounded-lg text-center hover:bg-[#6B46A8] transition-colors"
               >
                 Sign In to Activate
               </Link>
@@ -197,7 +197,7 @@ function SecretAccessContent() {
             <button
               onClick={handleActivate}
               disabled={activating}
-              className="w-full py-4 bg-[#D4AF37] text-black font-bold rounded-lg text-center hover:bg-[#B8860B] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-lg"
+              className="w-full py-4 bg-[#8A63C7] text-black font-bold rounded-lg text-center hover:bg-[#6B46A8] transition-colors disabled:opacity-50 disabled:cursor-not-allowed text-lg"
             >
               {activating ? (
                 <span className="flex items-center justify-center gap-2">
@@ -212,7 +212,7 @@ function SecretAccessContent() {
         </div>
 
         <div className="text-center mt-6">
-          <Link href="/secret-collection" className="text-gray-500 hover:text-[#D4AF37] text-sm transition-colors">
+          <Link href="/secret-collection" className="text-gray-500 hover:text-[#8A63C7] text-sm transition-colors">
             Browse Public Collection
           </Link>
         </div>
@@ -227,7 +227,7 @@ export default function SecretAccessPage() {
       fallback={
         <div className="min-h-screen bg-black flex items-center justify-center">
           <div className="text-center">
-            <div className="w-12 h-12 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+            <div className="w-12 h-12 border-2 border-[#8A63C7] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
             <p className="text-gray-400">Loading...</p>
           </div>
         </div>

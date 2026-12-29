@@ -3,6 +3,7 @@ import { ApiResponsive } from "../utils/ApiResponsive.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { prisma } from "../config/db.js";
 import { getFileUrl } from "../utils/deleteFromS3.js";
+import { productSearch } from "../utils/productSearch.js";
 import { formatVariantWithAttributes } from "../utils/variant-attributes.js";
 import { reviewImageUrls } from "../utils/reviewImages.js";
 import { getEffectiveMOQ, getVariantSlabs, formatSlab } from "../utils/moq.js";
@@ -47,40 +48,7 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     isActive: true,
     isDeleted: false,
     visibility: "PUBLIC",
-    // Search in name or description
-    ...(normalizedSearch && {
-      OR: [
-        { name: { contains: normalizedSearch, mode: "insensitive" } },
-        { description: { contains: normalizedSearch, mode: "insensitive" } },
-        // Also allow searching by category name or slug
-        {
-          categories: {
-            some: {
-              category: {
-                OR: [
-                  { name: { contains: normalizedSearch, mode: "insensitive" } },
-                  { slug: { contains: normalizedSearch, mode: "insensitive" } },
-                ],
-              },
-            },
-          },
-        },
-        // Also allow searching by brand name
-        {
-          brand: {
-            name: { contains: normalizedSearch, mode: "insensitive" },
-          },
-        },
-        // Also allow searching by tags
-        {
-          tags: { hasSome: normalizedSearch.split(" ").filter(t => t.length > 2) }
-        },
-        // Handle full string match in tags too
-        {
-          tags: { has: normalizedSearch }
-        }
-      ],
-    }),
+    ...productSearch(normalizedSearch),
     // Filter by category
     ...(category && {
       categories: {
@@ -392,7 +360,7 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
     where: {
       slug,
       isActive: true,
-      visibility: "PUBLIC",
+      visibility: { in: ["PUBLIC", "ADDON"] },
     },
     include: {
       categories: {
@@ -414,6 +382,7 @@ export const getProductBySlug = asyncHandler(async (req, res) => {
       },
       variants: {
         where: { isActive: true },
+        orderBy: { createdAt: "asc" }, // options such as weight keep the order they were made in
         include: {
           attributes: {
             include: {

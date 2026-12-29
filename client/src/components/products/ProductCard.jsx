@@ -7,6 +7,9 @@ import { useState, useEffect, useMemo } from "react";
 import { fetchApi, formatCurrency, cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { useAuth } from "@/lib/auth-context";
+import ProductBadges from "@/components/products/ProductBadges";
+import { useProductMarks } from "@/lib/product-marks";
+import { useAddedToBagPopup } from "@/components/addons/AddedToBagPopup";
 import { useCart } from "@/lib/cart-context";
 import { useRouter } from "next/navigation";
 import { usePriceVisibility } from "@/lib/price-visibility";
@@ -18,7 +21,7 @@ import {
 
 const getImageUrl = (image) => {
   if (!image) return "/placeholder.jpg";
-  if (image.startsWith("http")) return image;
+  if (/^(https?:)?\//.test(image)) return image;
   return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
 };
 
@@ -38,6 +41,8 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
   const isList = viewMode === "list";
   const { isAuthenticated, openAuthModal } = useAuth();
   const { addToCart } = useCart();
+  const openPopup = useAddedToBagPopup();
+  const { personalised } = useProductMarks(product.id);
   const router = useRouter();
 
   const [isHovered, setIsHovered] = useState(false);
@@ -240,6 +245,11 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
       toast.error("This product is out of stock");
       return;
     }
+    // Text, photos and choices are filled in on the product page
+    if (personalised) {
+      router.push(`/products/${product.slug}`);
+      return;
+    }
     // Prefer the first in-stock variant, not just variants[0] which may be sold out.
     const firstAvailable =
       product.variants?.find(
@@ -273,7 +283,7 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
           firstAvailable.images?.[0]?.url,
       });
       setAddedToCart(true);
-      toast.success("Added to cart!");
+      openPopup({ productId: product.id, name: product.name });
       setTimeout(() => setAddedToCart(false), 2000);
     } catch (err) {
       console.error(err);
@@ -307,16 +317,11 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
         <div className="flex flex-col flex-1 p-5 justify-between min-w-0">
           <div>
             <Link href={`/products/${product.slug}`}>
-              <h3 className="font-display text-[15px] mb-0.5 line-clamp-1 text-noir hover:text-gold-dark transition-colors">{product.name}</h3>
+              <h3 className="text-[15px] mb-0.5 line-clamp-1 text-noir hover:text-gold-dark transition-colors">{product.name}</h3>
             </Link>
             <div className="flex items-center gap-2 flex-wrap">
               {product.category?.name && (
                 <span className="text-[10px] uppercase tracking-[0.2em] text-stone">{product.category.name}</span>
-              )}
-              {product.gender && (
-                <span className="text-[9px] uppercase tracking-[0.15em] text-white px-2 py-0.5 font-medium" style={{ backgroundColor: "#4a4a8a", borderRadius: "4px" }}>
-                  {product.gender}
-                </span>
               )}
             </div>
             {showPrice ? (
@@ -335,7 +340,7 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
             disabled={!showPrice || isAddingToCart || isOutOfStock}
             className="mt-4 flex items-center justify-center gap-2 py-2.5 px-4 text-[10px] uppercase tracking-[0.2em] font-semibold transition-all duration-300 border border-noir/25 text-noir hover:bg-noir hover:text-gold-light hover:border-noir disabled:opacity-50"
           >
-            {isAddingToCart ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : addedToCart ? <><Check className="w-3.5 h-3.5" /> Added</> : isOutOfStock ? "Out of Stock" : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Bag</>}
+            {isAddingToCart ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : addedToCart ? <><Check className="w-3.5 h-3.5" /> Added</> : isOutOfStock ? "Out of Stock" : personalised ? "Personalise" : <><ShoppingBag className="w-3.5 h-3.5" /> Add to Bag</>}
           </button>
         </div>
       </div>
@@ -346,12 +351,12 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
   return (
     <div
       className="group relative bg-white flex flex-col transition-all duration-500 w-full overflow-hidden"
-      style={{ borderRadius: "8px", border: "1px solid #EAEAEA" }}
+      style={{ borderRadius: "18px", border: "1px solid #E8E1F2" }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Image section */}
-      <div className="relative block overflow-hidden bg-ivory" style={{ aspectRatio: "4/5", borderRadius: "8px 8px 0 0" }}>
+      <div className="relative block overflow-hidden bg-ivory" style={{ aspectRatio: "4/5", borderRadius: "17px 17px 0 0" }}>
         <Link href={`/products/${product.slug}`} className="block w-full h-full">
           <Image
             src={getAllProductImages[currentImageIndex] || "/placeholder.jpg"}
@@ -363,22 +368,18 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
         </Link>
 
         {/* Badges */}
-        <div className="absolute top-3 left-3 z-20 flex flex-col gap-1.5 pointer-events-none">
-          {product.gender && (
-            <span className="text-[9px] uppercase tracking-[0.15em] text-white px-2.5 py-1.5 font-medium" style={{ backgroundColor: "#4a4a8a", borderRadius: "4px" }}>
-              {product.gender}
-            </span>
-          )}
+        <div className="absolute top-3 left-3 z-20 flex flex-col items-start gap-1.5 pointer-events-none">
           {showFlashSaleBadge && (
-            <span className="text-[9px] uppercase tracking-[0.15em] text-noir px-2.5 py-1.5 bg-gold font-medium" style={{ borderRadius: "4px" }}>
+            <span className="text-[9px] uppercase tracking-[0.15em] text-white px-2.5 py-1.5 bg-gold font-medium" style={{ borderRadius: "4px" }}>
               Flash Sale
             </span>
           )}
           {discountPercent > 0 && (
-            <span className="text-[9px] tracking-[0.12em] text-white px-2.5 py-1.5 bg-noir font-medium" style={{ borderRadius: "4px" }}>
+            <span className="text-[12px] text-white px-2.5 py-1 bg-noir" style={{ borderRadius: "999px" }}>
               −{discountPercent}%
             </span>
           )}
+          <ProductBadges productId={product.id} />
         </div>
 
         {/* Wishlist */}
@@ -387,9 +388,9 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
           disabled={isAddingToWishlist[product.id]}
           className={cn(
             "absolute top-3 right-3 z-20 w-9 h-9 flex items-center justify-center bg-white/95 backdrop-blur-sm transition-all duration-300 cursor-pointer",
-            inWishlist ? "text-red-500" : "text-noir/40 hover:text-red-500"
+            inWishlist ? "text-red-500" : "text-noir/60 hover:text-red-500"
           )}
-          style={{ borderRadius: "6px" }}
+          style={{ borderRadius: "999px" }}
           aria-label="Wishlist"
         >
           {isAddingToWishlist[product.id]
@@ -410,14 +411,13 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
         <Link
           href={`/products/${product.slug}`}
           className={cn(
-            "absolute bottom-3 left-3 right-3 z-20 py-3 flex items-center justify-center gap-2 bg-white/95 backdrop-blur-sm text-noir text-[10px] uppercase tracking-[0.15em] font-medium transition-all duration-300 cursor-pointer",
-            "opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0"
+            "absolute bottom-3 left-3 right-3 z-20 py-3 flex items-center justify-center gap-2 bg-white/95 backdrop-blur-sm text-noir text-[14px] transition-all duration-300 cursor-pointer",
+            "max-lg:hidden opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0"
           )}
-          style={{ borderRadius: "6px" }}
-          aria-label="Quick view"
+          style={{ borderRadius: "999px" }}
         >
           <IconSearch className="h-3.5 w-3.5" stroke={1.5} />
-          Quick View
+          View details
         </Link>
       </div>
 
@@ -427,15 +427,10 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
           {product.category?.name && (
             <span className="text-[9px] uppercase tracking-[0.25em] text-stone">{product.category.name}</span>
           )}
-          {product.gender && (
-            <span className="text-[8px] uppercase tracking-[0.15em] text-white px-2 py-0.5 font-medium" style={{ backgroundColor: "#4a4a8a", borderRadius: "4px" }}>
-              {product.gender}
-            </span>
-          )}
         </div>
 
         <Link href={`/products/${product.slug}`} className="block w-full">
-          <h3 className="font-display text-[15px] leading-snug text-noir group-hover:text-gold-dark transition-colors duration-300 line-clamp-1 mb-2">
+          <h3 className="text-[15px] leading-snug text-noir group-hover:text-gold-dark transition-colors duration-300 line-clamp-2 mb-1.5 min-h-[42px]">
             {product.name}
           </h3>
         </Link>
@@ -444,11 +439,11 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
         <div className="mt-auto">
           {showPrice ? (
             <div className="flex items-center gap-2">
-              <span className="text-[14px] font-semibold text-noir tracking-wide">
+              <span className="text-[17px] font-semibold text-noir">
                 {formatCurrency(displayPrice)}
               </span>
               {originalPrice && (
-                <span className="text-[12px] text-stone line-through">
+                <span className="text-[13px] text-stone line-through">
                   {formatCurrency(originalPrice)}
                 </span>
               )}
@@ -456,7 +451,7 @@ export const ProductCard = ({ product, viewMode = "grid" }) => {
           ) : !priceLoaded ? (
             <div className="h-4 w-20 animate-pulse bg-ivory-deep" style={{ borderRadius: "3px" }} />
           ) : (
-            <HiddenPrice onClick={() => openAuthModal && openAuthModal()} className="text-[14px] font-semibold text-noir tracking-wide" />
+            <HiddenPrice onClick={() => openAuthModal && openAuthModal()} className="text-[17px] font-semibold text-noir" />
           )}
         </div>
       </div>

@@ -1,5 +1,8 @@
 import app from "./app.js";
 import { startNotificationRetryWorker } from "./utils/notify.js";
+import { startReviewRequestWorker } from "./utils/reviewRequest.js";
+import { startReminderWorker } from "./utils/reminders.js";
+import { startSubscriptionWorker } from "./utils/subscription.js";
 import dotenv from "dotenv";
 import { prisma } from "./config/db.js";
 import { resumeInterruptedCampaigns } from "./utils/emailCampaign.js";
@@ -85,6 +88,9 @@ prisma
 
     // Failed emails / SMS are tried again by themselves (2, 10 and 30 minutes later)
     startNotificationRetryWorker();
+    startReviewRequestWorker();
+    startReminderWorker();
+    startSubscriptionWorker();
 
     // Finish any email campaign a previous restart cut off mid-send.
     resumeInterruptedCampaigns().catch((err) =>

@@ -8,6 +8,9 @@ import {
   getReviewStats,
   createAdminReview,
 } from "../controllers/admin.review.controller.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiResponsive } from "../utils/ApiResponsive.js";
+import { getReviewEmail, saveReviewEmail } from "../utils/reviewEmail.js";
 import { uploadFiles } from "../middlewares/multer.middlerware.js";
 import {
   verifyAdminJWT,
@@ -33,6 +36,14 @@ router.post(
   uploadFiles.array("images", 5),
   createAdminReview
 );
+
+// When the review email goes out, and its text
+router.get("/review-email", verifyAdminJWT, hasPermission("reviews", "read"), asyncHandler(async (req, res) => {
+  res.json(new ApiResponsive(200, await getReviewEmail(), "Review email settings fetched"));
+}));
+router.put("/review-email", verifyAdminJWT, hasPermission("reviews", "update"), asyncHandler(async (req, res) => {
+  res.json(new ApiResponsive(200, await saveReviewEmail(req.body), "Review email saved"));
+}));
 
 // GET review stats for dashboard
 router.get(

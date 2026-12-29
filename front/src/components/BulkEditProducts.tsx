@@ -19,7 +19,7 @@ type ProductFields = {
   brandId: string;
   isActive: boolean;
   featured: boolean;
-  visibility: "PUBLIC" | "SECRET";
+  visibility: "PUBLIC" | "SECRET" | "ADDON";
 };
 
 type VariantFields = { price: string; salePrice: string; quantity: string };
@@ -52,7 +52,7 @@ function toRow(p: any): EditRow {
     brandId: p.brandId || "",
     isActive: !!p.isActive,
     featured: !!p.featured,
-    visibility: p.visibility === "SECRET" ? "SECRET" : "PUBLIC",
+    visibility: ["SECRET", "ADDON"].includes(p.visibility) ? p.visibility : "PUBLIC",
   };
   return {
     id: p.id,
@@ -423,6 +423,7 @@ export default function BulkEditProducts({ allCategories, brandsList }: Props) {
                       <select className="h-8 rounded-md border px-2 text-sm" value={r.visibility} onChange={(e) => patchRow(r.id, { visibility: e.target.value as any })}>
                         <option value="PUBLIC">Public</option>
                         <option value="SECRET">Private</option>
+                        <option value="ADDON">Add-on only</option>
                       </select>
                     </td>
                     <td className="p-3 text-center">

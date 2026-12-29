@@ -860,13 +860,14 @@
     },
     "status": {
       "pending": "待处理",
-      "processing": "处理中",
-      "shipped": "已发货",
+      "processing": "准备中",
+      "shipped": "配送中",
       "delivered": "已送达",
       "cancelled": "已取消",
       "refunded": "已退款",
       "placed": "订单已下",
-      "paid": "已支付"
+      "paid": "已支付",
+      "confirmed": "已确认"
     },
     "list": {
       "no_orders": "未找到订单",
@@ -916,15 +917,16 @@
     "actions": {
       "view_details": "查看详情",
       "update_status": "更新状态",
-      "mark_processing": "标记为处理中",
-      "mark_shipped": "标记为已发货",
+      "mark_processing": "开始准备",
+      "mark_shipped": "标记为配送中",
       "mark_delivered": "标记为已送达",
       "mark_paid": "标记为已支付",
       "cancel": "取消订单",
       "reactivate": "激活订单",
       "load_error": "加载订单失败",
       "status_update_success": "订单状态已更新为 {status}",
-      "status_update_error": "更新状态失败"
+      "status_update_error": "更新状态失败",
+      "mark_confirmed": "确认订单"
     }
   },
   "return_requests": {

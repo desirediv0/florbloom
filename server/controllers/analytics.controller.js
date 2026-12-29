@@ -353,7 +353,7 @@ export const getAnalyticsDashboard = asyncHandler(async (req, res) => {
     },
     where: {
       status: {
-        in: ["DELIVERED", "SHIPPED", "PROCESSING"],
+        in: ["DELIVERED", "SHIPPED", "PROCESSING", "CONFIRMED"],
       },
     },
   });

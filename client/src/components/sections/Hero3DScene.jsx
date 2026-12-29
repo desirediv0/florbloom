@@ -9,7 +9,7 @@ import * as THREE from "three";
 
 /* Brand palette */
 const ORCHID = new THREE.Color("#A958A4");
-const AZURE = new THREE.Color("#00AEEF");
+const AZURE = new THREE.Color("#9770CF");
 const GOLD = new THREE.Color("#E2AEDF");
 const NOIR = new THREE.Color("#1D1024");
 

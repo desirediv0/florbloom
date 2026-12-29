@@ -19,6 +19,10 @@ import { mergeGuestWishlistWithUser } from "./guest-wishlist-utils";
 
 const CartContext = createContext();
 
+// The free greeting card for the order, remembered on this device
+const CARD_KEY = "florbloom-card";
+const NO_CARD = { on: false, message: "" };
+
 export function CartProvider({ children }) {
     const { isAuthenticated, openAuthModal, loading: authLoading } = useAuth();
     const [cart, setCart] = useState({
@@ -28,6 +32,9 @@ export function CartProvider({ children }) {
         totalQuantity: 0,
     });
     const [loading, setLoading] = useState(false);
+    // True once the signed-in user's cart has been fetched. Until then an empty
+    // cart only means "not loaded yet".
+    const [userCartLoaded, setUserCartLoaded] = useState(false);
     const [cartItemsLoading, setCartItemsLoading] = useState({}); // Track loading state for individual items
     const [error, setError] = useState(null);
     const [coupon, setCoupon] = useState(null);
@@ -36,6 +43,25 @@ export function CartProvider({ children }) {
     const [mergeProgress, setMergeProgress] = useState(null); // Track merge progress
     const [hidePricesForGuests, setHidePricesForGuests] = useState(false); // New state for price visibility
     const mergeCompletedRef = useRef(false);
+    const [card, setCardState] = useState(NO_CARD);
+
+    useEffect(() => {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CARD_KEY));
+            if (saved) setCardState({ on: saved.on === true, message: String(saved.message || "").slice(0, 250) });
+        } catch {
+            // Nothing usable saved
+        }
+    }, []);
+
+    const setCard = (next) => {
+        setCardState(next);
+        try {
+            localStorage.setItem(CARD_KEY, JSON.stringify(next));
+        } catch {
+            // Private browsing: the message just isn't remembered
+        }
+    };
 
     // Set mounted state to prevent hydration issues
     useEffect(() => {
@@ -68,6 +94,7 @@ export function CartProvider({ children }) {
     useEffect(() => {
         if (mounted && !isAuthenticated) {
             mergeCompletedRef.current = false;
+            setUserCartLoaded(false);
         }
     }, [isAuthenticated, mounted]);
 
@@ -199,12 +226,13 @@ export function CartProvider({ children }) {
                     applicableSubtotal,
                     matchedItems,
                     isDiscountCapped,
+                    checkEmail: verifyResponse.data.coupon.checkEmail,
                 });
             } catch (error) {
                 // If coupon is no longer valid, remove it
                 console.error("Coupon re-verification failed:", error);
                 setCoupon(null);
-                toast.error("Coupon is no longer valid for your cart");
+                toast.error(`Coupon ${coupon.code} was removed: ${error.message || "it is no longer valid for your bag"}`, { duration: 8000 });
             }
         };
 
@@ -276,6 +304,7 @@ export function CartProvider({ children }) {
             return guestCart;
         } finally {
             setLoading(false);
+            if (isAuthenticated) setUserCartLoaded(true);
         }
     };
 
@@ -293,7 +322,7 @@ export function CartProvider({ children }) {
                     await fetchApi("/cart/add", {
                         method: "POST",
                         credentials: "include",
-                        body: JSON.stringify({ productVariantId, quantity }),
+                        body: JSON.stringify({ productVariantId, quantity, personalisation: variantHint?.personalisation?.choices }),
                     });
                     // Clear local guest cart so localStorage does not duplicate the server cart
                     clearGuestCart();
@@ -495,6 +524,7 @@ export function CartProvider({ children }) {
         try {
             // Always clear guest cart storage so items don't leak into new sessions
             clearGuestCart();
+            setCard(NO_CARD);
             if (isAuthenticated) {
                 // User is logged in, clear server cart
                 try {
@@ -588,6 +618,7 @@ export function CartProvider({ children }) {
                     applicableSubtotal,
                     matchedItems,
                     isDiscountCapped,
+                    checkEmail: verifyResponse.data.coupon.checkEmail,
                 });
 
                 // Apply the coupon to the server in the background, but don't wait for it
@@ -661,6 +692,7 @@ export function CartProvider({ children }) {
         coupon,
         couponLoading,
         mergeProgress,
+        userCartLoaded,
         isAuthenticated,
         authLoading,
         fetchCart,
@@ -674,6 +706,10 @@ export function CartProvider({ children }) {
         getCartTotals,
         getCartItemCount,
         hidePricesForGuests,
+        card,
+        setCard,
+        // What goes on the order: empty when no card was chosen
+        cardMessage: card.on ? card.message.trim() : "",
     };
 
     return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS "NotificationSetting" ("id" TEXT NOT NULL DEFAULT 'default', "msg91Enabled" BOOLEAN NOT NULL DEFAULT false, "msg91AuthKey" TEXT, "msg91SenderId" TEXT, "countryCode" TEXT NOT NULL DEFAULT '91', "events" JSONB NOT NULL DEFAULT '{}', "updatedAt" TIMESTAMP(3) NOT NULL, "updatedBy" TEXT, CONSTRAINT "NotificationSetting_pkey" PRIMARY KEY ("id"));
+CREATE TABLE IF NOT EXISTS "NotificationLog" ("id" TEXT NOT NULL, "event" TEXT NOT NULL, "channel" TEXT NOT NULL, "recipient" TEXT NOT NULL, "status" TEXT NOT NULL, "error" TEXT, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, CONSTRAINT "NotificationLog_pkey" PRIMARY KEY ("id"));
+CREATE INDEX IF NOT EXISTS "NotificationLog_createdAt_idx" ON "NotificationLog"("createdAt");
+CREATE INDEX IF NOT EXISTS "NotificationLog_status_idx" ON "NotificationLog"("status");

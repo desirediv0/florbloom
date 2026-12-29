@@ -1,0 +1,12 @@
+ALTER TYPE "OrderPaymentMethod" ADD VALUE IF NOT EXISTS 'STRIPE';
+ALTER TYPE "OrderPaymentMethod" ADD VALUE IF NOT EXISTS 'PAYPAL';
+ALTER TYPE "PaymentGatewayType" ADD VALUE IF NOT EXISTS 'STRIPE';
+ALTER TYPE "PaymentGatewayType" ADD VALUE IF NOT EXISTS 'PAYPAL';
+ALTER TABLE "PaymentSettings" ADD COLUMN IF NOT EXISTS "stripeEnabled" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "PaymentSettings" ADD COLUMN IF NOT EXISTS "paypalEnabled" BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "stripePublishableKey" TEXT;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "stripeSecretKey" TEXT;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "paypalClientId" TEXT;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "paypalClientSecret" TEXT;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "gatewayCurrency" TEXT;
+ALTER TABLE "PaymentGatewaySetting" ADD COLUMN IF NOT EXISTS "currencyRate" DECIMAL(14,6);

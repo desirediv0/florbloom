@@ -1,0 +1,46 @@
+import { ApiError } from "./ApiError.js";
+
+/**
+ * Remembers exactly which items an online payment is for.
+ *
+ * It is saved when checkout starts and used when the payment is confirmed, so
+ * the order always contains what was paid for, even if the cart has changed.
+ */
+export const createCartSnapshot = (cartItems) =>
+  cartItems.map((item) => ({
+    id: item.id,
+    cartItemType: item.cartItemType || "NORMAL",
+    productVariantId: item.productVariantId,
+    bundleCampaignId: item.bundleCampaignId,
+    bundleData: item.bundleData,
+    quantity: item.quantity,
+  }));
+
+/** Saved items in the same shape as cartItem.findMany({ include }) returns them. */
+export async function loadSnapshotItems(snapshot, db, include) {
+  const ids = (key) => [...new Set(snapshot.map((item) => item[key]).filter(Boolean))];
+  const [variants, campaigns] = await Promise.all([
+    db.productVariant.findMany({ where: { id: { in: ids("productVariantId") } }, ...include.productVariant }),
+    db.bundleCampaign.findMany({ where: { id: { in: ids("bundleCampaignId") } }, ...include.bundleCampaign }),
+  ]);
+
+  return snapshot.map((item) => {
+    const productVariant = variants.find((v) => v.id === item.productVariantId) || null;
+    const bundleCampaign = campaigns.find((c) => c.id === item.bundleCampaignId) || null;
+    if (item.cartItemType === "BUNDLE" ? !bundleCampaign : !productVariant) {
+      throw new ApiError(400, "A product in this payment no longer exists");
+    }
+    return { ...item, productVariant, bundleCampaign };
+  });
+}
+
+/** Removes the paid quantities from the cart and leaves everything else in it. */
+export async function removeSnapshotFromCart(snapshot, userId, tx) {
+  for (const { id, quantity } of snapshot) {
+    await tx.cartItem.deleteMany({ where: { id, userId, quantity: { lte: quantity } } });
+    await tx.cartItem.updateMany({
+      where: { id, userId, quantity: { gt: quantity } },
+      data: { quantity: { decrement: quantity } },
+    });
+  }
+}

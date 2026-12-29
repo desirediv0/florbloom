@@ -1,0 +1,2350 @@
+import { ApiError } from "../utils/ApiError.js";
+import { notifyCustomer } from "../utils/notify.js";
+import { queueQuickBooksSync } from "../utils/quickbooks.js";
+import { isExtraProvider as isExtra, trackUrlFor, cancelAtCourier, anyExtraCourierEnabled } from "../utils/couriers/index.js";
+import { ApiResponsive } from "../utils/ApiResponsive.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { prisma } from "../config/db.js";
+import { razorpay } from "../app.js";
+import { cancelShiprocketOrder, getShiprocketSettings } from "../utils/shiprocket.js";
+import { cancelDelhiveryShipment, getDelhiverySettings } from "../utils/delhivery.js";
+import { dispatchOrderForShipping } from "../utils/shipping.js";
+import sendEmail from "../utils/sendEmail.js";
+import { queueReviewRequest, sendReviewRequestForOrder } from "../utils/reviewRequest.js";
+import { getOrderCancelledTemplate, getAdminOrderCancelledTemplate, getOrderConfirmationTemplate, getAdminNewOrderTemplate } from "../email/temp/EmailTemplate.js";
+import archiver from "archiver";
+import { streamInvoicePdf, buildInvoiceBuffer, getCompanyInvoiceSettings } from "../utils/invoice.js";
+import { initiatePaytmRefund } from "../utils/paytm.js";
+import { initiatePhonePeRefund } from "../utils/phonepe.js";
+import { stripeRefund, paypalRefund } from "../utils/stripePaypal.js";
+import { decrypt } from "../utils/encryption.js";
+import { buildUnitPriceFn, calculateSlabPrice, pricingSlabsInclude } from "../utils/slabPrice.js";
+
+// Get all orders with pagination, filtering, and sorting
+export const getOrders = asyncHandler(async (req, res, next) => {
+  const {
+    page = 1,
+    limit = 10,
+    search = "",
+    status,
+    paymentMethod,
+    sort = "createdAt",
+    order = "desc",
+    startDate,
+    endDate,
+  } = req.query;
+
+  const skip = (parseInt(page) - 1) * parseInt(limit);
+
+  // The list shows order numbers as "#ORD-123", so people paste them with the
+  // "#" attached — strip it (and stray spaces) or an exact copy-paste finds
+  // nothing.
+  const term = String(search).trim().replace(/^#/, "").trim();
+  const contains = { contains: term, mode: "insensitive" };
+
+  // Build filter conditions
+  const filterConditions = {
+    // Searches ALL orders (this runs in the database, not on the current
+    // page): order number, customer name/email/phone, delivery name/phone,
+    // courier tracking numbers, coupon code, product names, payment ids.
+    ...(term && {
+      OR: [
+        { orderNumber: contains },
+        { awbCode: contains },
+        { delhiveryWaybill: contains },
+        { extCourierWaybill: contains },
+        { couponCode: contains },
+        {
+          user: {
+            OR: [{ name: contains }, { email: contains }, { phone: contains }],
+          },
+        },
+        {
+          shippingAddress: {
+            OR: [{ name: contains }, { phone: contains }],
+          },
+        },
+        { items: { some: { product: { name: contains } } } },
+        {
+          razorpayPayment: {
+            OR: [{ razorpayPaymentId: contains }, { razorpayOrderId: contains }],
+          },
+        },
+      ],
+    }),
+    ...(status && { status }),
+    ...(paymentMethod === "COD" && { paymentMethod: "CASH" }),
+    ...(paymentMethod === "PREPAID" && {
+      paymentMethod: { in: ["RAZORPAY", "PHONEPE", "PAYTM", "STRIPE", "PAYPAL"] },
+    }),
+    ...(startDate &&
+      endDate && {
+      createdAt: {
+        gte: new Date(startDate),
+        lte: new Date(endDate),
+      },
+    }),
+  };
+
+  // Get total count for pagination
+  const totalOrders = await prisma.order.count({
+    where: filterConditions,
+  });
+
+  // Get orders with pagination
+  const orders = await prisma.order.findMany({
+    where: filterConditions,
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      items: {
+        include: {
+          product: {
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+            },
+          },
+          variant: {
+            include: {
+              attributes: {
+                include: {
+                  attributeValue: {
+                    include: {
+                      attribute: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      tracking: {
+        select: {
+          id: true,
+          status: true,
+          trackingNumber: true,
+          carrier: true,
+        },
+      },
+      razorpayPayment: {
+        select: {
+          id: true,
+          status: true,
+          amount: true,
+          razorpayPaymentId: true,
+        },
+      },
+      coupon: {
+        select: {
+          id: true,
+          code: true,
+          discountType: true,
+          discountValue: true,
+        },
+      },
+      shippingAddress: {
+        select: {
+          id: true,
+          name: true,
+          street: true,
+          city: true,
+          state: true,
+          postalCode: true,
+          country: true,
+          phone: true,
+        },
+      },
+      orderBundles: true,
+    },
+    orderBy: {
+      [sort]: order,
+    },
+    skip,
+    take: parseInt(limit),
+  });
+
+  // Keep the original order data and preserve historical pricing information
+  const formattedOrders = orders.map((order) => ({
+    ...order,
+    subTotal: parseFloat(order.subTotal),
+    tax: parseFloat(order.tax),
+    shippingCost: parseFloat(order.shippingCost),
+    discount: parseFloat(order.discount) || 0,
+    total: parseFloat(order.total), // Use the exact total that was recorded at time of order
+    date: order.createdAt, // Add date field for frontend compatibility
+    couponDetails: order.coupon
+      ? {
+        id: order.coupon.id,
+        code: order.coupon.code,
+        discountType: order.coupon.discountType,
+        discountValue: parseFloat(order.coupon.discountValue),
+      }
+      : order.couponCode
+        ? { code: order.couponCode }
+        : null,
+    courierProvider: order.courierProvider,
+    // Include Shiprocket data
+    shiprocket: {
+      orderId: order.shiprocketOrderId,
+      shipmentId: order.shiprocketShipmentId,
+      awbCode: order.awbCode,
+      courierName: order.courierName,
+      status: order.shiprocketStatus,
+      warehouseId: order.warehouseId,
+      warehouseNickname: order.warehouseNickname,
+      warehouseAssignedBy: order.warehouseAssignedBy,
+    },
+    // Blue Dart / DTDC / Shadowfax
+    extCourier: {
+      provider: isExtra(order.courierProvider) ? order.courierProvider : null,
+      waybill: order.extCourierWaybill,
+      status: order.extCourierStatus,
+      trackUrl: order.extCourierWaybill ? trackUrlFor(order.courierProvider, order.extCourierWaybill) : null,
+    },
+    // Include Delhivery data
+    delhivery: {
+      waybill: order.delhiveryWaybill,
+      orderId: order.delhiveryOrderId,
+      status: order.delhiveryStatus,
+      warehouseId: order.delhiveryWarehouseId,
+      warehouseNickname: order.delhiveryWarehouseNickname,
+      warehouseAssignedBy: order.delhiveryWarehouseAssignedBy,
+    },
+  }));
+
+  res.status(200).json(
+    new ApiResponsive(
+      200,
+      {
+        orders: formattedOrders,
+        pagination: {
+          total: totalOrders,
+          page: parseInt(page),
+          limit: parseInt(limit),
+          pages: Math.ceil(totalOrders / parseInt(limit)),
+        },
+      },
+      "Orders fetched successfully"
+    )
+  );
+});
+
+// Lightweight counts for the Orders list page's filter pills — across ALL
+// orders (not just the current page), so "Processing (9)" etc. reflect the
+// true total and don't go empty/misleading when a filter is applied.
+export const getOrderFilterCounts = asyncHandler(async (req, res, next) => {
+  const [statusGroups, paymentGroups, total] = await Promise.all([
+    prisma.order.groupBy({ by: ["status"], _count: true }),
+    prisma.order.groupBy({ by: ["paymentMethod"], _count: true }),
+    prisma.order.count(),
+  ]);
+
+  const byStatus = {};
+  for (const row of statusGroups) {
+    byStatus[row.status] = row._count;
+  }
+
+  const byPayment = { COD: 0, PREPAID: 0 };
+  for (const row of paymentGroups) {
+    if (row.paymentMethod === "CASH") byPayment.COD += row._count;
+    else if (["RAZORPAY", "PHONEPE", "PAYTM", "STRIPE", "PAYPAL"].includes(row.paymentMethod)) {
+      byPayment.PREPAID += row._count;
+    }
+  }
+
+  res.status(200).json(
+    new ApiResponsive(
+      200,
+      { total, byStatus, byPayment },
+      "Order filter counts fetched successfully"
+    )
+  );
+});
+
+// Get order details by ID
+export const getOrderById = asyncHandler(async (req, res, next) => {
+  const { orderId } = req.params;
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+      items: {
+        include: {
+          product: {
+            include: {
+              images: true,
+            },
+          },
+          variant: {
+            include: {
+              attributes: {
+                include: {
+                  attributeValue: {
+                    include: {
+                      attribute: true,
+                    },
+                  },
+                },
+              },
+              images: true,
+            },
+          },
+          // Include return requests for each item
+          returnRequests: {
+            orderBy: { createdAt: "desc" },
+            take: 1,
+          },
+        },
+      },
+      tracking: {
+        include: {
+          updates: {
+            orderBy: { timestamp: "desc" },
+          },
+        },
+      },
+      razorpayPayment: {
+        include: {
+          refunds: true,
+        },
+      },
+      shippingAddress: true,
+      coupon: {
+        select: {
+          id: true,
+          code: true,
+          description: true,
+          discountType: true,
+          discountValue: true,
+        },
+      },
+      orderBundles: true,
+    },
+  });
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  // Function to get proper image URL
+  const getImageUrl = (image) => {
+    if (!image) return null;
+    if (image.startsWith("http")) return image;
+    return `https://desirediv-storage.blr1.digitaloceanspaces.com/${image}`;
+  };
+
+  // Process order items to include proper image URLs
+  const processedItems = order.items.map((item) => {
+    let imageUrl = null;
+
+    // Priority 1: Product images (primary first)
+    if (item.product.images && item.product.images.length > 0) {
+      const primaryImage = item.product.images.find((img) => img.isPrimary);
+      imageUrl = primaryImage
+        ? getImageUrl(primaryImage.url)
+        : getImageUrl(item.product.images[0].url);
+    }
+    // Priority 2: Variant images as fallback
+    else if (item.variant.images && item.variant.images.length > 0) {
+      const primaryVariantImage = item.variant.images.find(
+        (img) => img.isPrimary
+      );
+      imageUrl = primaryVariantImage
+        ? getImageUrl(primaryVariantImage.url)
+        : getImageUrl(item.variant.images[0].url);
+    }
+
+    return {
+      ...item,
+      price: parseFloat(item.price), // Ensure price is a number
+      subtotal: parseFloat(item.subtotal), // Ensure subtotal is a number
+      imageUrl, // Add computed image URL
+      // Include return request information
+      returnRequest: item.returnRequests && item.returnRequests.length > 0
+        ? {
+          id: item.returnRequests[0].id,
+          status: item.returnRequests[0].status,
+          reason: item.returnRequests[0].reason,
+          customReason: item.returnRequests[0].customReason,
+          createdAt: item.returnRequests[0].createdAt,
+          processedAt: item.returnRequests[0].processedAt,
+        }
+        : null,
+      product: {
+        ...item.product,
+        // Keep original images array but also add computed image URL
+        imageUrl: imageUrl,
+      },
+    };
+  });
+
+  // Normalize values for tax and shipping
+  const modifiedOrder = {
+    ...order,
+    items: processedItems, // Use processed items with image URLs
+    subTotal: parseFloat(order.subTotal),
+    tax: parseFloat(order.tax),
+    shippingCost: parseFloat(order.shippingCost),
+    discount: parseFloat(order.discount) || 0,
+    codCharge: parseFloat(order.codCharge) || 0,
+    total: parseFloat(order.total),
+    date: order.createdAt, // Add date field for frontend compatibility
+    // Add detailed coupon information
+    couponDetails: order.coupon
+      ? {
+        id: order.coupon.id,
+        code: order.coupon.code,
+        description: order.coupon.description,
+        discountType: order.coupon.discountType,
+        discountValue: parseFloat(order.coupon.discountValue),
+      }
+      : order.couponCode
+        ? { code: order.couponCode }
+        : null,
+    courierProvider: order.courierProvider,
+    // Include Shiprocket data
+    shiprocket: {
+      orderId: order.shiprocketOrderId,
+      shipmentId: order.shiprocketShipmentId,
+      awbCode: order.awbCode,
+      courierName: order.courierName,
+      status: order.shiprocketStatus,
+      warehouseId: order.warehouseId,
+      warehouseNickname: order.warehouseNickname,
+      warehouseAssignedBy: order.warehouseAssignedBy,
+    },
+    // Blue Dart / DTDC / Shadowfax
+    extCourier: {
+      provider: isExtra(order.courierProvider) ? order.courierProvider : null,
+      waybill: order.extCourierWaybill,
+      status: order.extCourierStatus,
+      trackUrl: order.extCourierWaybill ? trackUrlFor(order.courierProvider, order.extCourierWaybill) : null,
+    },
+    // Include Delhivery data
+    delhivery: {
+      waybill: order.delhiveryWaybill,
+      orderId: order.delhiveryOrderId,
+      status: order.delhiveryStatus,
+      warehouseId: order.delhiveryWarehouseId,
+      warehouseNickname: order.delhiveryWarehouseNickname,
+      warehouseAssignedBy: order.delhiveryWarehouseAssignedBy,
+    },
+  };
+
+  res
+    .status(200)
+    .json(
+      new ApiResponsive(
+        200,
+        { order: modifiedOrder },
+        "Order details fetched successfully"
+      )
+    );
+});
+
+// Load an order with exactly what the invoice PDF needs. Shared by the
+// single-download and bulk-download endpoints below.
+const loadOrderForInvoice = (orderId) =>
+  prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      user: { select: { id: true, name: true, email: true, phone: true } },
+      shippingAddress: true,
+      items: { include: { product: { select: { name: true } }, variant: { select: { sku: true } } } },
+    },
+  });
+
+// Download a first-party invoice PDF for a single order — works for ANY
+// order regardless of whether it has ever been synced to a courier (unlike
+// the Shiprocket/Delhivery "invoice" buttons, which are hard-gated on
+// shiprocketOrderId/delhiveryWaybill being set).
+export const downloadOrderInvoice = asyncHandler(async (req, res, next) => {
+  const { orderId } = req.params;
+
+  const order = await loadOrderForInvoice(orderId);
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  await streamInvoicePdf(order, res);
+});
+
+// Download a ZIP of invoices for every "paid" order in a given month —
+// "paid" uses the same definition as the dashboard revenue cards
+// (status notIn PENDING/CANCELLED/REFUNDED), so it matches what admins
+// already see counted as revenue elsewhere in this app.
+export const downloadBulkInvoices = asyncHandler(async (req, res, next) => {
+  const { month, year } = req.query;
+  const deliveredOnly = req.query.deliveredOnly === "true";
+
+  const monthNum = parseInt(month, 10);
+  const yearNum = parseInt(year, 10);
+
+  if (
+    !Number.isInteger(monthNum) ||
+    monthNum < 1 ||
+    monthNum > 12 ||
+    !Number.isInteger(yearNum)
+  ) {
+    throw new ApiError(400, "A valid month (1-12) and year are required");
+  }
+
+  const startOfMonth = new Date(yearNum, monthNum - 1, 1);
+  const startOfNextMonth = new Date(yearNum, monthNum, 1);
+
+  const orders = await prisma.order.findMany({
+    where: {
+      createdAt: { gte: startOfMonth, lt: startOfNextMonth },
+      status: deliveredOnly
+        ? "DELIVERED"
+        : { notIn: ["PENDING", "CANCELLED", "REFUNDED"] },
+    },
+    include: {
+      user: { select: { id: true, name: true, email: true, phone: true } },
+      shippingAddress: true,
+      items: { include: { product: { select: { name: true } }, variant: { select: { sku: true } } } },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  if (orders.length === 0) {
+    throw new ApiError(404, deliveredOnly ? "No delivered orders found for that month" : "No paid orders found for that month");
+  }
+
+  const companySettings = await getCompanyInvoiceSettings();
+
+  const monthLabel = `${yearNum}-${String(monthNum).padStart(2, "0")}`;
+  res.setHeader("Content-Type", "application/zip");
+  res.setHeader("Content-Disposition", `attachment; filename="invoices-${monthLabel}${deliveredOnly ? "-delivered" : ""}.zip"`);
+
+  const archive = archiver("zip", { zlib: { level: 9 } });
+  archive.on("error", (err) => {
+    console.error("Invoice zip error:", err);
+    if (!res.headersSent) {
+      res.status(500).end();
+    } else {
+      res.end();
+    }
+  });
+  archive.pipe(res);
+
+  for (const order of orders) {
+    const buffer = await buildInvoiceBuffer(order, companySettings);
+    archive.append(buffer, { name: `invoice-${order.orderNumber}.pdf` });
+  }
+
+  await archive.finalize();
+});
+
+// Get the company header shown on invoices (name, address, GSTIN, logo,
+// invoice number prefix) — every field is optional.
+export const getInvoiceSettings = asyncHandler(async (req, res) => {
+  const settings = await getCompanyInvoiceSettings();
+  res.status(200).json(
+    new ApiResponsive(200, { settings }, "Invoice settings fetched successfully")
+  );
+});
+
+// Update the company header shown on invoices.
+export const updateInvoiceSettings = asyncHandler(async (req, res) => {
+  const { companyName, addressLine, gstin, email, phone, logoUrl, invoicePrefix } = req.body;
+
+  const settings = await getCompanyInvoiceSettings();
+  const updateData = {};
+
+  if (companyName !== undefined) updateData.companyName = companyName.trim() || null;
+  if (addressLine !== undefined) updateData.addressLine = addressLine.trim() || null;
+  if (gstin !== undefined) updateData.gstin = gstin.trim() || null;
+  if (email !== undefined) updateData.email = email.trim() || null;
+  if (phone !== undefined) updateData.phone = phone.trim() || null;
+  if (logoUrl !== undefined) updateData.logoUrl = logoUrl.trim() || null;
+  if (invoicePrefix !== undefined && invoicePrefix.trim()) {
+    updateData.invoicePrefix = invoicePrefix.trim();
+  }
+  updateData.updatedBy = req.admin?.id;
+
+  const updated = await prisma.companyInvoiceSettings.update({
+    where: { id: settings.id },
+    data: updateData,
+  });
+
+  res.status(200).json(
+    new ApiResponsive(200, { settings: updated }, "Invoice settings updated successfully")
+  );
+});
+
+// Update order status
+export const updateOrderStatus = asyncHandler(async (req, res, next) => {
+  const { orderId } = req.params;
+  const { status, notes } = req.body;
+
+  if (!status) {
+    throw new ApiError(400, "Status is required");
+  }
+
+  // Find the order
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      razorpayPayment: true,
+    },
+  });
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  // Validate status transition
+  if (!isValidStatusTransition(order.status, status)) {
+    throw new ApiError(
+      400,
+      `Cannot transition from ${order.status} to ${status}`
+    );
+  }
+
+  // Start a transaction for status-specific actions
+  const updatedOrder = await prisma.$transaction(async (tx) => {
+    let orderData = {
+      status,
+      notes: notes
+        ? order.notes
+          ? `${order.notes}\n${notes}`
+          : notes
+        : order.notes,
+    };
+
+    // If cancelling, record cancellation details
+    if (status === "CANCELLED") {
+      orderData.cancelReason = notes || "Cancelled by admin";
+      orderData.cancelledAt = new Date();
+      orderData.cancelledBy = req.admin.id;
+
+      // Return items to inventory
+      await handleInventoryReturn(tx, orderId, req.admin.id);
+
+      // Cancel the courier shipment if one exists
+      if (order.shiprocketOrderId) {
+        try {
+          await cancelShiprocketOrder(order.shiprocketOrderId);
+          orderData.shiprocketStatus = "CANCELLED";
+          console.log(`Admin cancelled Shiprocket order ${order.shiprocketOrderId}`);
+        } catch (error) {
+          console.error("Failed to cancel Shiprocket order:", error.message);
+          // Continue with order cancellation, but flag that Shiprocket still
+          // needs a manual cancel.
+          orderData.shiprocketStatus = "CANCEL_FAILED";
+        }
+      } else if (order.delhiveryWaybill) {
+        try {
+          await cancelDelhiveryShipment(order.delhiveryWaybill);
+          orderData.delhiveryStatus = "CANCELLED";
+          console.log(`Admin cancelled Delhivery shipment ${order.delhiveryWaybill}`);
+        } catch (error) {
+          console.error("Failed to cancel Delhivery shipment:", error.message);
+          orderData.delhiveryStatus = "CANCEL_FAILED";
+        }
+      } else if (order.extCourierWaybill && isExtra(order.courierProvider) && order.extCourierStatus !== "CANCELLED") {
+        try {
+          await cancelAtCourier(order);
+          orderData.extCourierStatus = "CANCELLED";
+        } catch (error) {
+          console.error(`Failed to cancel ${order.courierProvider} shipment:`, error.message);
+          orderData.extCourierStatus = "CANCEL_FAILED";
+        }
+      }
+    }
+
+    // Reactivating a previously cancelled order: clear cancel fields + re-reserve stock
+    if (order.status === "CANCELLED" && status !== "CANCELLED") {
+      orderData.cancelReason = null;
+      orderData.cancelledAt = null;
+      orderData.cancelledBy = null;
+
+      // Stock was returned on cancel — take it back for the active order
+      await handleInventoryReserve(tx, orderId, req.admin.id);
+    }
+
+    // If shipping, create or update tracking AND sync to Shiprocket
+    if (status === "SHIPPED") {
+      const existingTracking = await tx.tracking.findUnique({
+        where: { orderId },
+      });
+
+      if (existingTracking) {
+        // Update existing tracking
+        await tx.tracking.update({
+          where: { orderId },
+          data: {
+            trackingNumber: req.body.trackingNumber || existingTracking.trackingNumber,
+            carrier: req.body.carrier || existingTracking.carrier,
+            status: "SHIPPED",
+            shippedAt: new Date(),
+            updates: {
+              create: {
+                status: "SHIPPED",
+                description: "Order has been shipped",
+                location: req.body.location || "Warehouse",
+              },
+            },
+          },
+        });
+      } else {
+        // Create new tracking
+        await tx.tracking.create({
+          data: {
+            orderId,
+            trackingNumber: req.body.trackingNumber || `SHP${Date.now()}`,
+            carrier: req.body.carrier || "Default Carrier",
+            status: "SHIPPED",
+            shippedAt: new Date(),
+            updates: {
+              create: {
+                status: "SHIPPED",
+                description: "Order has been shipped",
+                location: req.body.location || "Warehouse",
+              },
+            },
+          },
+        });
+      }
+
+      // Auto-sync to the configured default courier if not already synced to either
+      try {
+        if (!order.shiprocketOrderId && !order.delhiveryWaybill && !order.extCourierWaybill) {
+          const [shiprocketSettings, delhiverySettings] = await Promise.all([
+            getShiprocketSettings(),
+            getDelhiverySettings(),
+          ]);
+          if (shiprocketSettings.isEnabled || delhiverySettings.isEnabled || (await anyExtraCourierEnabled())) {
+            console.log(`Auto-syncing order ${order.orderNumber} to shipping...`);
+            await dispatchOrderForShipping(orderId);
+            console.log(`Order ${order.orderNumber} synced to shipping successfully`);
+          }
+        }
+      } catch (shippingError) {
+        // Non-critical: log error but don't fail the order status update
+        console.error(`Failed to auto-sync order ${order.orderNumber} to shipping:`, shippingError.message);
+      }
+    }
+
+    // If delivered, update tracking
+    if (status === "DELIVERED") {
+      if (order.tracking) {
+        await tx.tracking.update({
+          where: { orderId },
+          data: {
+            status: "DELIVERED",
+            deliveredAt: new Date(),
+            updates: {
+              create: {
+                status: "DELIVERED",
+                description: "Order has been delivered",
+                location: req.body.location || "Delivery address",
+              },
+            },
+          },
+        });
+      }
+    }
+
+    // Handle payment status updates
+    if (
+      status === "PAID" &&
+      order.razorpayPayment &&
+      order.razorpayPayment.status !== "CAPTURED"
+    ) {
+      await tx.razorpayPayment.update({
+        where: { orderId },
+        data: {
+          status: "CAPTURED",
+        },
+      });
+    }
+
+    // If refunding, initiate Razorpay refund
+    if (
+      status === "REFUNDED" &&
+      order.razorpayPayment &&
+      order.razorpayPayment.razorpayPaymentId
+    ) {
+      let refundData;
+      if (order.paymentMethod === "PAYTM") {
+        // Paytm refund: needs the Paytm keys of the account that took the payment
+        const gw = await tx.paymentGatewaySetting.findFirst({
+          where: { gateway: "PAYTM", ...(order.paymentOwnerId ? { userId: order.paymentOwnerId } : {}) },
+        });
+        if (!gw?.paytmMerchantId || !gw?.paytmMerchantKey) {
+          throw new ApiError(400, "Paytm keys are missing, so the refund could not be sent to Paytm.");
+        }
+        const result = await initiatePaytmRefund({
+          config: { merchantId: gw.paytmMerchantId, merchantKey: decrypt(gw.paytmMerchantKey), mode: gw.mode },
+          orderId: order.razorpayPayment.razorpayOrderId,
+          txnId: order.razorpayPayment.razorpayPaymentId,
+          refId: `REF${Date.now()}${String(order.orderNumber || "").replace(/[^A-Za-z0-9]/g, "").slice(-8)}`,
+          amount: parseFloat(order.total),
+        });
+        if (!result.accepted) {
+          // do NOT mark the order refunded if Paytm refused
+          throw new ApiError(400, `Paytm did not accept the refund: ${result.message || "unknown error"}`);
+        }
+        refundData = { id: result.refundId, notes: { gateway: "PAYTM", done: result.done, message: result.message } };
+      } else if (order.paymentMethod === "PHONEPE") {
+        const gw = await tx.paymentGatewaySetting.findFirst({
+          where: { gateway: "PHONEPE", ...(order.paymentOwnerId ? { userId: order.paymentOwnerId } : {}) },
+        });
+        if (!gw?.phonepeMerchantId || !gw?.phonepeSaltKey || !gw?.phonepeSaltIndex) {
+          throw new ApiError(400, "PhonePe keys are missing, so the refund could not be sent to PhonePe.");
+        }
+        const base = String(process.env.BASE_URL || "").replace(/\/+$/, "");
+        const result = await initiatePhonePeRefund({
+          config: { merchantId: gw.phonepeMerchantId, saltKey: decrypt(gw.phonepeSaltKey), saltIndex: gw.phonepeSaltIndex, mode: gw.mode },
+          originalTransactionId: order.razorpayPayment.razorpayOrderId, // our merchantTransactionId
+          refundTransactionId: `RFD${Date.now()}${String(order.orderNumber || "").replace(/[^A-Za-z0-9]/g, "").slice(-8)}`,
+          customerId: order.userId,
+          amount: parseFloat(order.total),
+          callbackUrl: `${base}/api/payment/phonepe-callback`,
+        });
+        if (!result.accepted) {
+          throw new ApiError(400, `PhonePe did not accept the refund: ${result.message || "unknown error"}`);
+        }
+        refundData = { id: result.refundId, notes: { gateway: "PHONEPE", done: result.done, message: result.message } };
+      } else if (order.paymentMethod === "STRIPE" || order.paymentMethod === "PAYPAL") {
+        const isStripe = order.paymentMethod === "STRIPE";
+        const gw = await tx.paymentGatewaySetting.findFirst({
+          where: { gateway: order.paymentMethod, ...(order.paymentOwnerId ? { userId: order.paymentOwnerId } : {}) },
+        });
+        const name = isStripe ? "Stripe" : "PayPal";
+        if (isStripe ? !gw?.stripeSecretKey : !(gw?.paypalClientId && gw?.paypalClientSecret)) {
+          throw new ApiError(400, `${name} keys are missing, so the refund could not be sent to ${name}.`);
+        }
+        const paidTxn = await tx.paytmTransaction.findUnique({ where: { orderId: order.razorpayPayment.razorpayOrderId } });
+        const charged = paidTxn?.context?.chargedCurrency ? { currency: paidTxn.context.chargedCurrency, value: Number(paidTxn.context.chargedValue) } : undefined;
+        const common = {
+          amountInr: parseFloat(order.total),
+          charged,
+          key: `refund_${order.id}`,
+        };
+        const result = isStripe
+          ? await stripeRefund({ ...common, config: { secretKey: decrypt(gw.stripeSecretKey), mode: gw.mode, gatewayCurrency: gw.gatewayCurrency, currencyRate: gw.currencyRate }, paymentIntentId: order.razorpayPayment.razorpayPaymentId })
+          : await paypalRefund({ ...common, config: { clientId: gw.paypalClientId, clientSecret: decrypt(gw.paypalClientSecret), mode: gw.mode, gatewayCurrency: gw.gatewayCurrency, currencyRate: gw.currencyRate }, captureId: order.razorpayPayment.razorpayPaymentId });
+        if (!result.accepted) {
+          throw new ApiError(400, `${name} did not accept the refund: ${result.message || "unknown error"}`);
+        }
+        refundData = { id: result.refundId, notes: { gateway: order.paymentMethod, done: result.done, message: result.message } };
+      } else {
+        refundData = await initiateRefund(
+          order.razorpayPayment.razorpayPaymentId,
+          order.total,
+          notes
+        );
+      }
+
+      if (refundData) {
+        await tx.razorpayRefund.create({
+          data: {
+            razorpayPaymentId: order.razorpayPayment.razorpayPaymentId,
+            amount: order.total,
+            razorpayRefundId: refundData.id,
+            status: ["PAYTM", "PHONEPE", "STRIPE", "PAYPAL"].includes(order.paymentMethod) && !refundData.notes?.done ? "PENDING" : "PROCESSED",
+            reason: notes || "Admin initiated refund",
+            notes: JSON.stringify(refundData.notes || {}),
+          },
+        });
+
+        await tx.razorpayPayment.update({
+          where: { orderId },
+          data: {
+            status: "REFUNDED",
+          },
+        });
+      }
+    }
+
+    // Update the order
+    const updatedOrder = await tx.order.update({
+      where: { id: orderId },
+      data: orderData,
+      include: {
+        tracking: true,
+        razorpayPayment: true,
+      },
+    });
+
+    // Create partner commissions when order is delivered (safety check)
+    if (status === "DELIVERED" && order.couponId) {
+      try {
+        // Check if commissions already exist for this order
+        const existingCommissions = await tx.partnerEarning.findMany({
+          where: { orderId: orderId },
+        });
+
+        if (existingCommissions.length === 0) {
+          // Calculate final order amount (subtotal - discount)
+          const finalOrderAmount =
+            parseFloat(order.subTotal) - parseFloat(order.discount);
+
+          // Get coupon partners
+          const couponPartners = await tx.couponPartner.findMany({
+            where: { couponId: order.couponId },
+            include: { partner: true },
+          });
+
+          // Create commissions for each partner
+          for (const couponPartner of couponPartners) {
+            if (
+              couponPartner.commission &&
+              couponPartner.commission > 0 &&
+              finalOrderAmount > 0
+            ) {
+              // Calculate commission based on FINAL ORDER AMOUNT (not discount)
+              const commissionAmount =
+                (finalOrderAmount * couponPartner.commission) / 100;
+
+              await tx.partnerEarning.create({
+                data: {
+                  partnerId: couponPartner.partnerId,
+                  orderId: orderId,
+                  couponId: order.couponId,
+                  amount: commissionAmount.toFixed(2),
+                  percentage: couponPartner.commission,
+                  createdAt: new Date(),
+                },
+              });
+
+              console.log(
+                `Created delayed commission for partner ${couponPartner.partner.name
+                }: ₹${commissionAmount.toFixed(2)} (${couponPartner.commission
+                }% of final order ₹${finalOrderAmount.toFixed(2)})`
+              );
+            }
+          }
+        }
+      } catch (commissionError) {
+        console.error(
+          "Error creating partner commissions on delivery:",
+          commissionError
+        );
+      }
+    }
+
+    return updatedOrder;
+  });
+
+  queueQuickBooksSync(orderId);
+
+  // Log the activity
+  await prisma.activityLog.create({
+    data: {
+      entityType: "order",
+      entityId: orderId,
+      action: "update",
+      description: `Order status updated from ${order.status} to ${status}`,
+      performedBy: req.admin.id,
+      performedByRole: "admin",
+    },
+  });
+
+  // Send cancellation emails when admin cancels order — to the customer, and
+  // a notification copy to the admin/store inbox, regardless of which
+  // courier (or none) had fulfilled the order.
+  if (status === "CANCELLED") {
+    let userRecord = null;
+    try {
+      userRecord = await prisma.user.findUnique({
+        where: { id: order.userId },
+        select: { email: true, name: true },
+      });
+      if (userRecord?.email) {
+        await notifyCustomer({ event: "ORDER_CANCELLED", vars: { name: userRecord.name || "Customer", order_number: order.orderNumber },
+          email: userRecord.email,
+          subject: `Your Order #${order.orderNumber} has been Cancelled — YOUR BRAND`,
+          html: getOrderCancelledTemplate({
+            userName: userRecord.name || "Customer",
+            orderNumber: order.orderNumber,
+            reason: notes || "Cancelled by admin",
+            refundAmount: order.paymentMethod !== "CASH" ? parseFloat(order.total) : null,
+          }),
+        });
+        console.log(`Admin cancellation email sent to ${userRecord.email} for order #${order.orderNumber}`);
+      }
+    } catch (emailErr) {
+      console.error("Failed to send admin cancellation email:", emailErr.message);
+    }
+
+    try {
+      const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || process.env.STORE_EMAIL;
+      if (adminEmail) {
+        await sendEmail({
+          email: adminEmail,
+          subject: `❌ Order #${order.orderNumber} Cancelled by Admin`,
+          html: getAdminOrderCancelledTemplate({
+            orderNumber: order.orderNumber,
+            customerName: userRecord?.name || "Guest",
+            customerEmail: userRecord?.email || "No email",
+            reason: notes || "Cancelled by admin",
+            total: parseFloat(order.total).toFixed(2),
+            cancelledBy: "admin",
+          }),
+        });
+        console.log(`Admin cancellation notification sent for order ${order.orderNumber}`);
+      }
+    } catch (emailErr) {
+      console.error("Failed to send admin cancellation notification:", emailErr.message);
+    }
+  }
+
+  // Delivered: email the customer a link to review what they received
+  if (status === "DELIVERED") queueReviewRequest(orderId);
+
+  res
+    .status(200)
+    .json(
+      new ApiResponsive(
+        200,
+        { order: updatedOrder },
+        "Order status updated successfully"
+      )
+    );
+});
+
+// Manually (re)send the "review your order" email for a delivered order
+export const sendReviewRequestEmail = asyncHandler(async (req, res) => {
+  const { orderId } = req.params;
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    select: { id: true, status: true },
+  });
+  if (!order) throw new ApiError(404, "Order not found");
+  if (order.status !== "DELIVERED") {
+    throw new ApiError(400, "Review requests can only be sent for delivered orders");
+  }
+  const result = await sendReviewRequestForOrder(orderId, { force: true });
+  if (!result.sent) throw new ApiError(400, result.reason || "Could not send the review email");
+  return res
+    .status(200)
+    .json(new ApiResponsive(200, null, "Review request email sent"));
+});
+
+// Update tracking information
+export const updateTracking = asyncHandler(async (req, res, next) => {
+  const { orderId } = req.params;
+  const {
+    trackingNumber,
+    carrier,
+    status,
+    location,
+    description,
+    estimatedDelivery,
+  } = req.body;
+
+  // Find the order and its tracking
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: { tracking: true },
+  });
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  let tracking;
+
+  // If tracking exists, update it
+  if (order.tracking) {
+    tracking = await prisma.tracking.update({
+      where: { orderId },
+      data: {
+        ...(trackingNumber && { trackingNumber }),
+        ...(carrier && { carrier }),
+        ...(status && { status }),
+        ...(estimatedDelivery && {
+          estimatedDelivery: new Date(estimatedDelivery),
+        }),
+      },
+    });
+
+    // Add tracking update
+    if (status) {
+      await prisma.trackingUpdate.create({
+        data: {
+          trackingId: tracking.id,
+          status,
+          location,
+          description: description || getDefaultTrackingDescription(status),
+        },
+      });
+    }
+  }
+  // If tracking doesn't exist, create it
+  else {
+    tracking = await prisma.tracking.create({
+      data: {
+        orderId,
+        trackingNumber: trackingNumber || `TRK${Date.now()}`,
+        carrier: carrier || "Default Carrier",
+        status: status || "PROCESSING",
+        ...(estimatedDelivery && {
+          estimatedDelivery: new Date(estimatedDelivery),
+        }),
+        updates: {
+          create: {
+            status: status || "PROCESSING",
+            location,
+            description:
+              description ||
+              getDefaultTrackingDescription(status || "PROCESSING"),
+          },
+        },
+      },
+    });
+  }
+
+  // Update order status if needed
+  if (status && order.status !== "SHIPPED" && status === "SHIPPED") {
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        status: "SHIPPED",
+      },
+    });
+  } else if (status && order.status !== "DELIVERED" && status === "DELIVERED") {
+    await prisma.order.update({
+      where: { id: orderId },
+      data: {
+        status: "DELIVERED",
+      },
+    });
+    queueReviewRequest(orderId);
+  }
+
+  const updatedTracking = await prisma.tracking.findUnique({
+    where: { orderId },
+    include: {
+      updates: {
+        orderBy: { timestamp: "desc" },
+      },
+    },
+  });
+
+  res
+    .status(200)
+    .json(
+      new ApiResponsive(
+        200,
+        { tracking: updatedTracking },
+        "Tracking information updated successfully"
+      )
+    );
+});
+
+// Create manual order
+export const createOrder = asyncHandler(async (req, res, next) => {
+  const {
+    userId,
+    items,
+    shippingAddressId,
+    shippingCost,
+    taxRate,
+    discount,
+    couponCode,
+    couponId,
+    notes,
+  } = req.body;
+
+  if (!userId || !items || items.length === 0) {
+    throw new ApiError(400, "User ID and at least one item are required");
+  }
+
+  // Check if user exists
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+  });
+
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  // Validate shipping address if provided
+  if (shippingAddressId) {
+    const address = await prisma.address.findFirst({
+      where: {
+        id: shippingAddressId,
+        userId,
+      },
+    });
+
+    if (!address) {
+      throw new ApiError(404, "Shipping address not found for this user");
+    }
+  }
+
+  // If couponCode is provided but not couponId, try to find the coupon
+  let finalCouponId = couponId;
+  if (couponCode && !couponId) {
+    const coupon = await prisma.coupon.findUnique({
+      where: { code: couponCode },
+    });
+    if (coupon) {
+      finalCouponId = coupon.id;
+    }
+  }
+
+  // Generate unique order number
+  const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+  // Calculate order totals
+  let subTotal = 0;
+  const orderItems = [];
+
+  // Validate items and calculate totals
+  for (const item of items) {
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: item.variantId },
+      include: {
+        product: true,
+      },
+    });
+
+    if (!variant) {
+      throw new ApiError(404, `Product variant not found: ${item.variantId}`);
+    }
+
+    if (variant.quantity < item.quantity) {
+      throw new ApiError(400, `Insufficient stock for ${variant.product.name}`);
+    }
+
+    // Get base price (sale price if exists, otherwise regular price)
+    const basePrice = variant.salePrice || variant.price;
+    let finalPrice = parseFloat(basePrice);
+    let flashSaleInfo = null;
+
+    // Check for active flash sale for this product
+    const now = new Date();
+    const flashSaleProduct = await prisma.flashSaleProduct.findFirst({
+      where: {
+        productId: variant.productId,
+        flashSale: {
+          isActive: true,
+          startTime: { lte: now },
+          endTime: { gte: now },
+        },
+      },
+      include: {
+        flashSale: {
+          select: {
+            id: true,
+            name: true,
+            discountPercentage: true,
+          },
+        },
+      },
+    });
+
+    // Apply flash sale discount if applicable
+    if (flashSaleProduct) {
+      const discountAmount = (finalPrice * flashSaleProduct.flashSale.discountPercentage) / 100;
+      const priceBeforeFlashSale = finalPrice;
+      finalPrice = Math.round((finalPrice - discountAmount) * 100) / 100;
+      flashSaleInfo = {
+        flashSaleId: flashSaleProduct.flashSale.id,
+        flashSaleName: flashSaleProduct.flashSale.name,
+        flashSaleDiscount: flashSaleProduct.flashSale.discountPercentage,
+        originalPrice: priceBeforeFlashSale,
+      };
+    }
+
+    const itemTotal = finalPrice * item.quantity;
+    subTotal += itemTotal;
+
+    orderItems.push({
+      productId: variant.productId,
+      variantId: variant.id,
+      price: finalPrice,
+      quantity: item.quantity,
+      subtotal: itemTotal,
+      ...(flashSaleInfo || {}),
+    });
+  }
+
+  // Calculate tax and total
+  const taxAmount = 0; // Set tax to 0
+  const shippingAmount = 0; // Set shipping to 0
+  const discountAmount = parseFloat(discount) || 0;
+  const total = subTotal - discountAmount; // Calculate total without tax and shipping
+
+  // Create order with transaction to handle inventory
+  const order = await prisma.$transaction(async (tx) => {
+    // Fetch coupon with partner info if coupon is used
+    let coupon = null;
+    if (finalCouponId) {
+      coupon = await tx.coupon.findUnique({
+        where: { id: finalCouponId },
+        include: { partner: true },
+      });
+    }
+
+    // Create the order
+    const newOrder = await tx.order.create({
+      data: {
+        orderNumber,
+        userId,
+        status: "PENDING",
+        subTotal,
+        tax: taxAmount,
+        shippingCost: shippingAmount,
+        discount: discountAmount,
+        couponCode,
+        couponId: finalCouponId,
+        total,
+        shippingAddressId,
+        notes,
+        billingAddressSameAsShipping: true,
+        items: {
+          create: orderItems,
+        },
+      },
+    });
+
+    // If coupon has a partner, create PartnerEarning
+    if (coupon && coupon.partnerId && coupon.partnerCommission) {
+      // Calculate earning amount (commission % of subTotal - discount)
+      const commissionBase = subTotal - (discountAmount || 0);
+      const earningAmount = (commissionBase * coupon.partnerCommission) / 100;
+      await tx.partnerEarning.create({
+        data: {
+          partnerId: coupon.partnerId,
+          orderId: newOrder.id,
+          couponId: coupon.id,
+          amount: earningAmount,
+          percentage: coupon.partnerCommission,
+        },
+      });
+    }
+
+    // Update Flash Sale Sold Count
+    for (const orderItem of orderItems) {
+      if (orderItem.flashSaleId) {
+        await tx.flashSale.update({
+          where: { id: orderItem.flashSaleId },
+          data: { soldCount: { increment: orderItem.quantity } },
+        });
+      }
+    }
+
+    // Update inventory for each variant
+    for (const item of items) {
+      await tx.productVariant.update({
+        where: { id: item.variantId },
+        data: {
+          quantity: {
+            decrement: item.quantity,
+          },
+        },
+      });
+
+      // Log inventory change
+      await tx.inventoryLog.create({
+        data: {
+          variantId: item.variantId,
+          quantityChange: -item.quantity,
+          reason: "sale",
+          referenceId: newOrder.id,
+          previousQuantity: await tx.productVariant
+            .findUnique({
+              where: { id: item.variantId },
+              select: { quantity: true },
+            })
+            .then((v) => v.quantity + item.quantity),
+          newQuantity: await tx.productVariant
+            .findUnique({
+              where: { id: item.variantId },
+              select: { quantity: true },
+            })
+            .then((v) => v.quantity),
+          notes: `Manual order ${orderNumber}`,
+          createdBy: req.admin.id,
+        },
+      });
+    }
+
+    return newOrder;
+  });
+
+  // Log the activity
+  await prisma.activityLog.create({
+    data: {
+      entityType: "order",
+      entityId: order.id,
+      action: "create",
+      description: `Manual order created: ${orderNumber}`,
+      performedBy: req.admin.id,
+      performedByRole: "admin",
+    },
+  });
+
+  const completeOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: {
+      items: {
+        include: {
+          product: true,
+          variant: {
+            include: {
+              attributes: {
+                include: {
+                  attributeValue: {
+                    include: {
+                      attribute: true,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+      user: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+      shippingAddress: true,
+    },
+  });
+
+  res
+    .status(201)
+    .json(
+      new ApiResponsive(
+        201,
+        { order: completeOrder },
+        "Order created successfully"
+      )
+    );
+});
+
+// Process payment manually
+export const processPayment = asyncHandler(async (req, res, next) => {
+  const { orderId } = req.params;
+  const { paymentMethod, notes } = req.body;
+
+  // Find the order
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: {
+      razorpayPayment: true,
+    },
+  });
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  if (
+    order.status === "PAID" ||
+    order.status === "SHIPPED" ||
+    order.status === "DELIVERED"
+  ) {
+    throw new ApiError(400, "Order is already paid or processed");
+  }
+
+  // Process the payment
+  const updatedOrder = await prisma.$transaction(async (tx) => {
+    // Create Razorpay payment record if it doesn't exist
+    if (!order.razorpayPayment) {
+      await tx.razorpayPayment.create({
+        data: {
+          orderId,
+          amount: order.total,
+          currency: "INR",
+          razorpayOrderId: `MANUAL-${Date.now()}`,
+          razorpayPaymentId: `MANUAL-PAYMENT-${Date.now()}`,
+          status: "CAPTURED",
+          paymentMethod: paymentMethod || "OTHER",
+          notes: notes ? JSON.stringify({ notes }) : null,
+        },
+      });
+    } else {
+      // Update existing payment record
+      await tx.razorpayPayment.update({
+        where: { orderId },
+        data: {
+          status: "CAPTURED",
+          paymentMethod: paymentMethod || "OTHER",
+          notes: notes ? JSON.stringify({ notes }) : null,
+        },
+      });
+    }
+
+    // Update order status
+    return tx.order.update({
+      where: { id: orderId },
+      data: {
+        status: "PAID",
+        notes: notes
+          ? order.notes
+            ? `${order.notes}\n${notes}`
+            : notes
+          : order.notes,
+      },
+    });
+  });
+
+  // Log the activity
+  await prisma.activityLog.create({
+    data: {
+      entityType: "order",
+      entityId: orderId,
+      action: "payment",
+      description: `Manual payment processed for order ${order.orderNumber}`,
+      performedBy: req.admin.id,
+      performedByRole: "admin",
+    },
+  });
+
+  res
+    .status(200)
+    .json(
+      new ApiResponsive(
+        200,
+        { order: updatedOrder },
+        "Payment processed successfully"
+      )
+    );
+});
+
+// Recover an orphaned Razorpay payment — one that the "Missing Orders Check"
+// tool (reconcileMissingOrders in payment.controller.js) found was captured
+// by Razorpay but has no order/RazorpayPayment row here. Creates the real
+// order (as PAID, with the actual Razorpay payment linked instead of a
+// placeholder), decrements stock, sends the customer's normal order
+// confirmation email + the admin new-order notification, and kicks off
+// courier dispatch — i.e. everything paymentVerification should have done
+// the first time.
+export const recoverOrphanedPayment = asyncHandler(async (req, res, next) => {
+  const {
+    razorpayPaymentId,
+    razorpayOrderId,
+    userId,
+    items,
+    shippingAddressId,
+    shippingCost,
+    discount,
+    couponCode,
+    couponId,
+    notes,
+  } = req.body;
+
+  if (!razorpayPaymentId || !userId || !items || items.length === 0 || !shippingAddressId) {
+    throw new ApiError(
+      400,
+      "razorpayPaymentId, userId, shippingAddressId, and at least one item are required"
+    );
+  }
+
+  const existingPayment = await prisma.razorpayPayment.findUnique({
+    where: { razorpayPaymentId },
+  });
+  if (existingPayment) {
+    throw new ApiError(400, "This payment already has an order — it is not orphaned");
+  }
+
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new ApiError(404, "User not found");
+  }
+
+  const address = await prisma.address.findFirst({
+    where: { id: shippingAddressId, userId },
+  });
+  if (!address) {
+    throw new ApiError(404, "Shipping address not found for this user");
+  }
+
+  let finalCouponId = couponId;
+  if (couponCode && !couponId) {
+    const coupon = await prisma.coupon.findUnique({ where: { code: couponCode } });
+    if (coupon) finalCouponId = coupon.id;
+  }
+
+  const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+
+  let subTotal = 0;
+  const orderItemsData = [];
+  for (const item of items) {
+    const variant = await prisma.productVariant.findUnique({
+      where: { id: item.variantId },
+      include: pricingSlabsInclude,
+    });
+    if (!variant) {
+      throw new ApiError(404, `Product variant not found: ${item.variantId}`);
+    }
+    if (variant.quantity < item.quantity) {
+      throw new ApiError(400, `Insufficient stock for ${variant.product.name}`);
+    }
+
+    // Same unit price as the storefront checkout: sale / bulk-slab price, then flash sale.
+    const unitPrice = await buildUnitPriceFn([{ productVariant: variant }], prisma);
+    const price = unitPrice(variant, item.quantity);
+    const flash = unitPrice.flashSaleMap.get(variant.productId);
+    const itemTotal = price * item.quantity;
+    subTotal += itemTotal;
+
+    orderItemsData.push({
+      productId: variant.productId,
+      variantId: variant.id,
+      price,
+      quantity: item.quantity,
+      subtotal: itemTotal,
+      ...(flash && {
+        flashSaleId: flash.id,
+        flashSaleName: flash.name,
+        flashSaleDiscount: flash.discountPercentage,
+        originalPrice: calculateSlabPrice(variant, item.quantity),
+      }),
+    });
+  }
+
+  const discountAmount = parseFloat(discount) || 0;
+  const shippingAmount = parseFloat(shippingCost) || 0;
+  const total = subTotal + shippingAmount - discountAmount;
+
+  const result = await prisma.$transaction(async (tx) => {
+    const order = await tx.order.create({
+      data: {
+        orderNumber,
+        userId,
+        status: "PAID",
+        subTotal,
+        tax: 0,
+        shippingCost: shippingAmount,
+        discount: discountAmount,
+        couponCode: couponCode || null,
+        couponId: finalCouponId || null,
+        total,
+        paymentMethod: "RAZORPAY",
+        shippingAddressId,
+        notes: notes
+          ? `${notes}\n[Recovered orphaned payment ${razorpayPaymentId}]`
+          : `[Recovered orphaned payment ${razorpayPaymentId}]`,
+        billingAddressSameAsShipping: true,
+        items: { create: orderItemsData },
+      },
+    });
+
+    const payment = await tx.razorpayPayment.create({
+      data: {
+        orderId: order.id,
+        amount: total,
+        currency: "INR",
+        razorpayOrderId: razorpayOrderId || `RECOVERED-${razorpayPaymentId}`,
+        razorpayPaymentId,
+        status: "CAPTURED",
+      },
+    });
+
+    for (const item of items) {
+      await tx.productVariant.update({
+        where: { id: item.variantId },
+        data: { quantity: { decrement: item.quantity } },
+      });
+      await tx.inventoryLog.create({
+        data: {
+          variantId: item.variantId,
+          quantityChange: -item.quantity,
+          reason: "sale",
+          referenceId: order.id,
+          previousQuantity: await tx.productVariant
+            .findUnique({ where: { id: item.variantId }, select: { quantity: true } })
+            .then((v) => v.quantity + item.quantity),
+          newQuantity: await tx.productVariant
+            .findUnique({ where: { id: item.variantId }, select: { quantity: true } })
+            .then((v) => v.quantity),
+          notes: `Recovered order ${orderNumber} (payment ${razorpayPaymentId})`,
+          createdBy: req.admin.id,
+        },
+      });
+    }
+
+    return { order, payment };
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      entityType: "order",
+      entityId: result.order.id,
+      action: "create",
+      description: `Order recovered from orphaned Razorpay payment ${razorpayPaymentId}`,
+      performedBy: req.admin.id,
+      performedByRole: "admin",
+    },
+  });
+
+  dispatchOrderForShipping(result.order.id).catch((err) => {
+    console.error("Shipping dispatch error for recovered order:", err);
+  });
+
+  // Send the same confirmation emails a normal successful checkout sends.
+  try {
+    const orderItemsWithDetails = await prisma.orderItem.findMany({
+      where: { orderId: result.order.id },
+      include: {
+        product: true,
+        variant: { include: { attributes: { include: { attributeValue: { include: { attribute: true } } } } } },
+      },
+    });
+
+    const emailItems = orderItemsWithDetails.map((item) => ({
+      name: item.product.name,
+      variant: item.variant.attributes
+        .map((attr) => `${attr.attributeValue.attribute.name}: ${attr.attributeValue.value}`)
+        .join(", "),
+      quantity: item.quantity,
+      price: parseFloat(item.price).toFixed(2),
+    }));
+
+    if (user.email) {
+      await notifyCustomer({ event: "ORDER_CONFIRMED", vars: { name: user.name || "Customer", order_number: result.order.orderNumber, amount: parseFloat(result.order.total).toFixed(2) },
+        email: user.email,
+        subject: `Order Confirmation - #${result.order.orderNumber}`,
+        html: getOrderConfirmationTemplate({
+          userName: user.name || "Valued Customer",
+          orderNumber: result.order.orderNumber,
+          orderDate: result.order.createdAt,
+          paymentMethod: "Online",
+          items: emailItems,
+          subtotal: parseFloat(result.order.subTotal).toFixed(2),
+          shipping: parseFloat(result.order.shippingCost || 0).toFixed(2),
+          tax: "0.00",
+          discount: parseFloat(result.order.discount || 0).toFixed(2),
+          couponCode: result.order.couponCode || "",
+          total: parseFloat(result.order.total).toFixed(2),
+          shippingAddress: address,
+        }),
+      });
+    }
+
+    const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || process.env.STORE_EMAIL;
+    if (adminEmail) {
+      await sendEmail({
+        email: adminEmail,
+        subject: `🔔 Recovered Order #${result.order.orderNumber} - ₹${parseFloat(result.order.total).toFixed(2)}`,
+        html: getAdminNewOrderTemplate({
+          orderNumber: result.order.orderNumber,
+          customerName: user.name || "Guest",
+          customerEmail: user.email,
+          customerPhone: user.phone || "",
+          orderDate: result.order.createdAt,
+          paymentMethod: "Online",
+          total: parseFloat(result.order.total).toFixed(2),
+          items: emailItems,
+          shippingAddress: address,
+        }),
+      });
+    }
+  } catch (emailError) {
+    console.error("Recovered-order confirmation email error:", emailError);
+  }
+
+  res.status(201).json(
+    new ApiResponsive(
+      201,
+      { order: result.order, payment: result.payment },
+      "Order recovered and confirmation email sent"
+    )
+  );
+});
+
+// Get order statistics
+export const getOrderStats = asyncHandler(async (req, res, next) => {
+  const { period = "week" } = req.query;
+
+  // Determine date range based on period
+  const endDate = new Date();
+  let startDate = new Date();
+
+  switch (period) {
+    case "day":
+      startDate.setDate(startDate.getDate() - 1);
+      break;
+    case "week":
+      startDate.setDate(startDate.getDate() - 7);
+      break;
+    case "month":
+      startDate.setMonth(startDate.getMonth() - 1);
+      break;
+    case "year":
+      startDate.setFullYear(startDate.getFullYear() - 1);
+      break;
+    default:
+      startDate.setDate(startDate.getDate() - 7);
+  }
+
+  // Get order counts by status — all orders' current status, not period-scoped
+  const orderStatuses = await prisma.order.groupBy({
+    by: ["status"],
+    _count: true,
+  });
+
+  // Convert to a more readable format
+  const statusCounts = {};
+  orderStatuses.forEach((status) => {
+    statusCounts[status.status] = status._count;
+  });
+
+  // Get total sales amount — ALL-TIME, not scoped to `period`. The
+  // dashboard card just says "Total Revenue" with no visible date range, so
+  // it must mean the lifetime total, not a rolling week/month window (that
+  // distinction is what previousPeriodSales/revenueGrowth below is for).
+  // Counts any order that has actually been paid for: prepaid orders are
+  // created as PAID directly, and a COD order becomes PAID once the admin
+  // marks it so. Once PAID, an order naturally progresses to
+  // PROCESSING/SHIPPED/DELIVERED and must keep counting as revenue — only
+  // unpaid (PENDING) and voided (CANCELLED/REFUNDED) orders are excluded.
+  const totalSales = await prisma.order.aggregate({
+    _sum: {
+      total: true,
+    },
+    where: {
+      status: {
+        notIn: ["PENDING", "CANCELLED", "REFUNDED"],
+      },
+    },
+  });
+
+  // Get total number of orders — ALL-TIME, every order except cancelled
+  // ones (same "Total Orders" card has no visible date range either).
+  const totalOrders = await prisma.order.count({
+    where: {
+      status: {
+        not: "CANCELLED",
+      },
+    },
+  });
+
+  // Get average order value
+  const averageOrderValue =
+    totalSales._sum.total && totalOrders
+      ? totalSales._sum.total / totalOrders
+      : 0;
+
+  // Get monthly sales data for the last 6 months
+  const monthlyRevenueStartDate = new Date();
+  monthlyRevenueStartDate.setMonth(monthlyRevenueStartDate.getMonth() - 5);
+  monthlyRevenueStartDate.setDate(1);
+  monthlyRevenueStartDate.setHours(0, 0, 0, 0);
+
+  const orders = await prisma.order.findMany({
+    where: {
+      createdAt: {
+        gte: monthlyRevenueStartDate,
+      },
+      status: {
+        notIn: ["PENDING", "CANCELLED", "REFUNDED"],
+      },
+    },
+    select: {
+      total: true,
+      createdAt: true,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  // Group orders by month
+  const monthlyData = {};
+  const monthNames = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ];
+
+  orders.forEach((order) => {
+    const date = new Date(order.createdAt);
+    const monthYear = `${monthNames[date.getMonth()]} ${date.getFullYear()}`;
+
+    if (!monthlyData[monthYear]) {
+      monthlyData[monthYear] = 0;
+    }
+
+    monthlyData[monthYear] += parseFloat(order.total);
+  });
+
+  // Convert to array format needed for the chart
+  const monthlySales = Object.entries(monthlyData).map(([month, revenue]) => ({
+    month,
+    revenue: parseFloat(revenue).toFixed(2),
+  }));
+
+  // Calculate growth percentages
+  // For orders: Compare current period vs previous same-length period
+  const previousPeriodStartDate = new Date(startDate);
+  const periodLength = endDate.getTime() - startDate.getTime();
+  previousPeriodStartDate.setTime(
+    previousPeriodStartDate.getTime() - periodLength
+  );
+
+  // Growth is "this period vs the same-length period before it" — needs its
+  // own period-scoped current-period totals, since totalOrders/totalSales
+  // above are now all-time (the headline dashboard cards), not period-scoped.
+  const currentPeriodOrders = await prisma.order.count({
+    where: {
+      createdAt: {
+        gte: startDate,
+        lte: endDate,
+      },
+      status: {
+        not: "CANCELLED",
+      },
+    },
+  });
+
+  const currentPeriodSales = await prisma.order.aggregate({
+    _sum: {
+      total: true,
+    },
+    where: {
+      createdAt: {
+        gte: startDate,
+        lte: endDate,
+      },
+      status: {
+        notIn: ["PENDING", "CANCELLED", "REFUNDED"],
+      },
+    },
+  });
+
+  const previousPeriodOrders = await prisma.order.count({
+    where: {
+      createdAt: {
+        gte: previousPeriodStartDate,
+        lt: startDate,
+      },
+      status: {
+        not: "CANCELLED",
+      },
+    },
+  });
+
+  const previousPeriodSales = await prisma.order.aggregate({
+    _sum: {
+      total: true,
+    },
+    where: {
+      createdAt: {
+        gte: previousPeriodStartDate,
+        lt: startDate,
+      },
+      status: {
+        notIn: ["PENDING", "CANCELLED", "REFUNDED"],
+      },
+    },
+  });
+
+  // Calculate growth percentages
+  let orderGrowth = 0;
+  if (previousPeriodOrders > 0) {
+    orderGrowth = Math.round(
+      ((currentPeriodOrders - previousPeriodOrders) / previousPeriodOrders) * 100
+    );
+  }
+
+  let revenueGrowth = 0;
+  if (previousPeriodSales._sum.total) {
+    revenueGrowth = Math.round(
+      (((currentPeriodSales._sum.total || 0) - previousPeriodSales._sum.total) /
+        previousPeriodSales._sum.total) *
+      100
+    );
+  }
+
+  // Get top selling products
+  const topProducts = await prisma.orderItem.groupBy({
+    by: ["productId"],
+    _sum: {
+      quantity: true,
+      subtotal: true,
+    },
+    where: {
+      order: {
+        createdAt: {
+          gte: startDate,
+          lte: endDate,
+        },
+        status: {
+          notIn: ["PENDING", "CANCELLED", "REFUNDED"],
+        },
+      },
+    },
+    orderBy: {
+      _sum: {
+        quantity: "desc",
+      },
+    },
+    take: 5,
+  });
+
+  // Get product details for the top products
+  const topProductsDetails = await Promise.all(
+    topProducts.map(async (product) => {
+      const details = await prisma.product.findUnique({
+        where: { id: product.productId },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          images: {
+            where: { isPrimary: true },
+            take: 1,
+          },
+        },
+      });
+
+      return {
+        ...details,
+        quantitySold: product._sum.quantity,
+        revenue: product._sum.subtotal,
+      };
+    })
+  );
+
+  // Prepaid orders — paid online (Razorpay/PhonePe), any non-cancelled status.
+  // Revenue here is always counted (payment is confirmed at checkout).
+  const [prepaidCount, prepaidSales] = await Promise.all([
+    prisma.order.count({
+      where: {
+        paymentMethod: { in: ["RAZORPAY", "PHONEPE", "PAYTM", "STRIPE", "PAYPAL"] },
+        status: { not: "CANCELLED" },
+      },
+    }),
+    prisma.order.aggregate({
+      _sum: { total: true },
+      where: {
+        paymentMethod: { in: ["RAZORPAY", "PHONEPE", "PAYTM", "STRIPE", "PAYPAL"] },
+        status: { notIn: ["PENDING", "CANCELLED", "REFUNDED"] },
+      },
+    }),
+  ]);
+
+  // COD orders that have actually been paid for (marked PAID or beyond) —
+  // the other half of "Total Revenue" alongside prepaid orders.
+  const [codPaidCount, codPaidSales] = await Promise.all([
+    prisma.order.count({
+      where: {
+        paymentMethod: "CASH",
+        status: { notIn: ["PENDING", "CANCELLED", "REFUNDED"] },
+      },
+    }),
+    prisma.order.aggregate({
+      _sum: { total: true },
+      where: {
+        paymentMethod: "CASH",
+        status: { notIn: ["PENDING", "CANCELLED", "REFUNDED"] },
+      },
+    }),
+  ]);
+
+  // Cancelled orders — count + the value that was lost.
+  const [cancelledCount, cancelledSales] = await Promise.all([
+    prisma.order.count({ where: { status: "CANCELLED" } }),
+    prisma.order.aggregate({
+      _sum: { total: true },
+      where: { status: "CANCELLED" },
+    }),
+  ]);
+
+  // Users — verified (completed OTP verification) vs not.
+  const [verifiedUserCount, unverifiedUserCount] = await Promise.all([
+    prisma.user.count({ where: { otpVerified: true } }),
+    prisma.user.count({ where: { otpVerified: false } }),
+  ]);
+
+  res.status(200).json(
+    new ApiResponsive(
+      200,
+      {
+        period,
+        timeRange: {
+          start: startDate,
+          end: endDate,
+        },
+        totalOrders,
+        totalSales: totalSales._sum.total || 0,
+        averageOrderValue,
+        statusCounts,
+        topProducts: topProductsDetails,
+        monthlySales,
+        orderGrowth,
+        revenueGrowth,
+        prepaid: {
+          count: prepaidCount,
+          revenue: prepaidSales._sum.total || 0,
+        },
+        codPaid: {
+          count: codPaidCount,
+          revenue: codPaidSales._sum.total || 0,
+        },
+        cancelled: {
+          count: cancelledCount,
+          revenue: cancelledSales._sum.total || 0,
+        },
+        users: {
+          verified: verifiedUserCount,
+          unverified: unverifiedUserCount,
+          total: verifiedUserCount + unverifiedUserCount,
+        },
+      },
+      "Order statistics fetched successfully"
+    )
+  );
+});
+
+// Helper function to check if a status transition is valid
+function isValidStatusTransition(currentStatus, newStatus) {
+  // Define allowed transitions
+  const allowedTransitions = {
+    PENDING: ["PROCESSING", "PAID", "CANCELLED"],
+    PROCESSING: ["PAID", "CANCELLED", "SHIPPED"],
+    PAID: ["PROCESSING", "SHIPPED", "CANCELLED", "REFUNDED"],
+    SHIPPED: ["DELIVERED", "CANCELLED", "PROCESSING"],
+    DELIVERED: ["REFUNDED"],
+    // Allow reactivation of cancelled orders back into the fulfilment flow
+    CANCELLED: ["PROCESSING", "PAID", "PENDING", "REFUNDED"],
+    REFUNDED: [],
+  };
+
+  // Check if the transition is allowed
+  return allowedTransitions[currentStatus]?.includes(newStatus) ?? false;
+}
+
+// Helper: re-reserve stock when a cancelled order is reactivated
+async function handleInventoryReserve(tx, orderId, adminId) {
+  const items = await tx.orderItem.findMany({
+    where: { orderId },
+    include: {
+      variant: true,
+    },
+  });
+
+  for (const item of items) {
+    const currentQuantity = await tx.productVariant
+      .findUnique({
+        where: { id: item.variantId },
+        select: { quantity: true },
+      })
+      .then((v) => v?.quantity ?? 0);
+
+    if (currentQuantity < item.quantity) {
+      // Not enough stock — still reserve (allow negative) but flag it in notes
+      console.warn(
+        `Reactivating order ${orderId}: variant ${item.variantId} has only ${currentQuantity}, needed ${item.quantity}`
+      );
+    }
+
+    await tx.productVariant.update({
+      where: { id: item.variantId },
+      data: {
+        quantity: {
+          decrement: item.quantity,
+        },
+      },
+    });
+
+    await tx.inventoryLog.create({
+      data: {
+        variantId: item.variantId,
+        quantityChange: -item.quantity,
+        reason: "order_reactivated",
+        referenceId: orderId,
+        previousQuantity: currentQuantity,
+        newQuantity: currentQuantity - item.quantity,
+        notes: "Order reactivated - stock reserved again",
+        createdBy: adminId,
+      },
+    });
+  }
+}
+
+// Helper function to handle inventory return for cancelled orders
+async function handleInventoryReturn(tx, orderId, adminId) {
+  const items = await tx.orderItem.findMany({
+    where: { orderId },
+    include: {
+      variant: true,
+    },
+  });
+
+  for (const item of items) {
+    const currentQuantity = await tx.productVariant
+      .findUnique({
+        where: { id: item.variantId },
+        select: { quantity: true },
+      })
+      .then((v) => v.quantity);
+
+    // Update variant quantity
+    await tx.productVariant.update({
+      where: { id: item.variantId },
+      data: {
+        quantity: {
+          increment: item.quantity,
+        },
+      },
+    });
+
+    // Log inventory change
+    await tx.inventoryLog.create({
+      data: {
+        variantId: item.variantId,
+        quantityChange: item.quantity,
+        reason: "return",
+        referenceId: orderId,
+        previousQuantity: currentQuantity,
+        newQuantity: currentQuantity + item.quantity,
+        notes: "Order cancelled - returned to inventory",
+        createdBy: adminId,
+      },
+    });
+  }
+}
+
+// Helper function to initiate Razorpay refund
+async function initiateRefund(paymentId, amount, notes) {
+  try {
+    // Check if Razorpay is initialized
+    if (!razorpay) {
+      console.error("Razorpay not initialized");
+      return null;
+    }
+
+    const refund = await razorpay.payments.refund(paymentId, {
+      amount: amount * 100, // Convert to paisa
+      notes: { reason: notes || "Admin initiated refund" },
+    });
+
+    return refund;
+  } catch (error) {
+    console.error("Razorpay refund error:", error);
+    return null;
+  }
+}
+
+// Helper function to get default tracking description based on status
+function getDefaultTrackingDescription(status) {
+  const descriptions = {
+    PROCESSING: "Order is being processed",
+    SHIPPED: "Order has been shipped",
+    IN_TRANSIT: "Order is in transit",
+    OUT_FOR_DELIVERY: "Order is out for delivery",
+    DELIVERED: "Order has been delivered",
+    FAILED: "Delivery attempt failed",
+    RETURNED: "Order has been returned",
+  };
+
+  return descriptions[status] || "Status updated";
+}
+
+// Cleanup partner earnings for non-delivered orders (Admin only)
+export const cleanupInvalidPartnerEarnings = asyncHandler(async (req, res) => {
+  try {
+    // Find all partner earnings where the associated order is not DELIVERED
+    const invalidEarnings = await prisma.partnerEarning.findMany({
+      where: {
+        order: {
+          status: {
+            not: "DELIVERED",
+          },
+        },
+      },
+      include: {
+        order: {
+          select: {
+            id: true,
+            orderNumber: true,
+            status: true,
+          },
+        },
+        partner: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (invalidEarnings.length === 0) {
+      return res.status(200).json(
+        new ApiResponsive(
+          200,
+          {
+            message: "No invalid partner earnings found",
+            cleanedCount: 0,
+          },
+          "Cleanup completed"
+        )
+      );
+    }
+
+    // Delete invalid earnings
+    const deletedEarnings = await prisma.partnerEarning.deleteMany({
+      where: {
+        order: {
+          status: {
+            not: "DELIVERED",
+          },
+        },
+      },
+    });
+
+    console.log(`Cleaned up ${deletedEarnings.count} invalid partner earnings`);
+
+    res.status(200).json(
+      new ApiResponsive(
+        200,
+        {
+          cleanedCount: deletedEarnings.count,
+          invalidEarnings: invalidEarnings.map((earning) => ({
+            earningId: earning.id,
+            orderNumber: earning.order.orderNumber,
+            orderStatus: earning.order.status,
+            partnerName: earning.partner.name,
+            amount: earning.amount,
+          })),
+        },
+        "Invalid partner earnings cleaned up successfully"
+      )
+    );
+  } catch (error) {
+    console.error("Error during cleanup:", error);
+    res.status(500).json(new ApiResponsive(500, null, "Error during cleanup"));
+  }
+});

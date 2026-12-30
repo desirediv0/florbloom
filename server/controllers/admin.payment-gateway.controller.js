@@ -304,7 +304,7 @@ export const upsertPaymentGatewaySetting = asyncHandler(async (req, res, next) =
     if (razorpayKeySecret) {
         // Only encrypt if it's not already masked (contains ****)
         if (!razorpayKeySecret.includes("****")) {
-            data.razorpayKeySecret = encrypt(razorpayKeySecret);
+            data.razorpayKeySecret = encrypt(razorpayKeySecret.trim());
         } else if (existing) {
             // Keep existing encrypted value if masked
             data.razorpayKeySecret = existing.razorpayKeySecret;
@@ -313,7 +313,7 @@ export const upsertPaymentGatewaySetting = asyncHandler(async (req, res, next) =
 
     if (razorpayWebhookSecret) {
         if (!razorpayWebhookSecret.includes("****")) {
-            data.razorpayWebhookSecret = encrypt(razorpayWebhookSecret);
+            data.razorpayWebhookSecret = encrypt(razorpayWebhookSecret.trim());
         } else if (existing) {
             data.razorpayWebhookSecret = existing.razorpayWebhookSecret;
         }
@@ -365,7 +365,7 @@ export const upsertPaymentGatewaySetting = asyncHandler(async (req, res, next) =
     // Add non-secret fields
     if (paytmMerchantId) data.paytmMerchantId = paytmMerchantId.trim();
     if (paytmWebsite !== undefined) data.paytmWebsite = String(paytmWebsite || "").trim() || null;
-    if (razorpayKeyId) data.razorpayKeyId = razorpayKeyId;
+    if (razorpayKeyId) data.razorpayKeyId = String(razorpayKeyId).trim();
     if (phonepeMerchantId) data.phonepeMerchantId = String(phonepeMerchantId).trim();
     if (phonepeSaltIndex) data.phonepeSaltIndex = String(phonepeSaltIndex).trim();
 

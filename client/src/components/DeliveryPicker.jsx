@@ -144,7 +144,7 @@ export default function DeliveryPicker({ lockedPincode, prompt = "" }) {
                             {loading ? <IconLoader2 className="h-4 w-4 animate-spin" aria-label="Checking" /> : "Check"}
                         </button>
                     </div>
-                    {serviceable && <p className="mt-2 text-[13px] text-green-800">Delivering to {[options.area, options.city].filter(Boolean).join(", ") || pincode}</p>}
+                    {serviceable && <p className="mt-2 text-[13px] text-green-800">Delivering to {[...new Set([options.area, options.city].filter(Boolean))].join(", ") || pincode}</p>}
                 </form>
             )}
             {error && <p role="alert" className="text-[13px] text-red-700">{error}</p>}

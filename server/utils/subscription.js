@@ -11,6 +11,7 @@ import { getFileUrl } from "./deleteFromS3.js";
 import { notifyCustomer } from "./notify.js";
 import { getStoreConfig } from "./storeConfig.js";
 import { getSubscriptionTemplate } from "../email/temp/EmailTemplate.js";
+import { firstCheck } from "./paymentChecks.js";
 import { getPaymentGatewayConfig } from "../controllers/payment.controller.js";
 
 export const PLACES = { HOME: "Home", OFFICE: "Office", CAFE: "Café or restaurant" };
@@ -127,7 +128,7 @@ export async function startSubscription(user, body) {
     console.error("Subscription payment could not start:", error?.error?.description || error?.message);
     throw new ApiError(502, "The payment could not be started. Please try again in a moment.");
   }
-  await prisma.subscription.create({ data: { ...data, number, userId: user.id, razorpayOrderId: order.id } });
+  await prisma.subscription.create({ data: { ...data, number, userId: user.id, razorpayOrderId: order.id, nextCheckAt: firstCheck() } });
   return { orderId: order.id, amount: order.amount, currency: order.currency, key: paymentSettings.razorpayKeyId, number };
 }
 
@@ -135,11 +136,11 @@ export const datesOf = ({ startDate, frequency, deliveries }) =>
   Array.from({ length: deliveries }, (_, i) => addDays(startDate, i * FREQUENCIES[frequency].days));
 
 /** Turns a paid subscription on, once, and plans its deliveries */
-async function activate(id, paymentId) {
+export async function activate(id, paymentId) {
   const done = await prisma.$transaction(async (tx) => {
     const { count } = await tx.subscription.updateMany({
       where: { id, status: "PENDING" },
-      data: { status: "ACTIVE", razorpayPaymentId: paymentId, paidAt: new Date() },
+      data: { status: "ACTIVE", razorpayPaymentId: paymentId, paidAt: new Date(), nextCheckAt: null },
     });
     if (!count) return false;
     let row = await tx.subscription.findUnique({ where: { id } });
@@ -167,34 +168,6 @@ export async function confirmSubscription(user, body) {
   }
   await activate(row.id, paymentId);
   return prisma.subscription.findUnique({ where: { id: row.id }, select: { number: true, startDate: true, status: true } });
-}
-
-/** Someone who paid but closed the page before it could tell us: ask Razorpay */
-export async function recoverPayments(minAgeMs = 5 * 60 * 1000) {
-  const waiting = await prisma.subscription.findMany({
-    where: { status: "PENDING", createdAt: { gte: new Date(Date.now() - 3 * 86400000), lte: new Date(Date.now() - minAgeMs) } },
-    select: { id: true, razorpayOrderId: true },
-    orderBy: { createdAt: "desc" },
-    take: 50,
-  });
-  for (const row of waiting) {
-    try {
-      const { razorpayInstance } = await getPaymentGatewayConfig(null, "RAZORPAY");
-      const payments = await razorpayInstance.orders.fetchPayments(row.razorpayOrderId);
-      const paid = payments.items.find((p) => p.status === "captured");
-      if (paid) await activate(row.id, paid.id);
-    } catch (error) {
-      console.error(`Subscription payment check ${row.id}:`, error?.error?.description || error?.message);
-    }
-  }
-}
-
-let timer = null;
-export function startSubscriptionWorker(everyMs = Number(process.env.REVIEW_CHECK_MS) || 10 * 60 * 1000) {
-  if (timer) return;
-  const minAge = Number(process.env.REVIEW_CHECK_MS) || undefined;
-  timer = setInterval(() => recoverPayments(minAge).catch((e) => console.error("Subscription check:", e.message)), everyMs);
-  timer.unref?.();
 }
 
 /* -------------------- EMAILS -------------------- */

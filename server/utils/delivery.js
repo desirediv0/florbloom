@@ -97,6 +97,21 @@ async function loadLimits(db, from, to) {
   return { limits, counts };
 }
 
+/** For an order that was created late: why its delivery time may not work any more, or null */
+export async function slotTrouble(order, now = new Date()) {
+  const { deliveryDate: date, deliverySlotId } = order || {};
+  if (!date) return null;
+  const [slot, { limits, counts }] = await Promise.all([
+    deliverySlotId ? prisma.deliverySlot.findUnique({ where: { id: deliverySlotId } }) : null,
+    loadLimits(prisma, date, date),
+  ]);
+  if (istMoment(date, slot ? toMinutes(slot.startTime) : 24 * 60) <= now.getTime()) return "The delivery time the customer chose has already started or passed.";
+  const dayLimit = limits.find((l) => l.date === date && !l.slotId);
+  const max = limits.find((l) => l.date === date && l.slotId === deliverySlotId)?.maxOrders ?? slot?.maxOrders;
+  const over = (dayLimit && counts.day[date] > dayLimit.maxOrders) || (max != null && counts.slot[`${date}|${deliverySlotId}`] > max);
+  return over ? "The delivery time the customer chose now has more orders than your limit." : null;
+}
+
 export const findServiceablePincode = (code, db = prisma) =>
   db.deliveryPincode.findFirst({ where: { code: String(code || "").trim(), isActive: true } });
 

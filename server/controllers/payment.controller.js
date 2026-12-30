@@ -16,6 +16,7 @@ import { calculateCouponDiscount, cartItemsToDiscountInput } from "../utils/coup
 import { resolveOrderCoupon } from "../utils/orderCoupon.js";
 import { assertStockForAll, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
 import { calculateSlabPrice, buildUnitPriceFn, splitBundlePrice } from "../utils/slabPrice.js";
+import { firstCheck } from "../utils/paymentChecks.js";
 import { assertMOQ } from "../utils/moq.js";
 import { describeDelivery, resolveOrderDelivery } from "../utils/delivery.js";
 import { readOrderFor } from "../utils/orderGift.js";
@@ -710,6 +711,7 @@ export const checkout = asyncHandler(async (req, res) => {
         mode: paymentConfig.paymentSettings.mode,
         paymentOwnerId: paymentConfig.paymentSettings.userId,
         context: { cartSnapshot, delivery, giftDetails, shippingAddressId: deliveryAddress.id },
+        nextCheckAt: firstCheck(), // in case the page closes before it can tell us (utils/paymentRecovery.js)
       },
     });
 
@@ -1543,7 +1545,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
     });
 
     if (checkoutRecord && !paytmTxn) {
-      await prisma.paytmTransaction.update({ where: { id: checkoutRecord.id }, data: { status: "USED" } }).catch((e) => console.error("Checkout record update failed:", e.message));
+      await prisma.paytmTransaction.update({ where: { id: checkoutRecord.id }, data: { status: "USED", nextCheckAt: null } }).catch((e) => console.error("Checkout record update failed:", e.message));
     }
     if (paytmTxn) {
       await prisma.paytmTransaction.update({ where: { id: paytmTxn.id }, data: { status: "USED", txnId: paytmStatus?.txnId || null, gatewayResponse: paytmStatus?.raw || undefined } });
@@ -1673,6 +1675,14 @@ export const paymentVerification = asyncHandler(async (req, res) => {
   } catch (error) {
     console.error("Payment Verification Error:", error);
 
+    // utils/paymentRecovery.js made this order at the same moment (and maybe took the last one in stock)
+    if (!paytmTxn) {
+      const made = await prisma.razorpayPayment.findUnique({ where: { razorpayPaymentId: razorpay_payment_id } }).catch(() => null);
+      if (made && (await alreadyProcessedResponse(res, made.razorpayOrderId))) return;
+    }
+    // Called by paymentRecovery.js: it retries or tells the shop itself, and never refunds
+    if (req.recovery) throw error;
+
     // Two verify calls raced and the other one already made the order -> just return that order.
     if (error.code === "P2002") {
       try {
@@ -1704,6 +1714,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           await prisma.paytmTransaction.update({ where: { id: paytmTxn.id }, data: { status: autoRefunded ? "REFUNDED_DUPLICATE" : paytmTxn.status } }).catch(() => null);
         }
         if (autoRefunded) {
+          if (!paytmTxn) await prisma.paytmTransaction.updateMany({ where: { orderId: String(razorpay_order_id), userId: req.user.id }, data: { status: "REFUNDED_DUPLICATE", nextCheckAt: null } }).catch(() => null);
           throw new ApiError(409, `You already placed order #${recentOrder.orderNumber}. This second payment was a duplicate and is being refunded to you automatically.`);
         }
       }
@@ -1713,6 +1724,13 @@ export const paymentVerification = asyncHandler(async (req, res) => {
     // mid-transaction...) the customer's money would sit unmatched. Alert admin right away.
     // Not sent for harmless repeats (already processed / duplicate) that were handled above.
     const benign = error.message === "Payment already processed" || error.code === "P2002";
+    if (!paytmTxn && !benign && error.statusCode < 500) {
+      // Reported to the shop below, so paymentRecovery.js has nothing left to do
+      await prisma.paytmTransaction.updateMany({
+        where: { orderId: String(razorpay_order_id), userId: req.user.id, status: "INITIATED" },
+        data: { status: "NEEDS_REVIEW", nextCheckAt: null },
+      }).catch((e) => console.error("Checkout record update failed:", e.message));
+    }
     if (!benign && !autoRefunded) {
       try {
         const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || process.env.STORE_EMAIL;

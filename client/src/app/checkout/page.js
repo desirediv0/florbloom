@@ -661,7 +661,6 @@ export default function CheckoutPage() {
                 toast.dismiss("order-creation");
                 if (!orderResponse.success) throw new Error(orderResponse.message || "Failed to create order");
 
-                toast.success("Order created! Redirecting to payment…", { duration: 2000 });
                 const razorpayOrder = orderResponse.data;
                 setOrderId(razorpayOrder.id);
 
@@ -689,7 +688,7 @@ export default function CheckoutPage() {
                     amount: razorpayOrder.amount,
                     currency: razorpayOrder.currency,
                     name: "Florbloom",
-                    description: "Florbloom - Premium Fashion",
+                    description: "Flowers and gifts",
                     order_id: razorpayOrder.id,
                     prefill: {
                         name: user?.name || "",
@@ -733,7 +732,7 @@ export default function CheckoutPage() {
                             setProcessing(false);
                         }
                     },
-                    theme: { color: "#000000" },
+                    theme: { color: "#6B46A8" },
                     modal: { ondismiss: () => setProcessing(false) },
                 };
 

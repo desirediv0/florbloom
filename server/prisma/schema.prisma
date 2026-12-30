@@ -1946,16 +1946,19 @@ model PaytmTransaction {
   orderId         String   @unique // our id sent to Paytm
   userId          String
   amount          Decimal  @db.Decimal(10, 2)
-  status          String   @default("INITIATED") // INITIATED | SUCCESS | FAILED | USED
+  status          String   @default("INITIATED") // INITIATED | SUCCESS | FAILED | USED | NEEDS_REVIEW (paid, but the shop must sort it out)
   txnId           String?  @unique
   mode            String   @default("TEST")
   paymentOwnerId  String?
   context         Json?
   gatewayResponse Json?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  checks          Int       @default(0) // How often we asked Razorpay about this payment (utils/paymentRecovery.js)
+  nextCheckAt     DateTime? // Empty: nothing to check any more
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
 
   @@index([userId])
+  @@index([nextCheckAt])
 }
 
 // Tracking / verification IDs the admin can set without touching code (one row)
@@ -2241,12 +2244,15 @@ model Subscription {
   paidAt            DateTime?
   cancelledAt       DateTime?
   cancelNote        String?
+  checks            Int                 @default(0) // Same as in PaytmTransaction
+  nextCheckAt       DateTime?
   createdAt         DateTime            @default(now())
   updatedAt         DateTime            @updatedAt
   visits            SubscriptionVisit[]
 
   @@index([userId])
   @@index([status])
+  @@index([nextCheckAt])
 }
 
 // One delivery of a subscription

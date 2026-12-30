@@ -77,7 +77,7 @@ const CartItem = React.memo(
             : item.productName || item.product?.name || "Product";
         const productSlug = isBundle
             ? `/bundles/${item.bundleCampaign?.slug}`
-            : item.productSlug || item.product?.slug || "#";
+            : `/products/${item.productSlug || item.product?.slug || ""}`;
         const sku = item.variant?.sku;
 
         return (

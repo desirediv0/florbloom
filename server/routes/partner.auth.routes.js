@@ -5,12 +5,13 @@ import {
     forgotPartnerPassword,
     resetPartnerPassword
 } from '../controllers/partner.auth.controller.js';
+import { loginRateLimiter } from '../middlewares/rateLimiter.js';
 import { verifyPartnerJWT } from '../middlewares/partner.auth.middleware.js';
 
 const router = express.Router();
 
 // Public routes
-router.post('/login', partnerLogin);
+router.post('/login', loginRateLimiter, partnerLogin);
 router.post('/forgot-password', forgotPartnerPassword);
 router.post('/reset-password', resetPartnerPassword);
 

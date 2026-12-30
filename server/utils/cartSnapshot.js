@@ -55,3 +55,12 @@ export async function removeSnapshotFromCart(snapshot, userId, tx) {
     });
   }
 }
+
+/** Lowers the stock, but never below zero: two customers can want the last one at the same moment */
+export async function takeStock(tx, variantId, quantity, name) {
+  const { count } = await tx.productVariant.updateMany({
+    where: { id: variantId, quantity: { gte: quantity } },
+    data: { quantity: { decrement: quantity } },
+  });
+  if (!count) throw new ApiError(400, `Not enough stock for ${name}`);
+}

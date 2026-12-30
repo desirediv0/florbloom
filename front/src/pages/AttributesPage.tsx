@@ -128,7 +128,8 @@ function AttributesList() {
     }
   };
 
-  if (isLoading) {
+  // Not while searching: replacing the page would take the cursor out of the search box
+  if (isLoading && attributesList.length === 0 && !search) {
     return (
       <div className="flex h-full w-full items-center justify-center py-10">
         <div className="flex flex-col items-center">

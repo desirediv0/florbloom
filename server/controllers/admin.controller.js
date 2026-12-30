@@ -81,10 +81,13 @@ export const registerAdmin = asyncHandler(async (req, res) => {
 // Login admin
 export const loginAdmin = asyncHandler(async (req, res, next) => {
   const { email, password } = req.body;
+  if (typeof email !== "string" || typeof password !== "string" || !email.trim() || !password) {
+    throw new ApiError(400, "Please enter your email and password");
+  }
 
   // Find admin
-  const admin = await prisma.admin.findUnique({
-    where: { email },
+  const admin = await prisma.admin.findFirst({
+    where: { email: { equals: email.trim(), mode: "insensitive" } },
     include: {
       permissions: true,
     },

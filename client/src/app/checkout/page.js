@@ -1362,10 +1362,6 @@ export default function CheckoutPage() {
                                     </div>
                                 )}
                                 <div className="flex justify-between">
-                                    <span className="text-black/60 uppercase tracking-wider">Tax (0%)</span>
-                                    <span className="font-medium text-black">{fmt(0)}</span>
-                                </div>
-                                <div className="flex justify-between">
                                     <span className="text-black/60 uppercase tracking-wider">Delivery</span>
                                     {totals.shipping > 0 ? (
                                         <span className="font-medium text-black">{fmt(totals.shipping)}</span>

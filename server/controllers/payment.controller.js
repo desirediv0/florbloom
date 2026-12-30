@@ -14,7 +14,7 @@ import { decrypt } from "../utils/encryption.js";
 import { dispatchOrderForShipping } from "../utils/shipping.js";
 import { calculateCouponDiscount, cartItemsToDiscountInput } from "../utils/couponDiscount.js";
 import { resolveOrderCoupon } from "../utils/orderCoupon.js";
-import { assertStockForAll, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
+import { assertStockForAll, takeStock, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
 import { calculateSlabPrice, buildUnitPriceFn, splitBundlePrice } from "../utils/slabPrice.js";
 import { firstCheck } from "../utils/paymentChecks.js";
 import { assertMOQ } from "../utils/moq.js";
@@ -1444,14 +1444,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
         orderItems.push(orderItem);
 
         // Update inventory
-        await tx.productVariant.update({
-          where: { id: variant.id },
-          data: {
-            quantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
+        await takeStock(tx, variant.id, item.quantity, variant.product.name);
 
         // Log inventory change
         await tx.inventoryLog.create({
@@ -1517,10 +1510,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           });
 
           // Decrement inventory
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: { quantity: { decrement: 1 } },
-          });
+          await takeStock(tx, variant.id, 1, "a product in your bundle");
 
           // Log inventory change
           await tx.inventoryLog.create({
@@ -3051,6 +3041,12 @@ export const createCashOrder = asyncHandler(async (req, res) => {
 
     // Create order in a transaction
     const result = await prisma.$transaction(async (tx) => {
+      // Empty the bag first: a second click on "Place order" finds nothing left and stops here
+      const taken = await tx.cartItem.deleteMany({ where: { userId, id: { in: cartItems.map((item) => item.id) } } });
+      if (taken.count !== cartItems.length) {
+        throw new ApiError(409, "This order has already been placed. You can see it in My Orders.");
+      }
+
       // Slot check and order creation happen together, so a slot can't be overbooked
       const { charge: shippingCost, fields: delivery } = await resolveOrderDelivery({
         delivery: req.body.delivery,
@@ -3145,14 +3141,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
         orderItems.push(orderItem);
 
         // Update inventory
-        await tx.productVariant.update({
-          where: { id: variant.id },
-          data: {
-            quantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
+        await takeStock(tx, variant.id, item.quantity, variant.product.name);
 
         // Update Flash Sale Sold Count
         if (flashSaleInfo?.flashSaleId) {
@@ -3226,10 +3215,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
           });
 
           // Decrement inventory
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: { quantity: { decrement: 1 } },
-          });
+          await takeStock(tx, variant.id, 1, "a product in your bundle");
 
           // Log inventory change
           await tx.inventoryLog.create({

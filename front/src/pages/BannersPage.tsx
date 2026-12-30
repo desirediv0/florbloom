@@ -687,7 +687,8 @@ function BannersList() {
     }
   };
 
-  if (isLoading) {
+  // Not while searching: replacing the page would take the cursor out of the search box
+  if (isLoading && bannersList.length === 0 && !searchQuery && !isPublishedFilter) {
     return (
       <div className="flex h-full w-full items-center justify-center py-20">
         <div className="flex flex-col items-center">

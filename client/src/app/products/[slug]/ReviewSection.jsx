@@ -87,7 +87,7 @@ export default function ReviewSection({ product }) {
     e.preventDefault();
 
     if (!isAuthenticated) {
-      router.push(`/auth?redirect=/products/${product.slug}&review=true`);
+      router.push(`/auth?redirect=${encodeURIComponent(`/products/${product.slug}?review=true`)}`);
       return;
     }
 
@@ -133,7 +133,9 @@ export default function ReviewSection({ product }) {
     return isAuthenticated;
   };
 
-  const ReviewFormComponent = () => (
+  // Called as a function, not used as <Component />: as a component it is rebuilt on every
+  // letter and the text box loses the cursor.
+  const reviewFormFields = () => (
     <form onSubmit={handleReviewSubmit} className="space-y-5">
       <div>
         <label className="block text-[11px] font-medium uppercase tracking-[0.2em] mb-3" style={{ color: "#2A1B40" }}>Rating <span style={{ color: "#C24B42" }}>*</span></label>
@@ -274,12 +276,12 @@ export default function ReviewSection({ product }) {
             <h3 className="font-display text-lg mb-5" style={{ color: "#2A1B40" }}>Write a Review</h3>
 
             {!showForm ? (
-              <button onClick={() => { if (!isAuthenticated) { router.push(`/auth?redirect=/products/${product.slug}&review=true`); return; } setShowForm(true); }}
+              <button onClick={() => { if (!isAuthenticated) { router.push(`/auth?redirect=${encodeURIComponent(`/products/${product.slug}?review=true`)}`); return; } setShowForm(true); }}
                 className="px-8 py-3 text-[11px] uppercase tracking-[0.18em] font-medium transition-colors duration-300"
                 style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "8px" }}>
                 Write a Review
               </button>
-            ) : <ReviewFormComponent />}
+            ) : reviewFormFields()}
 
             {!canReview() && (
               <div className="mt-4 p-3 flex items-center text-[12px]" style={{ backgroundColor: "#FAF8FD", border: "1px solid rgba(138,99,199,0.3)", color: "#8A63C7", borderRadius: "8px" }}>
@@ -292,7 +294,7 @@ export default function ReviewSection({ product }) {
       ) : (
         <div className="text-center py-12" style={{ backgroundColor: "#FAF8FD", border: "1px solid #E8E1F2", borderRadius: "8px" }}>
           <p className="text-[14px] mb-6 font-light" style={{ color: "#655C73" }}>No reviews yet. Be the first to review this product!</p>
-          <button onClick={() => { if (!isAuthenticated) { router.push(`/auth?redirect=/products/${product.slug}&review=true`); return; } setShowForm(true); }}
+          <button onClick={() => { if (!isAuthenticated) { router.push(`/auth?redirect=${encodeURIComponent(`/products/${product.slug}?review=true`)}`); return; } setShowForm(true); }}
             className="px-8 py-3 text-[11px] uppercase tracking-[0.18em] font-medium transition-colors duration-300"
             style={{ backgroundColor: "#2A1B40", color: "#fff", borderRadius: "8px" }}>
             Write a Review
@@ -300,7 +302,7 @@ export default function ReviewSection({ product }) {
 
           {showForm && (
             <div className="max-w-lg mx-auto mt-8 p-6 bg-white" style={{ border: "1px solid #E8E1F2", borderRadius: "8px" }}>
-              <ReviewFormComponent />
+              {reviewFormFields()}
             </div>
           )}
         </div>

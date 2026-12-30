@@ -40,17 +40,17 @@ import { prisma } from "../config/db.js";
 import { getVouchers } from "../utils/couponCustomer.js";
 import { addReminder, changeReminder, deleteReminder, listReminders } from "../utils/reminders.js";
 import { uploadFiles } from "../middlewares/multer.middlerware.js";
-import otpRateLimiter from "../middlewares/rateLimiter.js";
+import otpRateLimiter, { loginRateLimiter } from "../middlewares/rateLimiter.js";
 
 const router = express.Router();
 
 // Auth routes
 // Apply otpRateLimiter to endpoints that generate or resend OTPs / reset links
 router.post("/register", otpRateLimiter, registerUser);
-router.post("/login", loginUser);
+router.post("/login", loginRateLimiter, loginUser);
 router.get("/auth-config", getAuthConfig);
 router.post("/phone/send-otp", otpRateLimiter, sendPhoneOtp);
-router.post("/phone/verify-otp", verifyPhoneOtp);
+router.post("/phone/verify-otp", loginRateLimiter, verifyPhoneOtp);
 // Guest checkout, straight from the checkout form. New email -> account created
 // and signed in immediately. Email matching an existing account -> a code is
 // sent to that account and verify-otp signs in. Rate-limited.
@@ -59,7 +59,7 @@ router.post("/guest-checkout/verify-otp", otpRateLimiter, guestCheckoutVerifyOtp
 router.post("/logout", logoutUser);
 router.post("/refresh-token", refreshAccessToken);
 router.get("/verify-email/:token", verifyEmail); // legacy link-based, kept for backward compatibility
-router.post("/verify-otp", verifyOtp);
+router.post("/verify-otp", loginRateLimiter, verifyOtp);
 router.post("/resend-verification", otpRateLimiter, resendVerificationEmail);
 router.post("/forgot-password", otpRateLimiter, forgotPassword);
 router.post("/reset-password/:token", resetPassword);

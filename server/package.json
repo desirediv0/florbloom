@@ -15,6 +15,7 @@
     "push": "prisma db push",
     "seed": "node -r dotenv/config --experimental-json-modules prisma/seed.js",
     "seed:store": "node -r dotenv/config scripts/seedStore.js",
+    "seed:catalogue": "node -r dotenv/config scripts/seedCatalogue.js",
     "seed:personalise": "node -r dotenv/config scripts/seedPersonalisation.js",
     "seed:faqs": "node -r dotenv/config scripts/seedFaqs.js",
     "seed:subscriptions": "node -r dotenv/config scripts/seedSubscriptions.js",

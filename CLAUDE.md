@@ -53,7 +53,8 @@ Do not change the template folder from this project. If a bug also exists in the
 
 ## Still to do
 
-- Fill in the empty values in `server/.env`: sender/admin email and store details. The user types keys into the file; do not ask for them in chat.
+- Emails go through the client's Brevo account (SMTP values in `server/.env`, login accepted on 2026-12-30). The sender is the client's Gmail address for now: verify their domain in Brevo and change `FROM_EMAIL` before launch. `ADMIN_EMAIL` is our test inbox: change it to the client's before launch.
+- Fill in the empty store details in `server/.env`. The user types keys into the file; do not ask for them in chat.
 - Razorpay keys are entered in the admin (Payment Gateway Settings); checkout reads them from the database, not from `.env`. "Send as a gift" opens once Razorpay is on.
 - Replace the illustrations with real product, banner and category photos.
 - Replace the phone number `+91 76783 36268` / `917678336268` everywhere. It came with the template and is not confirmed as Florbloom's.

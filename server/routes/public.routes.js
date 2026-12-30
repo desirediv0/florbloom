@@ -104,22 +104,4 @@ router.post("/personalisation/photo", photoRateLimiter, receivePhoto, uploadPers
 router.get("/delivery/options", deliveryOptions);
 router.post("/delivery/notify", otpRateLimiter, requestPincode);
 
-// Debug endpoint to check DB contents
-router.get("/debug-products", async (req, res) => {
-  try {
-    const { prisma } = await import("../config/db.js");
-    const products = await prisma.product.findMany({
-      select: {
-        id: true,
-        name: true,
-        productType: true,
-        isActive: true,
-      }
-    });
-    res.json({ products });
-  } catch (err) {
-    res.json({ error: err.message, stack: err.stack });
-  }
-});
-
 export default router;

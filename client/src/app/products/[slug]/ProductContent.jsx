@@ -587,7 +587,7 @@ export default function ProductContent({ slug }) {
             {/* Rating — hidden for now, see SHOW_REVIEWS */}
             {SHOW_REVIEWS && (
               <div className="flex items-center gap-2.5 mb-6">
-                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map(i => <IconStar key={i} className="h-3.5 w-3.5" style={{ color: "#8A63C7" }} fill="#8A63C7" stroke={0} />)}</div>
+                <div className="flex gap-0.5">{[1, 2, 3, 4, 5].map(i => <IconStar key={i} className="h-3.5 w-3.5" style={{ color: i <= Math.round(product.avgRating || 0) ? "#8A63C7" : "#D5CBE6" }} fill={i <= Math.round(product.avgRating || 0) ? "#8A63C7" : "#D5CBE6"} stroke={0} />)}</div>
                 <span className="text-[11px] tracking-[0.12em] uppercase" style={{ color: "#655C73" }}>({product.reviewCount || 0} reviews)</span>
               </div>
             )}

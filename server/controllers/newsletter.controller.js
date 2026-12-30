@@ -48,7 +48,7 @@ export const subscribeNewsletter = asyncHandler(async (req, res, next) => {
   });
 
   res.status(201).json(
-    new ApiResponsive(201, { subscriber }, "Welcome to the Cult! You are now subscribed.")
+    new ApiResponsive(201, { subscriber }, "Thank you. You are now subscribed.")
   );
 });
 
@@ -179,15 +179,14 @@ async function sendWelcomeEmail(email) {
         <h1 style="color: #4A2478; margin: 0; font-size: 28px; letter-spacing: 0.05em;">FLORBLOOM</h1>
         <p style="color: #B8976A; margin: 8px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 0.2em;">Online Store</p>
       </div>
-      <h2 style="color: #4A2478; font-size: 22px; margin-top: 0;">Welcome to the Cult</h2>
+      <h2 style="color: #4A2478; font-size: 22px; margin-top: 0;">Thank you for subscribing</h2>
       <p style="font-size: 15px; line-height: 1.6;">
-        Thank you for joining our exclusive membership. You will now be the first to know about:
+        You will be the first to hear about:
       </p>
       <ul style="font-size: 15px; line-height: 1.8; padding-left: 20px;">
-        <li>Limited edition launches</li>
-        <li>Early access to new arrivals</li>
-        <li>Members-only offers & invitations</li>
-        <li>Member-only offers</li>
+        <li>New flowers and gifts</li>
+        <li>Offers</li>
+        <li>Ideas for birthdays, anniversaries and festivals</li>
       </ul>
       <p style="font-size: 14px; color: #666; margin-top: 24px;">
         If you did not subscribe, please ignore this email or contact us at ${fromEmail}.
@@ -200,7 +199,7 @@ async function sendWelcomeEmail(email) {
 
   await sendEmail({
     email,
-    subject: "Welcome to the FLORBLOOM Cult",
+    subject: "You are subscribed to Florbloom",
     html,
     from: `"${fromName}" <${fromEmail}>`,
   });
@@ -216,14 +215,14 @@ async function sendAdminNotification(email) {
     <div style="font-family: Arial, sans-serif; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e4d5f8; padding: 24px; border-radius: 12px;">
       <h2 style="color: #4A2478; margin-top: 0;">New Newsletter Subscription</h2>
       <p style="font-size: 15px;"><strong>Email:</strong> ${email}</p>
-      <p style="font-size: 15px;"><strong>Source:</strong> Join the Cult (Homepage)</p>
+      <p style="font-size: 15px;"><strong>Source:</strong> Newsletter form</p>
       <p style="font-size: 15px;"><strong>Time:</strong> ${new Date().toLocaleString("en-IN")}</p>
     </div>
   `;
 
   await sendEmail({
     email: adminEmail,
-    subject: "New Cult Member Subscription",
+    subject: "New newsletter subscriber",
     html,
     from: `"${fromName}" <${process.env.SMTP_USER || adminEmail}>`,
   });

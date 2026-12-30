@@ -35,9 +35,16 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     attributeValueIds, // Comma-separated attribute value IDs for filtering
   } = req.query;
 
-  const isPriceSort = sort === "price";
-  // The actual sort field for Prisma: price isn't on Product model
-  const effectiveSort = isPriceSort ? "createdAt" : sort;
+  const isPriceSort = sort === "price"; // price is on the variants, so it is sorted below
+  const effectiveSort = ["createdAt", "updatedAt", "name", "featured"].includes(sort) ? sort : "createdAt";
+  const direction = order === "asc" ? "asc" : "desc";
+  const pageNumber = Math.max(parseInt(page) || 1, 1);
+  const pageSize = Math.min(Math.max(parseInt(limit) || 12, 1), 1000);
+  const lowest = parseFloat(minPrice) || 0;
+  const highest = parseFloat(maxPrice) || 0;
+  const now = new Date();
+  // Each entry is its own condition: two "variants" keys in one object would cancel each other
+  const variantConditions = [];
 
   // Normalize search: treat + as space (when querystrings use + for spaces)
   const normalizedSearch =
@@ -71,53 +78,6 @@ export const getAllProducts = asyncHandler(async (req, res) => {
     ...(gender && ["MEN", "WOMEN", "UNISEX"].includes(gender) && {
       gender,
     }),
-    // Filter by price range via variants
-    ...((minPrice || maxPrice) && {
-      variants: {
-        some: {
-          AND: [
-            { isActive: true },
-            // Min price
-            ...(minPrice
-              ? [
-                {
-                  OR: [
-                    { price: { gte: parseFloat(minPrice) } },
-                    {
-                      AND: [
-                        { salePrice: { not: null } },
-                        { salePrice: { gte: parseFloat(minPrice) } },
-                      ],
-                    },
-                  ],
-                },
-              ]
-              : []),
-            // Max price
-            ...(maxPrice
-              ? [
-                {
-                  OR: [
-                    {
-                      AND: [
-                        { salePrice: { not: null } },
-                        { salePrice: { lte: parseFloat(maxPrice) } },
-                      ],
-                    },
-                    {
-                      AND: [
-                        { salePrice: null },
-                        { price: { lte: parseFloat(maxPrice) } },
-                      ],
-                    },
-                  ],
-                },
-              ]
-              : []),
-          ],
-        },
-      },
-    }),
     // Filter by attribute values (dynamic - supports all attributes)
     // Collect all attribute value IDs
     ...((() => {
@@ -139,7 +99,7 @@ export const getAllProducts = asyncHandler(async (req, res) => {
       if (uniqueAttributeValueIds.length === 0) return {};
 
       // Filter: product must have at least one variant with ALL selected attribute values
-      return {
+      variantConditions.push({
         variants: {
           some: {
             AND: [
@@ -156,18 +116,47 @@ export const getAllProducts = asyncHandler(async (req, res) => {
             ],
           },
         },
-      };
+      });
+      return {};
     })()),
   };
+  if (lowest || highest) {
+    const range = { ...(lowest && { gte: lowest }), ...(highest && { lte: highest }) };
+    variantConditions.push({ variants: { some: { isActive: true, OR: [{ salePrice: range }, { salePrice: null, price: range }] } } });
+  }
+  whereConditions.AND = [...(whereConditions.AND || []), ...variantConditions];
 
   // Get total count for pagination
   const totalProducts = await prisma.product.count({
     where: whereConditions,
   });
 
+  // By price: sort all matches by the price the customer sees, then load this page only
+  let pageIds = null;
+  if (isPriceSort) {
+    const priced = await prisma.product.findMany({
+      where: whereConditions,
+      select: {
+        id: true,
+        variants: { where: { isActive: true }, orderBy: { price: "asc" }, take: 1, select: { price: true, salePrice: true } },
+      },
+    });
+    const sales = await prisma.flashSaleProduct.findMany({
+      where: { flashSale: { isActive: true, startTime: { lte: now }, endTime: { gte: now } } },
+      select: { productId: true, flashSale: { select: { discountPercentage: true } } },
+    });
+    const percentOff = new Map(sales.map((s) => [s.productId, Number(s.flashSale.discountPercentage)]));
+    const shownPrice = ({ id, variants: [v] }) => (v ? Number(v.salePrice || v.price) * (1 - (percentOff.get(id) || 0) / 100) : Infinity);
+    pageIds = priced
+      .map((p) => ({ id: p.id, price: shownPrice(p) }))
+      .sort((x, y) => (direction === "asc" ? x.price - y.price : y.price - x.price) || (x.id < y.id ? -1 : 1))
+      .slice((pageNumber - 1) * pageSize, pageNumber * pageSize)
+      .map((p) => p.id);
+  }
+
   // Get products with pagination, sorting
   const products = await prisma.product.findMany({
-    where: whereConditions,
+    where: pageIds ? { id: { in: pageIds } } : whereConditions,
     include: {
       categories: {
         include: {
@@ -207,13 +196,15 @@ export const getAllProducts = asyncHandler(async (req, res) => {
         },
       },
     },
-    orderBy: [{ ourProduct: "desc" }, { [effectiveSort]: order }],
-    skip: (parseInt(page) - 1) * parseInt(limit),
-    take: parseInt(limit),
+    ...(!pageIds && {
+      orderBy: [...(effectiveSort === "name" ? [] : [{ ourProduct: "desc" }]), { [effectiveSort]: direction }, { id: "asc" }],
+      skip: (pageNumber - 1) * pageSize,
+      take: pageSize,
+    }),
   });
+  if (pageIds) products.sort((x, y) => pageIds.indexOf(x.id) - pageIds.indexOf(y.id));
 
   // Batch fetch active flash sales for all products in this result
-  const now = new Date();
   const productIds = products.map(p => p.id);
 
   const flashSaleProducts = await prisma.flashSaleProduct.findMany({
@@ -342,9 +333,9 @@ export const getAllProducts = asyncHandler(async (req, res) => {
         products: formattedProducts,
         pagination: {
           total: totalProducts,
-          page: parseInt(page),
-          limit: parseInt(limit),
-          pages: Math.ceil(totalProducts / parseInt(limit)),
+          page: pageNumber,
+          limit: pageSize,
+          pages: Math.ceil(totalProducts / pageSize),
         },
       },
       "Products fetched successfully"

@@ -7,16 +7,6 @@ import { NextResponse } from "next/server";
 // details form there (Shopify-style) instead of being bounced to /auth.
 const privateRoutes = ["/profile", "/orders", "/account"];
 
-// Define auth routes that should redirect to dashboard if already logged in
-const authRoutes = [
-    "/auth",
-    "/auth",
-    "/verify-email",
-    "/resend-verification",
-    "/forgot-password",
-    "/reset-password",
-];
-
 export function middleware(request) {
     const { pathname } = request.nextUrl;
 
@@ -29,35 +19,14 @@ export function middleware(request) {
         pathname.startsWith(route)
     );
 
-    // Check if the path is an auth route (login, register, etc.)
-    const isAuthRoute = authRoutes.some((route) => pathname.startsWith(route));
-
     // If accessing a private route without authentication, redirect to login
     if (isPrivateRoute && !isAuthenticated) {
         return NextResponse.redirect(new URL("/auth", request.url));
     }
 
-    // If accessing an auth route while already authenticated, honour a
-    // returnUrl/redirect param (so a bounced checkout link still lands on
-    // /checkout), otherwise send them to their account. /account is the
-    // canonical account page (what the navbar's Account link points to) —
-    // keep this in sync with route-guard.js and app/auth/page.js.
-    if (isAuthRoute && isAuthenticated && !pathname.includes("verify-email")) {
-        const rt =
-            request.nextUrl.searchParams.get("returnUrl") ||
-            request.nextUrl.searchParams.get("redirect");
-        let target = "/account";
-        if (rt) {
-            try {
-                const decoded = decodeURIComponent(rt);
-                if (decoded.startsWith("/")) target = decoded;
-            } catch {
-                /* ignore malformed param */
-            }
-        }
-        return NextResponse.redirect(new URL(target, request.url));
-    }
-
+    // /auth is never redirected from here: a cookie can be there while the
+    // session is no longer valid, and that customer must be able to sign in
+    // again. The page itself moves on once the API confirms who they are.
     return NextResponse.next();
 }
 

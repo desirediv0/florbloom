@@ -22,6 +22,8 @@ export default defineConfig({
   },
   // Add server configuration for development
   server: {
+    // Demo pictures are part of the store, so the store serves them here too
+    proxy: { "/demo": "http://localhost:3000", "/art": "http://localhost:3000" },
     port: 4173,
     host: "0.0.0.0",
     allowedHosts: [

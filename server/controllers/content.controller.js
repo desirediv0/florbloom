@@ -207,9 +207,9 @@ const getAboutPageContent = asyncHandler(async (req, res) => {
       new ApiResponsive(200, {
         title: "About Us",
         content:
-          "<h2>Our Story</h2><p>Founded in 1998, Florbloom started with a simple mission: to provide high-quality, farm-fresh grocery products that are pure, nutritious, and free from harmful additives.</p><p>Our founder was dedicated to preserving the traditional goodness of grocery while modernizing the supply chain. We believe in transparency and the farm-to-table philosophy.</p><p>Today, we've grown into one of the region's most trusted grocery brands, with a commitment to quality, freshness, and customer satisfaction that remains as strong as ever.</p>",
+          "<p>Florbloom sells flowers, cakes, plants and personalised gifts, delivered in Delhi and Gurugram.</p>",
         metaTitle: "About Us | Florbloom",
-        metaDescription: "Learn more about Florbloom and our farm-fresh grocery mission.",
+        metaDescription: "Flowers, cakes, plants and personalised gifts, delivered in Delhi and Gurugram.",
       })
     );
   } catch (error) {
@@ -237,9 +237,9 @@ const getShippingPolicy = asyncHandler(async (req, res) => {
       new ApiResponsive(200, {
         title: "Shipping Policy",
         content:
-          "<h2>Delivery Information</h2><p>At Florbloom, we strive to deliver your grocery products as quickly and freshly as possible. We understand the importance of temperature-controlled logistics for maintaining nutritional value. Our fleet ensures that your farm-fresh grocery items reach you in perfect condition.</p><h2>Shipping Fees</h2><ul><li><strong>Free Shipping:</strong> On all orders above ₹999</li><li><strong>Standard Shipping:</strong> ₹99 for orders below ₹999</li><li><strong>Fresh Morning Slots:</strong> Available in select areas for daily essentials.</li></ul>",
+          "<p>We deliver in Delhi and Gurugram. Enter your pincode on a product page to see the delivery times and charges.</p>",
         metaTitle: "Shipping Policy | Florbloom",
-        metaDescription: "Our fresh delivery policies and grocery shipping information.",
+        metaDescription: "Where and when Florbloom delivers.",
       })
     );
   } catch (error) {
@@ -259,53 +259,13 @@ const getFaqs = asyncHandler(async (req, res) => {
       orderBy: [{ category: "asc" }, { order: "asc" }],
     });
 
-    if (faqs.length > 0) {
-      return res.status(200).json(
+    return res.status(200).json(
         new ApiResponsive(200, {
           faqs,
           metaTitle: "Frequently Asked Questions | Florbloom",
           metaDescription:
             "Find answers to common questions about our products and services.",
         })
-      );
-    }
-
-    // If no FAQs in database, return mock data
-    return res.status(200).json(
-      new ApiResponsive(200, {
-        faqs: [
-          {
-            id: "1",
-            question: "How do I track my order?",
-            answer:
-              "<p>You can track your order by logging into your account and visiting the 'Orders' section. Alternatively, you can use the tracking number provided in your shipping confirmation email.</p>",
-            category: "Orders",
-            order: 1,
-            isPublished: true,
-          },
-          {
-            id: "2",
-            question: "What payment methods do you accept?",
-            answer:
-              "<p>We accept credit/debit cards, UPI, net banking, and various wallets including PayTM, PhonePe, and Google Pay.</p>",
-            category: "Payments",
-            order: 1,
-            isPublished: true,
-          },
-          {
-            id: "3",
-            question: "Are your grocery products pure?",
-            answer:
-              "<p>Yes, all our products are sourced from our verified farms and undergo rigorous quality testing for purity and nutrition. We prioritize freshness and quality in all our products.</p>",
-            category: "Products",
-            order: 1,
-            isPublished: true,
-          },
-        ],
-        metaTitle: "Frequently Asked Questions | Florbloom",
-        metaDescription:
-          "Find answers to common questions about our fresh grocery products.",
-      })
     );
   } catch (error) {
     console.error("Error fetching FAQs:", error);
@@ -372,7 +332,7 @@ const getContactInfo = asyncHandler(async (req, res) => {
       },
       metaTitle: "Contact Us | Florbloom",
       metaDescription:
-        "Get in touch with the Florbloom expert support team. Sourcing genuine branded specialty medicines and cold chain shipping across India.",
+        "Contact Florbloom about an order, a gift or an event.",
     };
 
     return res.status(200).json(new ApiResponsive(200, contactInfo));

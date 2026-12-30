@@ -46,7 +46,8 @@ export default function ChangePasswordPage() {
 
     if (loading) return <div className="container mx-auto py-10 flex justify-center"><div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div></div>;
 
-    const PasswordInput = ({ name, label, field }) => (
+    // Called as a function: as a component it would lose the cursor on every letter
+    const passwordInput = ({ name, label, field }) => (
         <div>
             <label htmlFor={name} className="block text-sm font-medium text-gray-700 mb-1">{label}</label>
             <div className="relative">
@@ -69,9 +70,9 @@ export default function ChangePasswordPage() {
                 <div className="max-w-md mx-auto bg-white rounded-lg shadow p-6">
                     {message.text && <div className={`mb-6 p-3 rounded ${message.type === "success" ? "bg-green-50 text-green-800 border border-green-200" : "bg-red-50 text-red-800 border border-red-200"}`}>{message.text}</div>}
                     <form onSubmit={handleSubmit} className="space-y-6">
-                        <PasswordInput name="currentPassword" label="Current Password" field="current" />
-                        <PasswordInput name="newPassword" label="New Password" field="new" />
-                        <PasswordInput name="confirmPassword" label="Confirm New Password" field="confirm" />
+                        {passwordInput({ name: "currentPassword", label: "Current Password", field: "current" })}
+                        {passwordInput({ name: "newPassword", label: "New Password", field: "new" })}
+                        {passwordInput({ name: "confirmPassword", label: "Confirm New Password", field: "confirm" })}
                         <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting ? "Changing Password..." : "Change Password"}</Button>
                     </form>
                 </div>

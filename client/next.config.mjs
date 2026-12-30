@@ -15,6 +15,10 @@ const nextConfig = {
     // Short address for cards and social posts
     redirects: async () => [
         { source: "/luxe", destination: "/category/luxe", permanent: false },
+        { source: "/industries", destination: "/", permanent: false },
+        { source: "/why-us", destination: "/about", permanent: false },
+        { source: "/account/returns", destination: "/return-policy", permanent: false },
+        { source: "/profile", destination: "/account", permanent: false },
         { source: "/warranty", destination: "/return-policy", permanent: false },
     ],
     experimental: {

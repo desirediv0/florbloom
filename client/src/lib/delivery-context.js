@@ -88,6 +88,20 @@ export function DeliveryProvider({ children }) {
     return <DeliveryContext.Provider value={value}>{children}</DeliveryContext.Provider>;
 }
 
-/** "Fri, 14 Feb" from "2027-02-14" */
-export const formatDeliveryDate = (date, format = { weekday: "short", day: "numeric", month: "short" }) =>
-    new Date(`${date}T00:00:00Z`).toLocaleDateString("en-IN", { ...format, timeZone: "UTC" });
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+/**
+ * "Fri, 14 Feb" from "2027-02-14". Written by hand: the browser and the server put the
+ * commas in different places, and React redraws the page when their texts differ.
+ */
+export const formatDeliveryDate = (date, format = { weekday: "short", day: "numeric", month: "short" }) => {
+    const d = new Date(`${date}T00:00:00Z`);
+    const name = (names, i, style) => (style === "short" ? names[i].slice(0, 3) : names[i]);
+    const day = [
+        format.day && d.getUTCDate(),
+        format.month && name(MONTH_NAMES, d.getUTCMonth(), format.month),
+        format.year && d.getUTCFullYear(),
+    ].filter(Boolean).join(" ");
+    return [format.weekday && name(DAY_NAMES, d.getUTCDay(), format.weekday), day].filter(Boolean).join(", ");
+};

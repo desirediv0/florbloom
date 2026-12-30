@@ -111,14 +111,14 @@ function AuthForm() {
               </span>
             </div>
             <h1 className="font-display text-4xl xl:text-5xl text-ivory tracking-tight mb-6 leading-[1.1]">
-              Where Luxury
+              Flowers for
               <br />
-              Meets <em className="luxe-italic text-gold">Artistry</em>
+              every <em className="luxe-italic text-gold">occasion</em>
             </h1>
             <span className="block h-px w-16 bg-gradient-to-r from-gold to-transparent mb-6" />
             <p className="text-white/40 text-sm font-light leading-relaxed max-w-sm">
-              Create an account to track orders and save your favourites.
-              Access rare collections, private launches, and personalized concierge services.
+              Create an account to follow your orders, save addresses and favourites, and get
+              reminders for birthdays and anniversaries.
             </p>
           </div>
 

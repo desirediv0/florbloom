@@ -810,7 +810,8 @@ function VideoReelsList() {
     }
   };
 
-  if (isLoading) {
+  // Not while searching: replacing the page would take the cursor out of the search box
+  if (isLoading && reels.length === 0 && !searchQuery && !activeFilter) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />

@@ -362,7 +362,7 @@ export const getAnalyticsDashboard = asyncHandler(async (req, res) => {
   // Get users with products in cart
   const usersWithCart = await prisma.user.count({
     where: {
-      cart: {
+      cartItems: {
         some: {
           quantity: {
             gt: 0,

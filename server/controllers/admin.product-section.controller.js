@@ -96,11 +96,11 @@ export const getAllProductSections = asyncHandler(async (req, res, next) => {
   // Auto-seed default sections if missing
   try {
     const defaults = [
-      { name: "Featured Collections", slug: "featured", description: "Handpicked handcrafted jewellery pieces selected for your style", color: "bg-blue-500", displayOrder: 1 },
-      { name: "Latest Additions", slug: "latest", description: "Newly added premium jewellery collections", color: "bg-green-500", displayOrder: 2 },
-      { name: "Best Sellers", slug: "bestseller", description: "Our most popular jewellery designs loved by clients across India", color: "bg-yellow-500", displayOrder: 3 },
-      { name: "Trending Now", slug: "trending", description: "Most loved and trending handmade designs and accessories this week", color: "bg-purple-500", displayOrder: 4 },
-      { name: "New Arrivals", slug: "new", description: "Fresh handcrafted creations added to our gallery", color: "bg-pink-500", displayOrder: 5 },
+      { name: "Featured Collections", slug: "featured", description: "Flowers and gifts we have picked for you", color: "bg-blue-500", displayOrder: 1 },
+      { name: "Latest Additions", slug: "latest", description: "The newest flowers and gifts", color: "bg-green-500", displayOrder: 2 },
+      { name: "Best Sellers", slug: "bestseller", description: "What our customers order most", color: "bg-yellow-500", displayOrder: 3 },
+      { name: "Trending Now", slug: "trending", description: "Popular this week", color: "bg-purple-500", displayOrder: 4 },
+      { name: "New Arrivals", slug: "new", description: "Just added to the store", color: "bg-pink-500", displayOrder: 5 },
     ];
 
     for (const s of defaults) {

@@ -14,8 +14,9 @@ import { decrypt } from "../utils/encryption.js";
 import { dispatchOrderForShipping } from "../utils/shipping.js";
 import { calculateCouponDiscount, cartItemsToDiscountInput } from "../utils/couponDiscount.js";
 import { resolveOrderCoupon } from "../utils/orderCoupon.js";
-import { assertStockForAll, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
+import { assertStockForAll, takeStock, createCartSnapshot, loadSnapshotItems, removeSnapshotFromCart } from "../utils/cartSnapshot.js";
 import { calculateSlabPrice, buildUnitPriceFn, splitBundlePrice } from "../utils/slabPrice.js";
+import { firstCheck } from "../utils/paymentChecks.js";
 import { assertMOQ } from "../utils/moq.js";
 import { describeDelivery, resolveOrderDelivery } from "../utils/delivery.js";
 import { readOrderFor } from "../utils/orderGift.js";
@@ -710,6 +711,7 @@ export const checkout = asyncHandler(async (req, res) => {
         mode: paymentConfig.paymentSettings.mode,
         paymentOwnerId: paymentConfig.paymentSettings.userId,
         context: { cartSnapshot, delivery, giftDetails, shippingAddressId: deliveryAddress.id },
+        nextCheckAt: firstCheck(), // in case the page closes before it can tell us (utils/paymentRecovery.js)
       },
     });
 
@@ -1442,14 +1444,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
         orderItems.push(orderItem);
 
         // Update inventory
-        await tx.productVariant.update({
-          where: { id: variant.id },
-          data: {
-            quantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
+        await takeStock(tx, variant.id, item.quantity, variant.product.name);
 
         // Log inventory change
         await tx.inventoryLog.create({
@@ -1515,10 +1510,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           });
 
           // Decrement inventory
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: { quantity: { decrement: 1 } },
-          });
+          await takeStock(tx, variant.id, 1, "a product in your bundle");
 
           // Log inventory change
           await tx.inventoryLog.create({
@@ -1543,7 +1535,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
     });
 
     if (checkoutRecord && !paytmTxn) {
-      await prisma.paytmTransaction.update({ where: { id: checkoutRecord.id }, data: { status: "USED" } }).catch((e) => console.error("Checkout record update failed:", e.message));
+      await prisma.paytmTransaction.update({ where: { id: checkoutRecord.id }, data: { status: "USED", nextCheckAt: null } }).catch((e) => console.error("Checkout record update failed:", e.message));
     }
     if (paytmTxn) {
       await prisma.paytmTransaction.update({ where: { id: paytmTxn.id }, data: { status: "USED", txnId: paytmStatus?.txnId || null, gatewayResponse: paytmStatus?.raw || undefined } });
@@ -1673,6 +1665,14 @@ export const paymentVerification = asyncHandler(async (req, res) => {
   } catch (error) {
     console.error("Payment Verification Error:", error);
 
+    // utils/paymentRecovery.js made this order at the same moment (and maybe took the last one in stock)
+    if (!paytmTxn) {
+      const made = await prisma.razorpayPayment.findUnique({ where: { razorpayPaymentId: razorpay_payment_id } }).catch(() => null);
+      if (made && (await alreadyProcessedResponse(res, made.razorpayOrderId))) return;
+    }
+    // Called by paymentRecovery.js: it retries or tells the shop itself, and never refunds
+    if (req.recovery) throw error;
+
     // Two verify calls raced and the other one already made the order -> just return that order.
     if (error.code === "P2002") {
       try {
@@ -1704,6 +1704,7 @@ export const paymentVerification = asyncHandler(async (req, res) => {
           await prisma.paytmTransaction.update({ where: { id: paytmTxn.id }, data: { status: autoRefunded ? "REFUNDED_DUPLICATE" : paytmTxn.status } }).catch(() => null);
         }
         if (autoRefunded) {
+          if (!paytmTxn) await prisma.paytmTransaction.updateMany({ where: { orderId: String(razorpay_order_id), userId: req.user.id }, data: { status: "REFUNDED_DUPLICATE", nextCheckAt: null } }).catch(() => null);
           throw new ApiError(409, `You already placed order #${recentOrder.orderNumber}. This second payment was a duplicate and is being refunded to you automatically.`);
         }
       }
@@ -1713,6 +1714,13 @@ export const paymentVerification = asyncHandler(async (req, res) => {
     // mid-transaction...) the customer's money would sit unmatched. Alert admin right away.
     // Not sent for harmless repeats (already processed / duplicate) that were handled above.
     const benign = error.message === "Payment already processed" || error.code === "P2002";
+    if (!paytmTxn && !benign && error.statusCode < 500) {
+      // Reported to the shop below, so paymentRecovery.js has nothing left to do
+      await prisma.paytmTransaction.updateMany({
+        where: { orderId: String(razorpay_order_id), userId: req.user.id, status: "INITIATED" },
+        data: { status: "NEEDS_REVIEW", nextCheckAt: null },
+      }).catch((e) => console.error("Checkout record update failed:", e.message));
+    }
     if (!benign && !autoRefunded) {
       try {
         const adminEmail = process.env.ADMIN_EMAIL || process.env.SMTP_USER || process.env.STORE_EMAIL;
@@ -3033,6 +3041,12 @@ export const createCashOrder = asyncHandler(async (req, res) => {
 
     // Create order in a transaction
     const result = await prisma.$transaction(async (tx) => {
+      // Empty the bag first: a second click on "Place order" finds nothing left and stops here
+      const taken = await tx.cartItem.deleteMany({ where: { userId, id: { in: cartItems.map((item) => item.id) } } });
+      if (taken.count !== cartItems.length) {
+        throw new ApiError(409, "This order has already been placed. You can see it in My Orders.");
+      }
+
       // Slot check and order creation happen together, so a slot can't be overbooked
       const { charge: shippingCost, fields: delivery } = await resolveOrderDelivery({
         delivery: req.body.delivery,
@@ -3127,14 +3141,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
         orderItems.push(orderItem);
 
         // Update inventory
-        await tx.productVariant.update({
-          where: { id: variant.id },
-          data: {
-            quantity: {
-              decrement: item.quantity,
-            },
-          },
-        });
+        await takeStock(tx, variant.id, item.quantity, variant.product.name);
 
         // Update Flash Sale Sold Count
         if (flashSaleInfo?.flashSaleId) {
@@ -3208,10 +3215,7 @@ export const createCashOrder = asyncHandler(async (req, res) => {
           });
 
           // Decrement inventory
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: { quantity: { decrement: 1 } },
-          });
+          await takeStock(tx, variant.id, 1, "a product in your bundle");
 
           // Log inventory change
           await tx.inventoryLog.create({

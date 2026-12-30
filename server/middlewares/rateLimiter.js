@@ -21,7 +21,7 @@ export const otpRateLimiter = rateLimit({
         } catch (_) { }
 
         // 2) Otherwise use IPv6-safe builtin key generator
-        return ipKeyGenerator(req);
+        return ipKeyGenerator(req.ip);
     },
 });
 
@@ -40,6 +40,16 @@ export const enquiryRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 10,
     message: { success: false, message: "Too many messages in a short time. Please try again in 15 minutes." },
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+// Sign-in for customers, partners and the admin: only wrong attempts count
+export const loginRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 20,
+    skipSuccessfulRequests: true,
+    message: { success: false, message: "Too many wrong attempts. Please try again in 15 minutes." },
     standardHeaders: true,
     legacyHeaders: false,
 });

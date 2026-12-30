@@ -109,10 +109,10 @@ export default function NewsletterSubscribersPage() {
       <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#2E7D32] mb-1">
-            <Mail className="w-4 h-4" /> Cult Membership
+            <Mail className="w-4 h-4" /> Newsletter
           </div>
           <h1 className="text-2xl font-bold text-slate-900">Newsletter Subscribers</h1>
-          <p className="text-xs text-slate-500 mt-1">View, manage, and export emails collected from the "Join the Cult" homepage section.</p>
+          <p className="text-xs text-slate-500 mt-1">View, manage and export the emails of people who subscribed to your newsletter.</p>
         </div>
         <Button onClick={() => fetchSubscribers(page, searchTerm)} variant="outline" className="flex items-center gap-2 text-xs">
           <RefreshCw className="w-3.5 h-3.5" /> Refresh List

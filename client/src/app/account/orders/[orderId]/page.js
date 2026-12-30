@@ -319,10 +319,12 @@ export default function OrderDetailPage() {
                 <span className="text-stone font-light">Shipping</span>
                 <span className="text-noir">{order.shippingCost > 0 ? formatCurrency(order.shippingCost) : "Free"}</span>
               </div>
-              <div className="flex justify-between text-[13px]">
-                <span className="text-stone font-light">Tax</span>
-                <span className="text-noir">{formatCurrency(order.tax)}</span>
-              </div>
+              {Number(order.tax) > 0 && (
+                <div className="flex justify-between text-[13px]">
+                  <span className="text-stone font-light">Tax</span>
+                  <span className="text-noir">{formatCurrency(order.tax)}</span>
+                </div>
+              )}
               <div className="border-t border-line pt-3 mt-3 flex justify-between">
                 <span className="text-[13px] text-noir font-medium">Total</span>
                 <span className="font-display text-lg text-gold">{formatCurrency(order.total)}</span>

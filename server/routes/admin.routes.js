@@ -34,11 +34,12 @@ import {
   getUsersWithProductsInCart,
   getAnalyticsDashboard,
 } from "../controllers/analytics.controller.js";
+import { loginRateLimiter } from "../middlewares/rateLimiter.js";
 
 const router = express.Router();
 
 // Admin Auth Routes
-router.post("/login", loginAdmin);
+router.post("/login", loginRateLimiter, loginAdmin);
 
 // Register admin - require authentication and Super Admin role
 router.post("/register", verifyAdminJWT, hasRole("SUPER_ADMIN"), registerAdmin);

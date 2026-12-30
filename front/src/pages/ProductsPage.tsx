@@ -2171,21 +2171,6 @@ export function ProductForm({
                 <div className="grid gap-4 sm:grid-cols-2">
                   {/* <div className="flex items-center gap-2">
                     <Checkbox
-                      id="isSupplement"
-                      name="isSupplement"
-                      checked={product.isSupplement}
-                      onCheckedChange={(checked) =>
-                        setProduct((prev) => ({
-                          ...prev,
-                          isSupplement: !!checked,
-                        }))
-                      }
-                    />
-                    <Label htmlFor="isSupplement">Is Supplement</Label>
-                  </div> */}
-
-                  {/* <div className="flex items-center gap-2">
-                    <Checkbox
                       id="featured"
                       name="featured"
                       checked={product.featured}

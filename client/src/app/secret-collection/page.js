@@ -276,8 +276,7 @@ export default function SecretCollectionPage() {
             </h1>
             <span className="mx-auto block h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent mb-6" />
             <p className="text-white/50 max-w-lg mx-auto text-sm md:text-base font-light leading-relaxed">
-              An exclusive curation of rare and limited-edition products,
-              reserved for those who seek the extraordinary.
+              Flowers and gifts we only show to invited customers.
             </p>
           </Reveal>
         </div>

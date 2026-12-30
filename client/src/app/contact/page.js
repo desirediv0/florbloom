@@ -93,7 +93,7 @@ export default function ContactPage() {
       {/* ── Hero ──────────────────────────────────────── */}
       <section className="relative h-[50vh] md:h-[70vh] overflow-hidden">
         <Image
-          src="/contact-hero.jpg"
+          src="/contact-cta.jpg"
           alt="Contact FLORBLOOM"
           fill
           className="object-cover"
@@ -116,8 +116,7 @@ export default function ContactPage() {
               </h1>
               <span className="block h-px w-16 bg-gold mb-5" />
               <p className="text-white/50 max-w-lg text-sm md:text-base font-light leading-relaxed">
-                Whether you seek guidance on choosing the right product or
-                wish to discuss a private consultation — we are here for you.
+                Need help choosing a gift, or have a question about an order? Write to us.
               </p>
             </Reveal>
           </div>
@@ -179,13 +178,10 @@ export default function ContactPage() {
                 <IconPhone className="h-5 w-5 text-gold" stroke={1.5} />
               </div>
               <h4 className="text-[10px] uppercase tracking-[0.2em] text-stone font-medium mb-2">
-                Private Concierge
+                Phone
               </h4>
               <p className="text-[13px] text-noir font-medium">
                 +91 76783 36268
-              </p>
-              <p className="text-[11px] text-stone mt-1 font-light">
-                Direct Line
               </p>
             </a>
           </Reveal>
@@ -225,8 +221,7 @@ export default function ContactPage() {
                   <em className="italic text-gold-dark">Hear</em> From You
                 </h2>
                 <p className="text-stone text-[14px] font-light mb-10 tracking-wide">
-                  Our concierge team responds within 24 hours. For urgent
-                  inquiries, reach us via WhatsApp.
+                  Tell us how we can help. For something urgent, message us on WhatsApp.
                 </p>
               </Reveal>
 
@@ -429,11 +424,11 @@ export default function ContactPage() {
           <Reveal>
             <div className="text-center px-5">
               <span className="luxe-eyebrow-dark block mb-5">
-                Private Experience
+                Need a hand?
               </span>
               <h2 className="font-display text-3xl sm:text-4xl md:text-5xl text-white mb-6 tracking-tight">
-                Book Your Personal{" "}
-                <em className="luxe-italic text-gradient-light">Consultation</em>
+                Help choosing{" "}
+                <em className="luxe-italic text-gradient-light">a gift</em>
               </h2>
               <span className="block h-px w-16 bg-gold mx-auto mb-8" />
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -442,7 +437,7 @@ export default function ContactPage() {
                   className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-gold text-white text-[11px] uppercase font-semibold tracking-[0.15em] hover:bg-gold-dark transition-colors duration-500"
                   style={{ borderRadius: "var(--radius)" }}
                 >
-                  Explore Collection
+                  See all gifts
                   <IconArrowRight className="h-4 w-4" stroke={1.5} />
                 </Link>
                 <a

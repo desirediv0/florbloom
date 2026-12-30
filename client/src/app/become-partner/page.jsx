@@ -1,18 +1,14 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { fetchApi } from "@/lib/utils";
 import {
   HandshakeIcon,
   TrendingUp,
   Ticket,
-  DollarSign,
   CheckCircle,
   ArrowRight,
-  Zap,
-  Users,
-  Star,
   Truck,
 } from "lucide-react";
 
@@ -20,30 +16,30 @@ const translations = {
   hero_badge: "Join Our Partner Network",
   hero_title: "Become a Florbloom Partner",
   hero_subtitle:
-    "Partner with India's trusted specialty pharma platform. Distribution, retail, or sourcing — let's grow together.",
+    "Share Florbloom with your customers and earn a commission on their orders.",
   btn_apply: "Join the Family",
   btn_login: "Partner Login",
   benefits_title: "Why Join Florbloom?",
-  b1_title: "Supply Chain Excellence",
-  b1_desc: "Access our state-of-the-art supply chain infrastructure for fresh daily deliveries.",
-  b2_title: "Live Inventory",
-  b2_desc: "Real-time tracking of batches, expiry dates, and stock levels via your dashboard.",
-  b3_title: "Marketing Support",
-  b3_desc: "Get premium branding materials and local marketing support for your outlet.",
-  b4_title: "Ethical Sourcing",
-  b4_desc: "We ensure fair pay to farmers and 100% purity for our customers.",
+  b1_title: "Your own coupon",
+  b1_desc: "Give customers a coupon code that is linked to you.",
+  b2_title: "Your own dashboard",
+  b2_desc: "See the orders placed with your code and what you have earned.",
+  b3_title: "Commission on orders",
+  b3_desc: "You earn on orders placed with your code.",
+  b4_title: "Help when you need it",
+  b4_desc: "Write to us any time through the contact page.",
   form_title: "Partner with Us",
   form_name: "Full Name",
   form_email: "Email Address",
   form_phone: "Phone Number",
   form_city: "City",
   form_state: "State",
-  form_message: "Tell us about your retail business or interest",
+  form_message: "Tell us about your business and how you would like to work with us",
   form_submit: "Send Application",
   form_submitting: "Sending...",
   success_title: "Application Received!",
   success_msg:
-    "Thank you for your interest in Florbloom. Our partnership team will reach out to you within 48 hours.",
+    "Thank you for your interest in Florbloom. We will be in touch by email.",
   success_back: "Back to Home",
   err_required: "All fields are required.",
   err_duplicate: "An application with this email already exists.",
@@ -52,31 +48,6 @@ const translations = {
 };
 
 const PARTNER_PORTAL_URL = "#"; // Assuming logic pending for partner portal
-
-/* ─── tiny animated counter ─── */
-function Counter({ to, suffix = "" }) {
-  const [val, setVal] = useState(0);
-  const ref = useRef(null);
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      ([e]) => {
-        if (!e.isIntersecting) return;
-        obs.disconnect();
-        let start = 0;
-        const step = Math.ceil(to / 60);
-        const t = setInterval(() => {
-          start += step;
-          if (start >= to) { setVal(to); clearInterval(t); }
-          else setVal(start);
-        }, 20);
-      },
-      { threshold: 0.5 }
-    );
-    if (ref.current) obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, [to]);
-  return <span ref={ref}>{val}{suffix}</span>;
-}
 
 export default function BecomePartnerPage() {
   const t = translations;
@@ -117,18 +88,12 @@ export default function BecomePartnerPage() {
   };
 
   const benefits = [
-    { icon: Truck, title: t.b1_title, desc: t.b1_desc, accent: "#16A34A", num: "100", numSuffix: "%", label: "Temp-Controlled" },
-    { icon: TrendingUp, title: t.b2_title, desc: t.b2_desc, accent: "#3b82f6", num: "24", numSuffix: "/7", label: "Inventory Tracking" },
-    { icon: HandshakeIcon, title: t.b3_title, desc: t.b3_desc, accent: "#a855f7", num: "Brand", numSuffix: " Support", label: "Marketing Kit" },
-    { icon: CheckCircle, title: t.b4_title, desc: t.b4_desc, accent: "#22c55e", num: "Purity", numSuffix: " First", label: "Ethical Sourcing" },
+    { icon: Truck, title: t.b1_title, desc: t.b1_desc, accent: "#16A34A" },
+    { icon: TrendingUp, title: t.b2_title, desc: t.b2_desc, accent: "#3b82f6" },
+    { icon: HandshakeIcon, title: t.b3_title, desc: t.b3_desc, accent: "#a855f7" },
+    { icon: CheckCircle, title: t.b4_title, desc: t.b4_desc, accent: "#22c55e" },
   ];
 
-  const stats = [
-    { icon: Users, value: 200, suffix: "+", label: "Retail Partners" },
-    { icon: DollarSign, value: 12, suffix: " Cr+", label: "Partner Revenue" },
-    { icon: Star, value: 99, suffix: "%", label: "Freshness Rate" },
-    { icon: Zap, value: 24, suffix: " hrs", label: "Onboarding" },
-  ];
 
   return (
     <>
@@ -303,19 +268,6 @@ export default function BecomePartnerPage() {
                 {t.btn_login}
               </a>
             </div>
-
-            {/* Quick stats strip */}
-            <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-px rounded-2xl overflow-hidden border border-white/5 bg-white/5">
-              {stats.map((s, i) => (
-                <div key={i} className="stat-card flex flex-col items-center gap-1 py-6 bg-transparent">
-                  <s.icon className="h-5 w-5 text-primary mb-1" />
-                  <p className="font-display text-2xl   text-white">
-                    <Counter to={s.value} suffix={s.suffix} />
-                  </p>
-                  <p className="text-xs text-white/40 tracking-wide">{s.label}</p>
-                </div>
-              ))}
-            </div>
           </div>
         </section>
 
@@ -341,10 +293,6 @@ export default function BecomePartnerPage() {
                       style={{ background: b.accent + "15" }}>
                       <b.icon className="h-5 w-5" style={{ color: b.accent }} />
                     </div>
-                    <div className="text-right">
-                      <p className="num-accent text-2xl   leading-none">{b.num}{b.numSuffix}</p>
-                      <p className="text-[10px] text-gray-400 mt-0.5">{b.label}</p>
-                    </div>
                   </div>
                   <div className="divider mb-5" />
                   <h3 className="font-display   text-[#24163A] text-lg mb-2">{b.title}</h3>
@@ -368,8 +316,8 @@ export default function BecomePartnerPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {[
                 { step: "01", title: "Apply", desc: "Fill the form below with your details. Takes less than 2 minutes." },
-                { step: "02", title: "Get Approved", desc: "Our team reviews your application within 2-3 business days." },
-                { step: "03", title: "Start Earning", desc: "Receive your exclusive coupon and start earning commissions immediately." },
+                { step: "02", title: "Get Approved", desc: "We read your application and reply by email." },
+                { step: "03", title: "Start Earning", desc: "You get your coupon code and earn commission on orders placed with it." },
               ].map((s, i) => (
                 <div key={i} className="relative text-left p-7 rounded-2xl border border-white/8 bg-white/4 hover:bg-white/7 transition-colors">
                   <p className="font-display text-6xl   leading-none mb-4"

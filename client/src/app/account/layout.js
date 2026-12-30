@@ -8,7 +8,6 @@ import { ClientOnly } from "@/components/client-only";
 import {
   IconUser,
   IconPackage,
-  IconRefresh,
   IconMapPin,
   IconHeart,
   IconTicket,
@@ -16,12 +15,12 @@ import {
   IconCalendarHeart,
   IconLoader2,
   IconChevronRight,
+  IconLogout,
 } from "@tabler/icons-react";
 
 const iconMap = {
   User: IconUser,
   Package: IconPackage,
-  RotateCcw: IconRefresh,
   MapPin: IconMapPin,
   Heart: IconHeart,
   Ticket: IconTicket,
@@ -30,7 +29,7 @@ const iconMap = {
 };
 
 export default function AccountLayout({ children }) {
-  const { isAuthenticated, loading, user } = useAuth();
+  const { isAuthenticated, loading, user, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
 
@@ -52,15 +51,20 @@ export default function AccountLayout({ children }) {
     { path: "/account", label: "Profile", icon: "User" },
     { path: "/account/orders", label: "Orders", icon: "Package" },
     { path: "/account/subscriptions", label: "Subscriptions", icon: "Calendar" },
-    { path: "/account/returns", label: "Returns", icon: "RotateCcw" },
     { path: "/account/addresses", label: "Addresses", icon: "MapPin" },
     { path: "/account/reminders", label: "My Reminders", icon: "Bell" },
     { path: "/account/vouchers", label: "Gift Vouchers", icon: "Ticket" },
     { path: "/wishlist", label: "Wishlist", icon: "Heart" },
   ];
 
+  // A full page load, so nothing of this customer stays on the screen
+  const signOut = async () => {
+    await logout();
+    window.location.assign("/");
+  };
+
   const isActive = (path) => pathname === path;
-  const specialPages = ["/account/orders/", "/account/change-password", "/account/returns/"];
+  const specialPages = ["/account/orders/", "/account/change-password"];
   const isSpecialPage = specialPages.some((path) => pathname.startsWith(path) && pathname !== "/account/orders");
 
   return (
@@ -116,6 +120,14 @@ export default function AccountLayout({ children }) {
                         </Link>
                       );
                     })}
+                    <button
+                      type="button"
+                      onClick={signOut}
+                      className="flex w-full items-center gap-3 px-4 py-3 text-[13px] text-stone transition-all duration-300 hover:text-noir hover:bg-ivory"
+                    >
+                      <IconLogout className="h-4 w-4" stroke={1.5} />
+                      Sign Out
+                    </button>
                   </nav>
                 </div>
               </div>

@@ -202,7 +202,7 @@ export default function SubscriptionBuilder({ offer }) {
               <label htmlFor="sub-pincode" className={LABEL}>Pincode</label>
               <input {...field("pincode")} onChange={(e) => set({ pincode: e.target.value.replace(/\D/g, "").slice(0, 6) })} required pattern="\d{6}" title="6 digits" inputMode="numeric" autoComplete="postal-code" className={cn(FIELD, "sm:max-w-[220px]")} />
               <div role="status" className="mt-2 text-[14px]">
-                {area?.serviceable && <p className="text-green-800">Yes, we deliver to {[area.area, area.city].filter(Boolean).join(", ") || area.pincode}.</p>}
+                {area?.serviceable && <p className="text-green-800">Yes, we deliver to {[...new Set([area.area, area.city].filter(Boolean))].join(", ") || area.pincode}.</p>}
                 {area?.serviceable === false && <p className="text-[#A93226]">We don&apos;t deliver to {area.pincode} yet. Leave your email below the form and we will tell you when we do.</p>}
                 {area?.error && <p className="text-[#A93226]">{area.error}</p>}
               </div>

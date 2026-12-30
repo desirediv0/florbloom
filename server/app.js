@@ -49,6 +49,7 @@ import { handleWebhook as shiprocketWebhook } from "./controllers/admin.shiprock
 import adminDelhiveryRoutes from "./routes/admin.delhivery.routes.js";
 import adminCourierRoutes from "./routes/admin.courier.routes.js";
 import { courierWebhook } from "./controllers/admin.courier.controller.js";
+import { razorpayWebhook } from "./utils/paymentRecovery.js";
 import webhooksDelhiveryRoutes from "./routes/webhooks.delhivery.routes.js";
 import adminVideoReelRoutes from "./routes/admin.video-reel.routes.js";
 import adminBundleRoutes from "./routes/admin.bundle.routes.js";
@@ -76,7 +77,11 @@ app.set('trust proxy', 1);
 
 /* -------------------- BASIC MIDDLEWARE -------------------- */
 
-app.use(express.json({ limit: '50mb' }));
+app.use(express.json({
+  limit: '50mb',
+  // Razorpay signs the exact text it sent
+  verify: (req, _res, body) => { if (req.originalUrl.startsWith("/api/webhooks/razorpay")) req.rawBody = body; },
+}));
 app.use(express.urlencoded({ extended: false, limit: '50mb' }));
 app.use(cookieParser());
 
@@ -215,6 +220,9 @@ app.use("/api/admin", adminMerchandisingRoutes);
 app.use("/api/admin", adminDeliveryRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/admin/subscriptions", adminSubscriptionRoutes);
+
+// Razorpay tells us about payments (public, checked by its signature)
+app.post("/api/webhooks/razorpay", razorpayWebhook);
 
 // Shiprocket webhook (public endpoint)
 app.use("/api/webhooks/shiprocket", adminShiprocketRoutes);

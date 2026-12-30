@@ -1,0 +1,56 @@
+# Demo photos
+
+Files in `client/public/demo`. All are CC0 (free for commercial use, no credit needed), from Wikimedia Commons, downloaded 2026-12-30.
+
+- six-pink-roses: https://commons.wikimedia.org/wiki/File:Roses_in_pastel_pink_(Unsplash).jpg
+- dozen-red-roses: https://commons.wikimedia.org/wiki/File:Cluster_of_red_roses_against_the_sky%2C_Quebec_City.jpg
+- pastel-rose-bouquet: https://commons.wikimedia.org/wiki/File:Brautstrau%C3%9F_IMG_7868_edit.jpg
+- fifty-red-roses: https://commons.wikimedia.org/wiki/File:Bouquet_of_red_and_yellow_roses.jpg
+- orchid-stems: https://commons.wikimedia.org/wiki/File:Purple_Orchid_from_Costa_Rica.jpg
+- white-lily-bouquet: https://commons.wikimedia.org/wiki/File:Madonna_Lily_Beauty_(253329187).jpeg
+- sunflower-bouquet: https://commons.wikimedia.org/wiki/File:Yellow_sunflower_(Helianthus_annuus)_bouquet_01.jpg
+- tulip-bouquet: https://commons.wikimedia.org/wiki/File:Woman_holding_a_bouquet_of_tulips_(Rawpixel.com_2017-04-27_Unsplash_pgi0LPOM_FI).jpg
+- garden-vase: https://commons.wikimedia.org/wiki/File:Valentine's_bouquet_(Unsplash).jpg
+- wedding-day-bouquet: https://commons.wikimedia.org/wiki/File:22%2C_Bridal_bouquet_(Unsplash).jpg
+- chocolate-fudge-cake: https://commons.wikimedia.org/wiki/File:Markus_Spiske_2017-03-21_(Unsplash).jpg
+- red-velvet-cake: https://commons.wikimedia.org/wiki/File:Torta_de_terciopelo_rojo.jpg
+- fresh-berry-cake: https://commons.wikimedia.org/wiki/File:Strawberry_layer_cake.jpg
+- strawberry-cream-cake: https://commons.wikimedia.org/wiki/File:Strawberry_and_Vanilla_Cake_with_Baked_Hearts_on_display_At_BonBons_Bakery_of_Southland.jpg
+- birthday-candle-cake: https://commons.wikimedia.org/wiki/File:Colorful_Cake_(Unsplash).jpg
+- cupcake-box: https://commons.wikimedia.org/wiki/File:Brian_Chan_2015-03-20_(Unsplash).jpg
+- wedding-tier-cake: https://commons.wikimedia.org/wiki/File:Fifteenth_birthday_cake_(Unsplash).jpg
+- succulent-pot: https://commons.wikimedia.org/wiki/File:Cactus_1_(Unsplash).jpg
+- snake-plant: https://commons.wikimedia.org/wiki/File:Lucky_Cat_(Unsplash).jpg
+- cactus-trio: https://commons.wikimedia.org/wiki/File:Potted_Succulents_(Unsplash).jpg
+- leafy-house-plant: https://commons.wikimedia.org/wiki/File:Olsztyn_succulent_(Unsplash).jpg
+- bonsai-tree, list-boss: https://commons.wikimedia.org/wiki/File:Bonsai_in_a_white_room_(Unsplash).jpg
+- photo-mug, list-personalised: https://commons.wikimedia.org/wiki/File:Coffee_mug_and_biscuit_(Unsplash).jpg
+- name-cushion: https://commons.wikimedia.org/wiki/File:Buenos_Aires%2C_Argentina_(Unsplash_YMOHw3F1Hdk).jpg
+- photo-frame: https://commons.wikimedia.org/wiki/File:Framed_wall_art_(Unsplash).jpg
+- memory-gift-box: https://commons.wikimedia.org/wiki/File:Brown_paper_gift_(Unsplash).jpg
+- luxe-peony-bouquet: https://commons.wikimedia.org/wiki/File:Alisa_Anton_2016-04-18_(Unsplash).jpg
+- luxe-rose-arrangement: https://commons.wikimedia.org/wiki/File:Flowers_2_(Unsplash).jpg
+- luxe-white-vase: https://commons.wikimedia.org/wiki/File:Alisa_Anton_2016-06-20_(Unsplash).jpg
+- luxe-grand-bouquet: https://commons.wikimedia.org/wiki/File:Elegant_Flower_Arrangement_in_Vase.jpg
+- addon-chocolates: https://commons.wikimedia.org/wiki/File:Rocky_Mountain_chocolates.jpg
+- addon-teddy: https://commons.wikimedia.org/wiki/File:Caracal%2C_Romania_(Unsplash_Um5EqWth3JQ).jpg
+- addon-candle: https://commons.wikimedia.org/wiki/File:Jovi_Waqa_2016_(Unsplash).jpg
+- list-flowers: https://commons.wikimedia.org/wiki/File:Bridal_bouquet_(Unsplash).jpg
+- list-cakes, banner-cakes: https://commons.wikimedia.org/wiki/File:Christmas_Dessert_(Unsplash).jpg
+- list-plants: https://commons.wikimedia.org/wiki/File:Fancy_Crave_2016_(Unsplash).jpg
+- list-birthday: https://commons.wikimedia.org/wiki/File:Birthday_Cake_with_Candles_(Unsplash_M20ylqCzSZw).jpg
+- list-anniversary: https://commons.wikimedia.org/wiki/File:A_rose_by_any_other_name_(Unsplash).jpg
+- list-wedding: https://commons.wikimedia.org/wiki/File:Los_Dinamos_II%2C_Ciudad_de_M%C3%A9xico%2C_Mexico_(Unsplash).jpg
+- list-love-and-romance: https://commons.wikimedia.org/wiki/File:Tulips_from_a_lover_(Unsplash).jpg
+- list-housewarming: https://commons.wikimedia.org/wiki/File:Roses_(Unsplash_PwWkzeJeJZE).jpg
+- list-congratulations: https://commons.wikimedia.org/wiki/File:Balloons_on_a_string_(Unsplash).jpg
+- list-thank-you: https://commons.wikimedia.org/wiki/File:Diverse_flower_vase_(Unsplash).jpg
+- list-get-well-soon: https://commons.wikimedia.org/wiki/File:Flowers_-_2_(Unsplash).jpg
+- list-for-her: https://commons.wikimedia.org/wiki/File:Supple_pink_peonies_(Unsplash).jpg
+- list-for-him: https://commons.wikimedia.org/wiki/File:Working_From_Home_(Unsplash).jpg
+- list-wife: https://commons.wikimedia.org/wiki/File:Dense_pink_peonies_(Unsplash).jpg
+- list-husband: https://commons.wikimedia.org/wiki/File:Orange_rose_bouquet_(Unsplash).jpg
+- list-parents: https://commons.wikimedia.org/wiki/File:Peony_vase_(Unsplash).jpg
+- list-friends: https://commons.wikimedia.org/wiki/File:Fragrant_chamomile_(Unsplash).jpg
+- banner-flowers: https://commons.wikimedia.org/wiki/File:Tulips_in_the_flowermarket_(Unsplash).jpg
+- list-luxe, banner-luxe: https://commons.wikimedia.org/wiki/File:Gorgeous_bouquet_on_purple_background_(Unsplash).jpg

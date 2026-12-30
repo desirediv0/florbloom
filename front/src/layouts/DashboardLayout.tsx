@@ -280,7 +280,7 @@ const buildNavSections = (
           children: [
             { href: "/users", title: t("nav.users"), hasPermission: can("users") },
             { href: "/partner", title: t("nav.partners"), icon: <Users className={SUB} />, hasPermission: can("partners") },
-            { href: "/newsletter-subscribers", title: "Cult Subscribers", icon: <Mail className={SUB} />, hasPermission: can("users") },
+            { href: "/newsletter-subscribers", title: "Newsletter Subscribers", icon: <Mail className={SUB} />, hasPermission: can("users") },
           ],
         },
       ],

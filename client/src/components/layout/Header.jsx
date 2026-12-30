@@ -7,14 +7,13 @@ import { useCart } from "@/lib/cart-context";
 import { useDelivery } from "@/lib/delivery-context";
 import { useWishlistCount } from "@/lib/use-wishlist-count";
 import { Suspense, useState, useEffect, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { fetchApi, cn } from "@/lib/utils";
 import { splitCategories } from "@/lib/storefront";
 import { ClientOnly } from "@/components/client-only";
 import SearchBox from "@/components/layout/SearchBox";
 import PincodeForm from "@/components/PincodeForm";
 import { motion, AnimatePresence } from "framer-motion";
-import { toast } from "sonner";
 import {
   IconUser,
   IconShoppingBag,
@@ -156,7 +155,6 @@ export function Navbar({ hasFinder }) {
   const { user, isAuthenticated, logout } = useAuth();
   const { getCartItemCount } = useCart();
   const wishlistCount = useWishlistCount();
-  const router = useRouter();
   const pathname = usePathname();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [categories, setCategories] = useState([]);
@@ -171,8 +169,7 @@ export function Navbar({ hasFinder }) {
 
   const handleLogout = async () => {
     await logout();
-    toast.success("Logged out successfully");
-    router.push("/");
+    window.location.assign("/");
   };
 
   const lists = splitCategories(categories);

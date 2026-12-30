@@ -107,7 +107,7 @@ export default function AddOnsPage() {
                       <li key={a.id} className="flex items-center gap-3 border-b py-2.5 text-sm last:border-0">
                         <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
                           <input type="checkbox" className={CHECKBOX} disabled={!canUpdate || (position < 0 && ticked.length >= data.max)} checked={position >= 0} onChange={() => setDraft(toggle(ticked, a.id))} />
-                          {a.image?.startsWith("http") && <img src={a.image} alt="" className="h-10 w-10 rounded object-cover" />}
+                          {a.image && <img src={a.image} alt="" className="h-10 w-10 rounded object-cover" />}
                           <span className="min-w-0">
                             <span className="block font-medium text-gray-800">{position >= 0 && `${position + 1}. `}{a.name}</span>
                             <span className="block text-gray-600">

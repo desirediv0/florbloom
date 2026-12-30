@@ -94,7 +94,8 @@ function ProductsContent() {
   const [selectedAttributes, setSelectedAttributes] = useState({});
   const [openSections, setOpenSections] = useState({ categories: true, price: true, color: true, size: true });
 
-  const [priceRange, setPriceRange] = useState({ min: minPrice || 0, max: maxPrice || 1000 });
+  const [topPrice, setTopPrice] = useState(0); // the dearest product, rounded up; 0 until known
+  const [pickedMax, setPickedMax] = useState(maxPrice ? Number(maxPrice) : null); // null = no limit
   const [searchInput, setSearchInput] = useState(searchQuery);
   const [pagination, setPagination] = useState({ page: pageParam, limit: 12, total: 0, pages: 0 });
 
@@ -105,16 +106,26 @@ function ProductsContent() {
     sort: sortParam, order: orderParam,
   });
 
-  // A new search from the header while this page is already open
+  // The address changed while this page is open: a new search from the header, a link, or Back
   useEffect(() => {
-    setFilters((f) => (f.search === searchQuery ? f : { ...f, search: searchQuery }));
-    setPagination((p) => ({ ...p, page: pageParam }));
+    const fromUrl = {
+      search: searchQuery, category: categorySlug, productType,
+      color: colorId, size: sizeId, minPrice, maxPrice, sort: sortParam, order: orderParam,
+    };
+    setFilters((f) => (Object.keys(fromUrl).every((k) => String(f[k] ?? "") === fromUrl[k]) ? f : fromUrl));
+    setSelectedColors((c) => ((c[0] || "") === colorId ? c : colorId ? [colorId] : []));
+    setSelectedSizes((c) => ((c[0] || "") === sizeId ? c : sizeId ? [sizeId] : []));
+    setPickedMax(maxPrice ? Number(maxPrice) : null);
+    setPagination((p) => (p.page === pageParam ? p : { ...p, page: pageParam }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery]);
+  }, [searchParams]);
 
   useEffect(() => { setSearchInput(filters.search || ""); }, [filters.search]);
 
   useEffect(() => {
+    fetchApi("/public/products/max-price")
+      .then((res) => setTopPrice(Math.ceil((Number(res.data?.maxPrice) || 0) / 50) * 50))
+      .catch(console.error);
     Promise.all([
       fetchApi("/public/categories"),
       fetchApi("/public/filter-attributes"),
@@ -212,7 +223,7 @@ function ProductsContent() {
   const clearFilters = () => {
     const cf = { search: "", category: "", productType: "", color: "", size: "", minPrice: "", maxPrice: "", sort: "createdAt", order: "desc" };
     setFilters(cf); setSelectedColors([]); setSelectedSizes([]); setSelectedAttributes({});
-    setPriceRange({ min: 0, max: 1000 });
+    setPickedMax(null);
     updateURL(cf); setPagination((p) => ({ ...p, page: 1 }));
   };
 
@@ -228,6 +239,7 @@ function ProductsContent() {
     const nf = { ...filters, sort, order };
     setFilters(nf);
     updateURL(nf);
+    if (pagination.page !== 1) setPagination((p) => ({ ...p, page: 1 }));
   };
 
   const handlePageChange = (p) => {
@@ -252,7 +264,8 @@ function ProductsContent() {
     return "grid-cols-2 sm:grid-cols-3 lg:grid-cols-4";
   };
 
-  const SidebarContent = () => (
+  // Called as a function: as a component the search box and slider would lose the focus on every change
+  const sidebar = () => (
     <div className="space-y-0">
       {/* Search */}
       <div className="pb-5" style={{ borderBottom: "1px solid #E8E1F2" }}>
@@ -306,19 +319,19 @@ function ProductsContent() {
           <input
             type="range"
             min="0"
-            max="2000"
-            value={priceRange.max}
-            onChange={(e) => setPriceRange({ ...priceRange, max: parseInt(e.target.value) })}
+            max={topPrice}
+            step="50"
+            aria-label="Highest price"
+            disabled={!topPrice}
+            value={Math.min(pickedMax ?? topPrice, topPrice)}
+            onChange={(e) => setPickedMax(parseInt(e.target.value))}
             className="w-full cursor-pointer"
             style={{ accentColor: "#8A63C7", height: "2px" }}
           />
           <div className="flex items-center justify-between">
-            <span className="text-[12px] tracking-wide font-light" style={{ color: "#655C73" }}>₹{priceRange.min} — ₹{priceRange.max}</span>
+            <span className="text-[12px] tracking-wide font-light" style={{ color: "#655C73" }}>₹0 to ₹{Math.min(pickedMax ?? topPrice, topPrice).toLocaleString("en-IN")}</span>
             <button
-              onClick={() => {
-                handleFilterChange("minPrice", String(priceRange.min));
-                handleFilterChange("maxPrice", String(priceRange.max));
-              }}
+              onClick={() => handleFilterChange("maxPrice", pickedMax === null || pickedMax >= topPrice ? "" : String(pickedMax))}
               className="px-5 py-2 text-[10px] uppercase tracking-[0.2em] font-medium transition-colors duration-300"
               style={{
                 backgroundColor: "#2A1B40",
@@ -470,7 +483,7 @@ function ProductsContent() {
                   </button>
                 )}
               </div>
-              <SidebarContent />
+              {sidebar()}
             </div>
           </aside>
 
@@ -674,7 +687,7 @@ function ProductsContent() {
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-6 py-4" data-lenis-prevent>
-              <SidebarContent />
+              {sidebar()}
             </div>
             <div className="p-5" style={{ borderTop: "1px solid #E8E1F2" }}>
               <button

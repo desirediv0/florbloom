@@ -41,6 +41,9 @@ interface PaymentGatewaySetting {
     paytmWebsite?: string | null;
 }
 
+// Razorpay sends its messages here (server/utils/paymentRecovery.js)
+const webhookUrl = `${String(import.meta.env.VITE_API_URL || "").replace(/\/+$/, "").replace(/\/api$/, "")}/api/webhooks/razorpay`;
+
 export default function PaymentGatewaySettingsPage() {
     const { admin } = useAuth();
     const { t } = useLanguage();
@@ -432,6 +435,35 @@ export default function PaymentGatewaySettingsPage() {
                                 {razorpaySettings?.razorpayWebhookSecret && (
                                     <p className="text-xs text-muted-foreground">
                                         Current: {razorpaySettings.razorpayWebhookSecret} (Leave empty to keep existing)
+                                    </p>
+                                )}
+                            </div>
+
+                            <div className="space-y-2 rounded-md border p-4">
+                                <Label htmlFor="razorpay-webhook-url">Webhook address</Label>
+                                <div className="flex gap-2">
+                                    <Input id="razorpay-webhook-url" readOnly value={webhookUrl} onFocus={(e) => e.target.select()} />
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        onClick={() =>
+                                            navigator.clipboard
+                                                .writeText(webhookUrl)
+                                                .then(() => toast.success("Address copied"))
+                                                .catch(() => toast.error("Could not copy. Please select the address and copy it."))
+                                        }
+                                    >
+                                        Copy
+                                    </Button>
+                                </div>
+                                <p className="text-sm text-muted-foreground">
+                                    With this, Razorpay tells the website about every payment, so an order is created even if the customer closes the page.
+                                    In Razorpay, open Account &amp; Settings, then Webhooks, and add this address with the event <strong>payment.captured</strong>.
+                                    Make up a long secret there and save the same one in Webhook Secret above.
+                                </p>
+                                {/localhost|127\.0\.0\.1/.test(webhookUrl) && (
+                                    <p className="text-sm text-amber-700">
+                                        This is an address on your own computer, which Razorpay can't reach. Set it up when the website is online.
                                     </p>
                                 )}
                             </div>

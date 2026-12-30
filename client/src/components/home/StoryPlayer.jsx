@@ -76,12 +76,12 @@ function VideoFile({ src, muted, onMuted, onEnded }) {
 
   useEffect(() => {
     // Browsers may refuse to start a video with sound
-    video.current.play().catch(() => onMuted(true));
+    video.current?.play().catch(() => onMuted(true));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // Muted by the browser's rule above: try once more without sound
   useEffect(() => {
-    if (muted) video.current.play().catch(() => {});
+    if (muted) video.current?.play().catch(() => {});
   }, [muted]);
 
   const toggle = () => (video.current.paused ? video.current.play().catch(() => {}) : video.current.pause());

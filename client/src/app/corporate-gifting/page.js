@@ -374,7 +374,7 @@ export default function CorporateGiftingPage() {
                   <p className="text-[11px] text-[#634E7D] mt-1 font-light">Single point of contact from concept to delivery.</p>
                 </div>
                 <div className="px-3">
-                  <span className="text-xs font-bold uppercase text-[#3C1D68] block">PAN-INDIA DELIVERY</span>
+                  <span className="text-xs font-bold uppercase text-[#3C1D68] block">DELHI & GURUGRAM DELIVERY</span>
                   <p className="text-[11px] text-[#634E7D] mt-1 font-light">Delivered by us in Delhi and Gurugram.</p>
                 </div>
                 <div className="px-3">
@@ -439,7 +439,7 @@ export default function CorporateGiftingPage() {
               {
                 day: "STEP 4",
                 title: "Production & Delivery",
-                points: ["Production begins upon approval", "Rigorous quality check", "Pan-India Dispatch"]
+                points: ["Production begins upon approval", "Rigorous quality check", "Delivery in Delhi and Gurugram"]
               }
             ].map((step, idx) => (
               <Reveal key={step.day} delay={idx * 0.1}>
@@ -586,7 +586,7 @@ export default function CorporateGiftingPage() {
                 "Personalized Gift Cards",
                 "Festival Packaging",
                 "Custom Messaging",
-                "Pan-India Delivery",
+                "Delhi & Gurugram Delivery",
                 "Dedicated Support"
               ].map((inc, i) => (
                 <div key={i} className="p-3 bg-[#FAF6FF] rounded-xl border border-[#EDE0FA] text-xs font-semibold text-[#4A2478]">
@@ -606,7 +606,7 @@ export default function CorporateGiftingPage() {
           <div className="bg-white rounded-3xl p-8 sm:p-14 border border-[#E0D0FA] shadow-2xl">
             <div className="text-center mb-10 space-y-3">
               <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-bold block">
-                Corporate Relations Concierge
+                Corporate Gifting
               </span>
               <h2 className="font-serif text-3xl sm:text-4xl text-[#240E42]">
                 Request Custom Quotation

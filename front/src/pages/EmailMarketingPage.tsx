@@ -149,7 +149,7 @@ const WELCOME_TEMPLATE = `<!DOCTYPE html>
     </div>
     <div class="content">
       <h2>Welcome to {{STORE_NAME}}, {{USER_NAME}}! 🎉</h2>
-      <p>We're thrilled to have you join our family! You've just unlocked access to exclusive collections, premium handcrafted products, and member-only offers.</p>
+      <p>We're thrilled to have you join our family! You've just unlocked access to our newest flowers, cakes and gifts, and offers for members.</p>
       <ul class="benefits">
         <li>Exclusive member-only discounts</li>
         <li>Early access to new arrivals</li>
@@ -247,7 +247,7 @@ const NEWSLETTER_TEMPLATE = `<!DOCTYPE html>
       <p>Hi {{USER_NAME}},</p>
       <p>Here's what's new at {{STORE_NAME}} this week:</p>
       <div class="highlight">
-        <p><strong>✨ New Arrivals:</strong> Check out our latest handcrafted collection featuring premium designs.</p>
+        <p><strong>✨ New Arrivals:</strong> See the newest flowers and gifts in our store.</p>
       </div>
       <div class="highlight">
         <p><strong>📖 Behind the Scenes:</strong> Learn the story behind our most popular pieces.</p>

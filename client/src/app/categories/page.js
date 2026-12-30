@@ -179,7 +179,7 @@ export default function CategoriesPage() {
           </h1>
           <span className="mx-auto block h-px w-24 bg-gradient-to-r from-transparent via-gold to-transparent mb-6" />
           <p className="text-white/50 max-w-lg mx-auto text-sm md:text-base font-light leading-relaxed">
-            Handpicked edits — from clothing and bags to footwear and accessories.
+            Flowers, cakes, plants and personalised gifts, delivered in Delhi and Gurugram.
           </p>
         </div>
       </section>

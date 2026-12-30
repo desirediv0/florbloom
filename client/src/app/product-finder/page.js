@@ -148,7 +148,7 @@ function HeroSection({ quiz, onStart }) {
             onClick={onStart}
             className="group relative inline-flex items-center gap-3 px-10 py-4 text-[11px] uppercase tracking-[0.2em] font-semibold text-white bg-gold hover:bg-gold-dark transition-all duration-500 rounded-[6px] overflow-hidden"
           >
-            <span className="relative z-10">Begin Your Journey</span>
+            <span className="relative z-10">Find a gift</span>
             <IconArrowRight className="relative z-10 h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" stroke={1.5} />
             <div className="absolute inset-0 bg-gold-dark transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left" />
           </button>

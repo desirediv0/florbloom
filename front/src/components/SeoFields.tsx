@@ -20,7 +20,7 @@ interface SeoFieldsProps {
   name: string;
   pageDescription?: string;
   parentName?: string;
-  /** Path shown in the preview, e.g. "/category/womens-wellness" */
+  /** Path shown in the preview, e.g. "/category/flowers" */
   previewPath?: string;
 }
 
@@ -89,7 +89,7 @@ export function SeoFields({
           value={title}
           maxLength={120}
           onChange={(e) => onTitleChange(e.target.value)}
-          placeholder={autoTitle || "e.g. Women's Wellness Supplements | Hormonal Balance & Energy"}
+          placeholder={autoTitle || "e.g. Red Rose Bouquet | Same-Day Delivery in Delhi"}
           className="border-[#E5E7EB] bg-white focus:border-primary"
         />
         {usingAutoTitle && autoTitle && (

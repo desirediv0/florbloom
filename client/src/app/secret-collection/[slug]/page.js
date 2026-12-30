@@ -312,7 +312,7 @@ export default function SecretProductPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <IconShoppingBag className="h-4 w-4 text-gold" stroke={1.5} />
-                  <span className="text-[12px] text-stone">Premium luxury packaging included</span>
+                  <span className="text-[12px] text-stone">Packed with care</span>
                 </div>
               </div>
             </div>

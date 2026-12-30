@@ -278,73 +278,34 @@ function AttributesList() {
   );
 }
 
-// Industry presets for quick attribute creation
+// Presets for quick attribute creation
 const INDUSTRY_PRESETS = {
-  clothing: {
-    name: "Clothing",
+  flowers: {
+    name: "Flowers",
     attributes: [
       { name: "Size", inputType: "select" },
-      { name: "Color", inputType: "select" },
+      { name: "Colour", inputType: "select" },
     ],
   },
-  dairy: {
-    name: "Dairy Products",
+  cakes: {
+    name: "Cakes",
     attributes: [
-      { name: "Volume (ml/L)", inputType: "select" },
-      { name: "Fat Content (%)", inputType: "select" },
-      { name: "Shelf Life", inputType: "select" },
+      { name: "Weight", inputType: "select" },
+      { name: "Egg or eggless", inputType: "select" },
     ],
   },
-  medicine: {
-    name: "Medicine",
+  plants: {
+    name: "Plants",
     attributes: [
-      { name: "Pack Size", inputType: "select" },
-      { name: "Dosage", inputType: "select" },
+      { name: "Size", inputType: "select" },
+      { name: "Pot", inputType: "select" },
     ],
   },
-  mobile: {
-    name: "Mobile Store",
+  gifts: {
+    name: "Gifts",
     attributes: [
-      { name: "RAM", inputType: "select" },
-      { name: "Storage", inputType: "select" },
-      { name: "Color", inputType: "select" },
-    ],
-  },
-  electronics: {
-    name: "Electronics",
-    attributes: [
-      { name: "Wattage", inputType: "select" },
-      { name: "Capacity", inputType: "select" },
-    ],
-  },
-  shoes: {
-    name: "Shoes",
-    attributes: [{ name: "Size", inputType: "select" }],
-  },
-  furniture: {
-    name: "Furniture",
-    attributes: [{ name: "Dimensions", inputType: "select" }],
-  },
-  vehicles: {
-    name: "Vehicles",
-    attributes: [
-      { name: "Model", inputType: "select" },
-      { name: "Engine", inputType: "select" },
-      { name: "Variant", inputType: "select" },
-    ],
-  },
-  appliances: {
-    name: "Home Appliances",
-    attributes: [
-      { name: "Capacity", inputType: "select" },
-      { name: "Color", inputType: "select" },
-    ],
-  },
-  accessories: {
-    name: "Phone Accessories",
-    attributes: [
-      { name: "Compatibility", inputType: "select" },
-      { name: "Color", inputType: "select" },
+      { name: "Size", inputType: "select" },
+      { name: "Colour", inputType: "select" },
     ],
   },
 };

@@ -1,265 +1,52 @@
-"use client";
-
 import Image from "next/image";
-import { IconPlayerPlay, IconChevronRight, IconChevronLeft } from "@tabler/icons-react";
-import { useRef, useEffect } from "react";
+import Link from "next/link";
+import { WRAP } from "@/components/home/Heading";
+
+export const metadata = {
+  title: "About Us | Florbloom",
+  description: "Florbloom delivers fresh flowers, cakes, plants and personalised gifts in Delhi and Gurugram.",
+  alternates: { canonical: "/about" },
+};
+
+// Only what is true today. The brand's own story, founder and team are added once the client sends them.
+const PARTS = [
+  { title: "Flowers and gifts", text: "Bouquets, cakes, plants and gifts with a name or photo on them. Add a free greeting card with your own message to any order.", art: "bouquet-blush", href: "/products", link: "See all gifts" },
+  { title: "Luxe", text: "Our most special flowers and gifts, for the days that ask for something more.", art: "hatbox-luxe", href: "/category/luxe", link: "See Luxe" },
+  { title: "Homes, offices and events", text: "Fresh flowers on the day you choose, gifts for your team, and decor for birthdays and weddings.", art: "decor-wedding", href: "/birthday-wedding-decor", link: "See event decor" },
+];
 
 export default function AboutPage() {
-  const scrollRef = useRef(null);
-
-  const scrollLeft = () => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollBy({ left: -300, behavior: "smooth" });
-    }
-  };
-
-  const scrollRight = () => {
-    if (scrollRef.current) {
-      const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-      if (scrollLeft + clientWidth >= scrollWidth - 10) {
-        scrollRef.current.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        scrollRef.current.scrollBy({ left: 300, behavior: "smooth" });
-      }
-    }
-  };
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      scrollRight();
-    }, 3500);
-    return () => clearInterval(timer);
-  }, []);
-
-  // Add mediaUrl and mediaType ("video" or "image") to a step to show media
-  const processSteps = [
-    {
-      title: "1. Design & Planning",
-      description: "Describe how your products are designed or selected.",
-      videoPlaceholder: "Design & Planning",
-    },
-    {
-      title: "2. Sourcing",
-      description: "Describe where your materials or products come from.",
-      videoPlaceholder: "Sourcing",
-    },
-    {
-      title: "3. Making & Quality Checks",
-      description: "Describe how your products are made and checked.",
-      videoPlaceholder: "Making & Quality Checks",
-    },
-    {
-      title: "4. Packaging & Dispatch",
-      description: "Describe how orders are packed and sent to customers.",
-      videoPlaceholder: "Packaging & Dispatch",
-    }
-  ];
-
-  const teamMembers = [
-    { name: "Founder Name", role: "Founder & CEO", image: "/placeholder.jpg", bio: "Add a short introduction here." },
-    { name: "Team Member", role: "Marketing", image: "/placeholder.jpg", bio: "Add a short introduction here." },
-    { name: "Team Member", role: "Finance", image: "/placeholder.jpg", bio: "Add a short introduction here." },
-    { name: "Team Member", role: "Operations", image: "/placeholder.jpg", bio: "Add a short introduction here." }
-  ];
-
   return (
-    <main
-      className="bg-white text-[#2A1B40] min-h-screen pt-28 pb-20 px-5 sm:px-8 lg:px-16"
-    >
-      <div className="max-w-6xl mx-auto space-y-24 md:space-y-32">
-
-        {/* ── SECTION 1: Florbloom's Origin ── */}
-        <section className="pt-8">
-          <div className="max-w-4xl mx-auto text-center space-y-6">
-            <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-semibold block">
-              1. Florbloom&apos;s Origin
-            </span>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-normal leading-tight text-[#2A1B40]">
-              Crafted With Purpose, Made With <em className="italic text-[#8A63C7]">Care</em>
-            </h1>
-
-            <div className="w-16 h-px bg-[#8A63C7] mx-auto my-6" />
-
-            <p className="text-base sm:text-lg md:text-xl text-[#333333] leading-relaxed font-normal text-justify sm:text-center">
-              Tell your brand story here: why you started, what makes your products different, and what your customers can expect from you.
+    <div className="bg-white">
+      <section className="overflow-hidden bg-bloom-mist">
+        <div className={`${WRAP} grid items-center gap-6 py-12 md:grid-cols-[1.15fr_1fr] md:py-16`}>
+          <div>
+            <h1 className="font-display text-[44px] leading-[1.03] text-bloom-ink sm:text-[60px] lg:text-[74px]">Flowers for the people you love</h1>
+            <p className="mt-5 max-w-[46ch] text-[17px] leading-relaxed text-bloom-ink/80 lg:text-[19px]">
+              Florbloom delivers fresh flowers, cakes, plants and personalised gifts in Delhi and Gurugram. You choose the day and the time, and we bring them to the door.
             </p>
           </div>
-        </section>
-
-        {/* ── SECTION 2: THE PROCESS ── */}
-        <section className="border-t border-[#E8E1F2] pt-20">
-          <div className="text-center mb-16 space-y-3">
-            <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-semibold block">
-              2. THE PROCESS
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-normal text-[#2A1B40]">
-              From Our Studio To Your Doorstep
-            </h2>
-            <p className="text-sm text-[#655C73] italic">
-              See how every order is made, packed and shipped
-            </p>
-          </div>
-
-          <div className="space-y-16 md:space-y-24">
-            {processSteps.map((step, idx) => {
-              const isEven = idx % 2 === 0;
-              return (
-                <div
-                  key={idx}
-                  className={`flex flex-col ${isEven ? "md:flex-row" : "md:flex-row-reverse"} items-center gap-8 md:gap-14 bg-white p-6 md:p-8 rounded-xl border border-[#F0F0F0] shadow-sm`}
-                >
-                  {/* Media Box */}
-                  <div className="w-full md:w-1/2 aspect-video bg-[#FAF9F6] border border-[#E0E0E0] rounded-lg flex flex-col items-center justify-center text-center relative overflow-hidden group">
-                    {step.mediaUrl && step.mediaType === "video" ? (
-                      <video
-                        src={step.mediaUrl}
-                        controls
-                        playsInline
-                        preload="metadata"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : step.mediaUrl && step.mediaType === "image" ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={step.mediaUrl}
-                        alt={step.videoPlaceholder}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex flex-col items-center justify-center p-6">
-                        <div className="w-14 h-14 rounded-full bg-[#8A63C7]/10 border border-[#8A63C7] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-300">
-                          <IconPlayerPlay className="w-6 h-6 text-[#8A63C7] ml-1" />
-                        </div>
-                        <span className="text-xs uppercase tracking-widest text-[#8A63C7] font-semibold mb-1">
-                          Video Showcase {idx + 1}
-                        </span>
-                        <p className="text-sm font-medium text-[#222222]">
-                          {step.videoPlaceholder}
-                        </p>
-                        <span className="text-[11px] text-[#888888] mt-2 italic">
-                          Video footage loading soon
-                        </span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Text Side */}
-                  <div className="w-full md:w-1/2 space-y-4">
-                    <span className="text-xs uppercase tracking-[0.2em] text-[#8A63C7] font-bold">
-                      Stage 0{idx + 1}
-                    </span>
-                    <h3 className="text-xl sm:text-2xl font-normal text-[#2A1B40]">
-                      {step.title}
-                    </h3>
-                    <p className="text-base text-[#4A4158] leading-relaxed font-normal">
-                      {step.description}
-                    </p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ── SECTION 3: Behind Florbloom ── */}
-        <section className="border-t border-[#E8E1F2] pt-20">
-          <div className="mb-12">
-            <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-semibold block mb-2">
-              3. Behind Florbloom
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-normal text-[#2A1B40]">
-              A Word From Our Founder
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
-            {/* Text on Left */}
-            <div className="space-y-6 text-base sm:text-lg text-[#333333] leading-relaxed font-normal">
-              <p>
-                Hi, I&apos;m <strong className="font-bold text-[#2A1B40]">Founder Name</strong>. Introduce yourself here and share what led you to start this brand.
-              </p>
-              <p>
-                Explain what you believe in and what you want every customer to feel when their order arrives.
-              </p>
-              <div className="pt-4 border-t border-[#E8E1F2]">
-                <p className="text-lg font-bold text-[#2A1B40]">Founder Name</p>
-                <p className="text-xs uppercase tracking-widest text-[#8A63C7]">Founder & CEO, Florbloom</p>
-              </div>
+          <Image src="/art/bouquet-lilac.webp" alt="A bouquet of purple and white flowers" width={900} height={900} priority sizes="(max-width: 768px) 80vw, 460px" className="mx-auto w-[78%] max-w-[460px] md:w-full" />
+        </div>
+      </section>
+      <section className={`${WRAP} grid gap-10 py-14 md:grid-cols-3 md:gap-8 md:py-20`}>
+        {PARTS.map((p) => (
+          <div key={p.title}>
+            <div className="relative aspect-[4/3] overflow-hidden rounded-[24px] bg-bloom-mist">
+              <Image src={`/art/${p.art}.webp`} alt="" fill sizes="(max-width: 768px) 100vw, 420px" className="object-contain p-5" />
             </div>
-
-            {/* Photograph on Right */}
-            <div className="relative aspect-[3/4] w-full rounded-xl overflow-hidden border border-[#E0E0E0] shadow-md bg-white">
-              <Image
-                src="/placeholder.jpg"
-                alt="Founder of Florbloom"
-                fill
-                className="object-cover object-top"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-              />
-            </div>
+            <h2 className="mt-5 font-display text-[26px] leading-tight text-bloom-ink">{p.title}</h2>
+            <p className="mt-2 max-w-[46ch] text-[16px] leading-relaxed text-stone">{p.text}</p>
+            <Link href={p.href} className="mt-3 inline-block py-1 text-[15px] text-bloom-dark underline underline-offset-4">{p.link}</Link>
           </div>
-        </section>
-
-        {/* ── SECTION 4: Meet the team ── */}
-        <section className="border-t border-[#E8E1F2] pt-20 pb-12">
-          <div className="flex items-end justify-between mb-10 gap-4">
-            <div>
-              <span className="text-xs uppercase tracking-[0.3em] text-[#8A63C7] font-semibold block mb-2">
-                4. Meet the Team
-              </span>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-normal text-[#2A1B40]">
-                The Minds Behind Florbloom
-              </h2>
-            </div>
-
-            {/* Nav Arrows */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                onClick={scrollLeft}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#D0D0D0] flex items-center justify-center text-[#2A1B40] hover:border-[#8A63C7] hover:text-[#8A63C7] active:scale-95 transition-all duration-300 bg-white shadow-sm"
-                aria-label="Scroll left"
-              >
-                <IconChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={scrollRight}
-                className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-[#D0D0D0] flex items-center justify-center text-[#2A1B40] hover:border-[#8A63C7] hover:text-[#8A63C7] active:scale-95 transition-all duration-300 bg-white shadow-sm"
-                aria-label="Scroll right"
-              >
-                <IconChevronRight className="w-5 h-5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Side-by-Side Auto & Touch Scrollable Cards */}
-          <div
-            ref={scrollRef}
-            className="flex gap-4 sm:gap-6 overflow-x-auto pb-6 scrollbar-none snap-x snap-mandatory"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-          >
-            {teamMembers.map((member, idx) => (
-              <div
-                key={idx}
-                className="w-[260px] xs:w-[280px] sm:w-[320px] md:w-[340px] bg-white border border-[#E0E0E0] rounded-xl p-5 sm:p-6 snap-start shrink-0 shadow-sm hover:border-[#8A63C7] hover:shadow-md transition-all duration-300 flex flex-col"
-              >
-                <div className="relative aspect-[4/5] w-full rounded-lg overflow-hidden mb-5 bg-[#FAF9F6] border border-[#E8E1F2]">
-                  <Image
-                    src={member.image}
-                    alt={member.name}
-                    fill
-                    className="object-cover object-top"
-                  />
-                </div>
-                <h3 className="text-lg sm:text-xl font-bold text-[#2A1B40] mb-1">{member.name}</h3>
-                <p className="text-[11px] sm:text-xs uppercase tracking-widest text-[#8A63C7] font-semibold mb-2.5">{member.role}</p>
-                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed font-normal mt-auto">{member.bio}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-      </div>
-    </main>
+        ))}
+      </section>
+      <section className="bg-bloom-ink">
+        <div className={`${WRAP} flex flex-col items-start gap-6 py-12 md:flex-row md:items-center md:justify-between md:py-14`}>
+          <h2 className="max-w-[24ch] font-display text-[30px] leading-[1.15] text-white sm:text-[38px]">Have a question about a gift or an event?</h2>
+          <Link href="/contact" className="inline-flex h-12 shrink-0 items-center rounded-full bg-white px-7 text-[15px] text-bloom-ink hover:bg-bloom-lilac">Contact us</Link>
+        </div>
+      </section>
+    </div>
   );
 }

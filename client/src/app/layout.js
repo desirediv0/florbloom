@@ -24,21 +24,21 @@ const rosarivo = Rosarivo({
 
 const baseMetadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: "FLORBLOOM — Online Store",
-  description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
-  keywords: "FLORBLOOM, online store, shop online",
+  title: "Florbloom | Flowers, Cakes & Gifts in Delhi and Gurugram",
+  description: "Order fresh flowers, cakes, plants and personalised gifts online, with same-day and midnight delivery in Delhi and Gurugram.",
+  keywords: "flowers, bouquets, cakes, plants, personalised gifts, flower delivery Delhi, flower delivery Gurugram",
   authors: [{ name: "FLORBLOOM" }],
   openGraph: {
-    title: "FLORBLOOM — Online Store",
-    description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
+    title: "Florbloom | Flowers, Cakes & Gifts in Delhi and Gurugram",
+    description: "Order fresh flowers, cakes, plants and personalised gifts online, with same-day and midnight delivery in Delhi and Gurugram.",
     type: "website",
     locale: "en_IN",
     siteName: "FLORBLOOM",
   },
   twitter: {
     card: "summary_large_image",
-    title: "FLORBLOOM — Online Store",
-    description: "Shop FLORBLOOM online. Explore our collections, with secure payments and fast delivery.",
+    title: "Florbloom | Flowers, Cakes & Gifts in Delhi and Gurugram",
+    description: "Order fresh flowers, cakes, plants and personalised gifts online, with same-day and midnight delivery in Delhi and Gurugram.",
   },
 };
 

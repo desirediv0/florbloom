@@ -174,7 +174,7 @@ function BrandPageContent({ slug }) {
             {/* Brand Hero Banner */}
             <div className="relative w-full h-[180px] sm:h-[240px] rounded-3xl overflow-hidden mb-8 bg-gray-900 shadow-xl border border-white/10">
                 <Image
-                    src={brand?.image ? `https://desirediv-storage.blr1.digitaloceanspaces.com/${brand.image}` : "/banner-background.jpg"}
+                    src={brand?.image ? `https://desirediv-storage.blr1.digitaloceanspaces.com/${brand.image}` : "/contact-cta.jpg"}
                     alt={brand?.name || "Brand"}
                     fill
                     className="object-cover opacity-60 transition-transform duration-700 hover:scale-105"
@@ -189,7 +189,7 @@ function BrandPageContent({ slug }) {
                             {brand?.name || "Our Brand"}
                         </h1>
                         <p className="text-sm md:text-base text-white/80 leading-relaxed max-w-md line-clamp-2">
-                            {brand?.description || "Explore authentic specialty medicines from our trusted partner brands."}
+                            {brand?.description || `Flowers and gifts from ${brand?.name || "this brand"}.`}
                         </p>
                     </div>
                 </div>

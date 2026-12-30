@@ -21,16 +21,11 @@ export async function getCompanyInvoiceSettings() {
     let settings = await prisma.companyInvoiceSettings.findFirst();
 
     if (!settings) {
-        // First-run default — the admin can still change any of this from
-        // the Invoice Settings page; this just means invoices are correct
-        // from day one instead of blank until someone visits that page.
+        // Address, GSTIN, email and phone are filled in by the admin on the
+        // Invoice Settings page. Empty ones are left off the invoice.
         settings = await prisma.companyInvoiceSettings.create({
             data: {
-                companyName: "Your Company Private Limited",
-                addressLine: "Your Store Address, City, India",
-                gstin: "27AAOCR6143E1Z7",
-                email: "admin@yourdomain.com",
-                phone: "7678336268",
+                companyName: "Florbloom",
             },
         });
     }
